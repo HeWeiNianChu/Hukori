@@ -15,3 +15,11 @@ beforeSettings { settings ->
     useMirror(settings.dependencyResolutionManagement.repositories)
 }
 beforeProject { project -> useMirror(project.buildscript.repositories) }
+
+// Robolectric resolves instrumented Android jars inside the test JVM, outside
+// Gradle's repositories. Use the same Central mirror and its checksum files.
+beforeProject { project ->
+    project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { test ->
+        test.systemProperty('robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2/')
+    }
+}
