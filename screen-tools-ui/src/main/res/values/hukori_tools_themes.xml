@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <style name="hukori_tools_ThemeOverlay.BottomSheetDialog.Scrollable" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/hukori_tools_Widget.Catalog.BottomSheet.Modal.Scrollable</item>
+    </style>
+    <style name="hukori_tools_Widget.Catalog.BottomSheet.Modal.Scrollable" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="paddingBottomSystemWindowInsets">false</item>
+        <item name="behavior_skipCollapsed">true</item>
+        <item name="behavior_fitToContents">true</item>
+        <item name="behavior_peekHeight">500dp</item>
+        <item name="behavior_hideable">true</item>
+    </style>
+    <style name="hukori_tools_Base.Theme.GestureEVO" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar" />
+    <style name="hukori_tools_Theme.GestureEVO" parent="hukori_tools_Base.Theme.GestureEVO">
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+    </style>
+    <style name="hukori_tools_ShapeAppearance.App.TopRounded" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">30dp</item>
+        <item name="cornerSizeTopRight">30dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+    <style name="hukori_tools_Theme.participleItem" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:background">@color/hukori_tools_white_grey_deep</item>
+        <item name="cardBackgroundColor">?attr/cardBackgroundColor</item>
+        <item name="android:textColor">@color/hukori_tools_grey8</item>
+    </style>
+    <style name="hukori_tools_Theme.participleItemBg" parent="Theme.Material3.Light.NoActionBar">
+        <item name="cardBackgroundColor">@color/hukori_tools_cardColorOther_light</item>
+        <item name="android:textColor">@color/hukori_tools_black</item>
+    </style>
+</resources>

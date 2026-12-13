@@ -1,0 +1,33 @@
+[versions]
+miuix = "0.9.5-rc05-16612b4c"
+compose = "1.13.0"
+rhino = "1.9.2"
+mvel = "2.6.0.Final"
+xposed = "102.0.0"
+service = "102.0.0"
+hiddenapibypass = "6.2"
+dexkit = "2.3.0"
+serialization = "1.13.0"
+immutable = "0.5.2"
+[libraries]
+rhino = { module = "org.mozilla:rhino", version.ref = "rhino" }
+mvel = { module = "org.mvel:mvel2", version.ref = "mvel" }
+xposed-api = { module = "io.github.libxposed:api", version.ref = "xposed" }
+xposed-service = { module = "io.github.libxposed:service", version.ref = "service" }
+hiddenapibypass = { module = "org.lsposed.hiddenapibypass:hiddenapibypass", version.ref = "hiddenapibypass" }
+dexkit = { module = "org.luckypray:dexkit", version.ref = "dexkit" }
+serialization = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+kotlinx-collections-immutable = { module = "org.jetbrains.kotlinx:kotlinx-collections-immutable", version.ref = "immutable" }
+miuix-ui = { module = "top.yukonga.miuix.kmp:miuix-ui-android", version.ref = "miuix" }
+miuix-preference = { module = "top.yukonga.miuix.kmp:miuix-preference-android", version.ref = "miuix" }
+legacy-icons = { module = "com.hewei.hukori.artwork:legacy-icons", version = "bc1024d7" }
+miuix-nav = { module = "top.yukonga.miuix.kmp:miuix-nav-android", version.ref = "miuix" }
+
+miuix-blur = { module = "top.yukonga.miuix.kmp:miuix-blur-android", version.ref = "miuix" }
+miuix-material = { module = "top.yukonga.miuix.kmp:miuix-material-android", version.ref = "miuix" }
+miuix-glass = { module = "top.yukonga.miuix.kmp:miuix-glass-android", version.ref = "miuix" }
+miuix-icons-symbol = { module = "top.yukonga.miuix.kmp:miuix-icons-symbol-android", version.ref = "miuix" }
+legacy-glass-icons = { module = "com.hewei.hukori.artwork:legacy-glass-icons", version = "bc1024d7" }
+
+androidx-compose-ui = { module = "androidx.compose.ui:ui", version.ref = "compose" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation", version.ref = "compose" }

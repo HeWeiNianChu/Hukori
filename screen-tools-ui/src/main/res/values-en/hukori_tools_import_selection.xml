@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="hukori_tools_import_selection_confirm">Import</string>
+    <string name="hukori_tools_import_selection_empty">Nothing available to import</string>
+    <string name="hukori_tools_import_selection_select_all">Select all</string>
+</resources>

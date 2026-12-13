@@ -1,0 +1,26 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <application>
+        <activity android:name="com.hewei.hukori.screentools.worker.HukoriToolLaunchActivity"
+            android:process=":screen_tools" android:exported="false" android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density" />
+        <service android:name="com.hewei.hukori.screentools.worker.HukoriScreenToolWorkerService"
+            android:process=":screen_tools" android:exported="true"
+            android:permission="${applicationId}.permission.CONNECT_BACKEND" />
+        <provider android:name="com.hewei.hukori.screentools.worker.HukoriToolImageProvider"
+            android:authorities="${applicationId}.screen-tools-images" android:process=":screen_tools"
+            android:exported="false" android:grantUriPermissions="true" />
+        <receiver android:name="com.hewei.hukori.screentools.worker.HukoriPinReminderReceiver"
+            android:process=":screen_tools" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+                <action android:name="android.intent.action.TIME_SET" />
+            </intent-filter>
+        </receiver>
+        <service android:name="com.hewei.hukori.screentools.worker.HukoriToolDeadlineService"
+            android:process=":screen_tools" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+    </application>
+</manifest>

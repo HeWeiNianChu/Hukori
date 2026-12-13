@@ -1,0 +1,19 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <application android:name="${hukoriFixtureApplication}" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="应弦测试目标" android:allowBackup="false">
+        <activity android:name=".TargetActivity" android:enabled="${hukoriGeneralTargetEnabled}" android:exported="true">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+        </activity>
+        <service android:name=".HookWorkerService" android:enabled="${hukoriGeneralTargetEnabled}" android:process=":worker" android:exported="false" />
+        <activity android:name="com.hewei.hukori.target.appservices.HukoriFixtureActivity"
+            android:enabled="${hukoriServiceFixtureEnabled}" android:exported="true" android:launchMode="singleTop" />
+        <service android:name="com.hewei.hukori.target.appservices.HukoriFixtureService"
+            android:enabled="${hukoriServiceFixtureEnabled}" android:process=":appservices_worker" android:exported="true" />
+        <service android:name="com.hewei.hukori.target.appservices.HukoriFixtureForegroundService"
+            android:enabled="${hukoriServiceFixtureEnabled}" android:process=":appservices_foreground"
+            android:foregroundServiceType="shortService" android:exported="true" />
+    </application>
+    <instrumentation android:name=".HookInstrumentation" android:targetPackage="${applicationId}" />
+    <instrumentation android:name=".HookHardeningInstrumentation" android:targetPackage="${applicationId}" />
+    <instrumentation android:name=".UiDriver" android:targetPackage="${applicationId}" />
+</manifest>

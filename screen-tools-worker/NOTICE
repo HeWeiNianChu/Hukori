@@ -1,0 +1,16 @@
+GestureEVO
+Copyright (C) 2026 GestureEVO contributors
+Project license: GPL-3.0-only (see LICENSE).
+
+Third-party components retain their own copyright and license terms.
+Their original notices must be preserved when modifying or redistributing them.
+
+Detailed component and license inventory:
+  app/src/main/assets/licenses/open_source_notices.txt
+  app/src/main/assets/licenses/segmenter_licenses.txt
+  third_party/README.md
+
+Screenshot OCR adapts CyIME c875fe8 (GPL-3.0) and PaddleOCR/RapidOCR (Apache-2.0).
+  Model and runtime provenance: app/src/main/assets/licenses/ocr/PP-OCR-NOTICE.txt.
+TinyPinyin 2.0.3: Apache-2.0; app/libs/tinypinyin-2.0.3.jar.
+Generated dictionary: jieba and THUOCL MIT notices retained in assets/licenses.

@@ -1,0 +1,9 @@
+<resources><style name="Theme.Hukori" parent="android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">@android:color/transparent</item><item name="android:navigationBarColor">@android:color/transparent</item><item name="android:fontFamily">sans</item><item name="android:windowLightStatusBar">true</item><item name="android:windowActionModeOverlay">true</item><item name="android:colorAccent">#306BEA</item></style><style name="Theme.Hukori.Starting" parent="Theme.SplashScreen"><item name="windowSplashScreenBackground">@color/splash_background</item><item name="windowSplashScreenAnimatedIcon">@drawable/ic_hukori_foreground</item><item name="postSplashScreenTheme">@style/Theme.Hukori</item></style>
+    <!-- Context overlays for nested Compose/Miuix windows; do not alter geometry or insets. -->
+    <style name="HukoriSystemBarsLight" parent="">
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <style name="HukoriSystemBarsDark" parent="">
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

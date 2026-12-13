@@ -1,0 +1,8 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:allowBackup="false" android:label="Hukori peer IPC checks">
+        <service android:name="com.hewei.hukori.ipc.PeerFixtureClientService"
+            android:process=":peer" android:exported="false" />
+        <service android:name="com.hewei.hukori.ipc.ForeignPeerFixtureClientService"
+            android:process=":foreign" android:isolatedProcess="true" android:exported="false" />
+    </application>
+</manifest>

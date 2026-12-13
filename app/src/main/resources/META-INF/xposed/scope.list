@@ -1,0 +1,14 @@
+system
+com.android.systemui
+com.android.phone
+com.xiaomi.phone
+com.oplus.screenshot
+com.miui.screenshot
+com.android.providers.media
+com.android.providers.media.module
+com.google.android.providers.media.module
+com.android.providers.downloads
+com.oplus.screenrecorder
+com.miui.screenrecorder
+
+com.android.nfc

@@ -1,0 +1,57 @@
+{
+  "name": "mvel",
+  "scopeName": "source.hukori.mvel",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash",
+      "match": "//.*$"
+    },
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][\\da-fA-F]+|0[bB][01]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(true|false|null|undefined|NaN|Infinity)\\b"
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(var|def|function|return|if|else|for|foreach|while|do|until|break|continue|new|import|try|catch|finally|throw|in|is|instanceof|contains|matches|soundslike|strsim|convertable_to|with|assert|empty)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*+(?=\\s*+\\()"
+    },
+    {
+      "name": "keyword.operator",
+      "match": "[+*/%=!<>?:&|^~-]+"
+    }
+  ]
+}

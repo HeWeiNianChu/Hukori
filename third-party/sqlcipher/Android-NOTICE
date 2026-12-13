@@ -1,0 +1,12 @@
+SQLCipher Android JNI includes code from the Android Open Source Project.
+Copyright (C) 2006 The Android Open Source Project
+Copyright (C) 2006-2007 The Android Open Source Project
+Copyright (C) 2007 The Android Open Source Project
+Copyright (C) 2010 The Android Open Source Project
+Copyright (C) 2011 The Android Open Source Project
+Copyright 2013 The Android Open Source Project
+Licensed under the Apache License, Version 2.0; see Apache-2.0-LICENSE.
+The upstream JNI sources are compiled without product changes.
+Source: https://github.com/sqlcipher/sqlcipher-android/tree/v4.20.0/sqlcipher/src/main/jni
+
+Hukori's separate libhukori_sql JNI implementation calls the public SQLCipher C API.

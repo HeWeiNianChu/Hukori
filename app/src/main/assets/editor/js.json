@@ -1,0 +1,101 @@
+{
+  "name": "js",
+  "scopeName": "source.hukori.js",
+  "patterns": [
+    {
+      "name": "comment.line.double-slash",
+      "match": "//.*$"
+    },
+    {
+      "name": "comment.block",
+      "begin": "/\\*",
+      "end": "\\*/"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "string.quoted.template",
+      "begin": "`",
+      "end": "`",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        },
+        {
+          "name": "meta.template.expression",
+          "begin": "\\$\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "$self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "string.regexp",
+      "begin": "(?<=[=(:,!&|?;{])\\s*/(?![/*])",
+      "end": "/[gimsuy]*",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        }
+      ]
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][\\da-fA-F]+|0[bB][01]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "constant.language",
+      "match": "\\b(true|false|null|undefined|NaN|Infinity)\\b"
+    },
+    {
+      "name": "support.function",
+      "match": "\\b(importClass|importPackage)(?=\\s*\\()"
+    },
+    {
+      "name": "storage.type",
+      "match": "\\b(var|let|const|function|class|extends|import|export|from|new|typeof|instanceof|in|of|delete|void|yield|async|await|get|set|static)\\b"
+    },
+    {
+      "name": "variable.language",
+      "match": "\\b(this|super)\\b"
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(if|else|for|while|break|continue|try|catch|finally|throw|return|do|switch|case|default)\\b"
+    },
+    {
+      "name": "entity.name.function",
+      "match": "\\b[A-Za-z_$][\\w$]*+(?=\\s*+\\()"
+    },
+    {
+      "name": "keyword.operator",
+      "match": "[+*/%=!<>?:&|^~-]+"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+import android.provider.Settings;
+import android.content.Context;
+
+//延迟总控，报错就增延迟
+int sleep = 0;
+
+context = android.app.ActivityThread.currentApplication().getApplicationContext();
+contentResolver = context.getContentResolver();
+
+// 创建StringBuilder来存储输出
+outputBuffer = new StringBuilder();
+
+// 定义分隔线和标题
+separator = "\n====================\n";
+
+// 处理Settings.Secure
+outputBuffer.append("Settings.Secure Settings").append(separator);
+fields = android.provider.Settings$Secure.getDeclaredFields();
+for (field : fields) {
+    field.setAccessible(true);
+    if (field.getType().getName().equals("java.lang.String")) {
+        key = field.get(null);
+        value = android.provider.Settings$Secure.getString(contentResolver, key);
+        if (value != null) {
+            outputBuffer.append(key).append(": ").append(value).append("\n");
+        }
+        Thread.sleep(sleep);
+    }
+}
+// 添加分隔线
+outputBuffer.append(separator);
+
+// 处理Settings.Global
+outputBuffer.append("Settings.Global Settings").append(separator);
+fields = android.provider.Settings$Global.getDeclaredFields();
+for (field : fields) {
+    field.setAccessible(true);
+    if (field.getType().getName().equals("java.lang.String")) {
+        key = field.get(null);
+        value = android.provider.Settings$Global.getString(contentResolver, key);
+        if (value != null) {
+            outputBuffer.append(key).append(": ").append(value).append("\n");
+        }
+        Thread.sleep(sleep);
+    }
+}
+// 添加分隔线
+outputBuffer.append(separator);
+
+// 处理Settings.System
+outputBuffer.append("Settings.System Settings").append(separator);
+fields = android.provider.Settings$System.getDeclaredFields();
+for (field : fields) {
+    field.setAccessible(true);
+    if (field.getType().getName().equals("java.lang.String")) {
+        key = field.get(null);
+        value = android.provider.Settings$System.getString(contentResolver, key);
+        if (value != null) {
+            outputBuffer.append(key).append(": ").append(value).append("\n");
+        }
+        Thread.sleep(sleep);
+    }
+}
+// 添加最后一条分隔线
+outputBuffer.append(separator);
+
+// 输出最终结果
+outputBuffer.toString();

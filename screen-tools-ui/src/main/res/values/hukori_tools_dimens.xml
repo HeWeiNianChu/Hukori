@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <dimen name="hukori_tools_slide_offset">64dp</dimen>
+    <dimen name="hukori_tools_app_bar_height">140dp</dimen>
+    <dimen name="hukori_tools_settings_card_corner_radius">16dp</dimen>
+    <dimen name="hukori_tools_settings_card_spacing">8dp</dimen>
+</resources>

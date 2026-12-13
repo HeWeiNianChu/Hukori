@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:background="@drawable/hukori_tools_bg_link_settings_item" android:orientation="vertical" android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingVertical="8dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+        <com.google.android.material.textview.MaterialTextView android:id="@+id/domainText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:maxLines="2" android:ellipsize="end" android:textAppearance="?attr/textAppearanceTitleSmall" android:textColor="?attr/colorOnSurface" />
+        <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/enabledSwitch" android:layout_width="wrap_content" android:layout_height="48dp" android:layout_marginStart="12dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/deleteButton" style="@style/hukori_tools_LinkSettingsIconButton" app:icon="@drawable/hukori_tools_ic_link_delete_24" app:iconTint="?attr/colorOnSurfaceVariant" android:contentDescription="@string/hukori_tools_link_open_action_delete" />
+    </LinearLayout>
+    <com.google.android.material.textview.MaterialTextView android:id="@+id/sourceText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginEnd="8dp" android:paddingBottom="8dp" android:maxLines="2" android:ellipsize="end" android:fontFamily="sans" android:textAppearance="?attr/textAppearanceBodySmall" android:textColor="?attr/colorOnSurfaceVariant" />
+</LinearLayout>

@@ -1,0 +1,45 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <View android:layout_width="32dp" android:layout_height="4dp" android:layout_gravity="center_horizontal" android:layout_marginTop="12dp" android:background="@drawable/hukori_tools_bg_link_sheet_handle" />
+    <com.google.android.material.textview.MaterialTextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="24dp" android:paddingTop="20dp" android:paddingBottom="8dp" android:text="@string/hukori_tools_link_rule_new_title" android:textAppearance="?attr/textAppearanceTitleLarge" android:textColor="?attr/colorOnSurface" />
+    <androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="20dp" android:paddingBottom="20dp">
+            <com.google.android.material.textview.MaterialTextView style="@style/hukori_tools_LinkSettingsHeading" android:text="@string/hukori_tools_link_rule_section_match" />
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/nameLayout" style="@style/hukori_tools_LinkSettingsInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/hukori_tools_link_rule_name">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/nameInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" android:maxLines="1" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/matchTypeLayout" style="@style/hukori_tools_LinkSettingsDropdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/hukori_tools_link_rule_match_type">
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/matchTypeInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/patternLayout" style="@style/hukori_tools_LinkSettingsInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/hukori_tools_link_rule_pattern" app:helperTextEnabled="true" app:helperText="@string/hukori_tools_link_rule_pattern_hint">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/patternInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions|textMultiLine" android:maxLines="4" android:fontFamily="monospace" android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textview.MaterialTextView style="@style/hukori_tools_LinkSettingsHeading" android:text="@string/hukori_tools_link_rule_section_target" />
+            <com.hewei.hukori.screentools.settings.ui.SettingsNavRow android:id="@+id/targetAppRow" android:layout_width="match_parent" android:layout_height="wrap_content" app:hukori_tools_settingsRowTitle="@string/hukori_tools_link_rule_target_app">
+                <com.google.android.material.textview.MaterialTextView android:id="@+id/targetAppValue" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </com.hewei.hukori.screentools.settings.ui.SettingsNavRow>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/templateLayout" style="@style/hukori_tools_LinkSettingsInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/hukori_tools_link_rule_template" app:helperTextEnabled="true" app:helperText="@string/hukori_tools_link_rule_template_hint">
+                <com.google.android.material.textfield.TextInputEditText android:id="@+id/templateInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textNoSuggestions|textMultiLine" android:maxLines="4" android:fontFamily="monospace" android:textSize="14sp" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textview.MaterialTextView style="@style/hukori_tools_LinkSettingsHeading" android:text="@string/hukori_tools_link_rule_section_behavior" />
+            <com.hewei.hukori.screentools.settings.ui.SettingsSwitchRow android:id="@+id/resolveShortRow" android:layout_width="match_parent" android:layout_height="wrap_content" app:hukori_tools_settingsRowSummary="@string/hukori_tools_link_rule_resolve_short_summary" app:hukori_tools_settingsRowTitle="@string/hukori_tools_link_rule_resolve_short">
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/resolveShortSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </com.hewei.hukori.screentools.settings.ui.SettingsSwitchRow>
+            <com.google.android.material.textfield.TextInputLayout android:id="@+id/resolveStrategyLayout" style="@style/hukori_tools_LinkSettingsDropdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:hint="@string/hukori_tools_link_rule_resolve_strategy">
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/resolveStrategyInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="none" />
+            </com.google.android.material.textfield.TextInputLayout>
+            <com.google.android.material.textview.MaterialTextView style="@style/hukori_tools_LinkSettingsHeading" android:text="@string/hukori_tools_link_rule_section_advanced" />
+            <com.hewei.hukori.screentools.settings.ui.SettingsSwitchRow android:id="@+id/excludeRecentsRow" android:layout_width="match_parent" android:layout_height="wrap_content" app:hukori_tools_settingsRowTitle="@string/hukori_tools_link_rule_exclude_recents">
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/excludeRecentsSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </com.hewei.hukori.screentools.settings.ui.SettingsSwitchRow>
+            <com.hewei.hukori.screentools.settings.ui.SettingsSwitchRow android:id="@+id/enabledRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" app:hukori_tools_settingsRowTitle="@string/hukori_tools_link_rule_enabled">
+                <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/enabledSwitch" android:layout_width="wrap_content" android:layout_height="wrap_content" />
+            </com.hewei.hukori.screentools.settings.ui.SettingsSwitchRow>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+    <com.google.android.material.divider.MaterialDivider android:layout_width="match_parent" android:layout_height="1dp" app:dividerColor="?attr/colorOutlineVariant" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" android:paddingHorizontal="20dp" android:paddingVertical="12dp">
+        <com.google.android.material.button.MaterialButton android:id="@+id/deleteButton" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_marginEnd="12dp" android:text="@string/hukori_tools_link_rule_delete" android:textColor="?attr/colorError" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/saveButton" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:minHeight="48dp" android:text="@string/hukori_tools_link_rule_save" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,3 @@
+-keep class com.hewei.hukori.store.NativeLmdb { *; }
+-keep class com.hewei.hukori.store.BatchLmdb { *; }
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }

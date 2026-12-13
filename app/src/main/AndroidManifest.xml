@@ -1,0 +1,55 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <permission android:name="${applicationId}.permission.CONNECT_BACKEND" android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.CONNECT_BACKEND" />
+    <!-- User-selected Hook targets and DexKit scanning need visibility of arbitrary installed APKs. -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <queries><package android:name="com.hewei.hukori.target" /><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent></queries>
+    <application android:name=".HukoriApplication" android:enableOnBackInvokedCallback="true" android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:label="应弦" android:icon="@mipmap/ic_launcher" android:theme="@style/Theme.Hukori.Starting" android:supportsRtl="true" android:usesCleartextTraffic="true">
+        <service android:name=".data.HukoriNetworkService" android:process=":network" android:exported="true" android:permission="${applicationId}.permission.CONNECT_BACKEND" />
+        <service android:name=".data.HukoriNetworkJobService" android:process=":network" android:exported="true" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <receiver android:name=".data.HukoriDownloadReceiver" android:process=":network" android:exported="true" android:permission="${applicationId}.permission.CONNECT_BACKEND">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_UNLOCKED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.hewei.hukori.NETWORK_BACKEND_READY" />
+            </intent-filter>
+        </receiver>
+        <service android:name="com.hewei.hukori.runtime.HukoriTextWorkerService" android:process=":text_worker" android:isolatedProcess="true" android:exported="true" android:permission="${applicationId}.permission.CONNECT_BACKEND" />
+        <service android:name=".data.HukoriSpeechService" android:exported="true" android:permission="${applicationId}.permission.CONNECT_BACKEND" />
+        <service android:name=".data.ScreenToolHostService" android:process=":screen_tools_ui"
+            android:exported="true" android:permission="${applicationId}.permission.CONNECT_BACKEND" />
+        <service android:name="com.hewei.hukori.sql.SqlService" android:process=":database" android:exported="true" android:permission="${applicationId}.permission.CONNECT_BACKEND" />
+        <activity android:name=".MainActivity" android:launchMode="singleTop" android:exported="true" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="hukori" android:host="run"/></intent-filter>
+        </activity>
+        <activity android:name=".ui.ExternalEntryActivity" android:exported="true" android:launchMode="singleTop" android:theme="@style/Theme.Hukori" android:windowSoftInputMode="adjustResize">
+            <intent-filter><action android:name="android.intent.action.SEND"/><action android:name="android.intent.action.SEND_MULTIPLE"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="*/*"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="hukori" android:host="trigger"/></intent-filter>
+            <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="http"/><data android:scheme="https"/></intent-filter>
+        </activity>
+        <provider android:name=".data.ExternalShareProvider" android:authorities="${applicationId}.external-shares" android:exported="true" />
+        <provider android:name="androidx.core.content.FileProvider" android:authorities="${applicationId}.share" android:exported="false" android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/share_paths"/>
+        </provider>
+        <provider android:name=".data.ShareContentProvider" android:authorities="${applicationId}.share-content" android:exported="false" android:grantUriPermissions="true" />
+        <provider android:name=".data.ClipboardImageProvider" android:authorities="${applicationId}.clipboard-images" android:exported="false" android:grantUriPermissions="true" />
+        <provider android:name=".data.AppInfoIconProvider" android:authorities="${applicationId}.app-info-icons" android:exported="false" android:grantUriPermissions="true" />
+        <provider android:name=".data.ScreenshotArtifactProvider" android:authorities="${applicationId}.screenshots" android:exported="false" android:grantUriPermissions="true" />
+        <provider android:name=".data.BridgeProvider" android:authorities="${applicationId}.bridge" android:exported="true" android:directBootAware="true" />
+        <provider android:name=".data.ImageAssetProvider" android:authorities="${applicationId}.image-assets" android:exported="true" />
+        <receiver android:name=".data.NotificationActionReceiver" android:exported="false" />
+        <service android:name=".data.AppShellService" android:exported="false" android:directBootAware="true" />
+        <activity android:name=".ui.ScriptEditorActivity" android:theme="@style/Theme.Hukori" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <service android:name="com.hewei.hukori.discovery.DiscoveryService" android:process=":discovery" android:exported="false" />
+    </application>
+</manifest>

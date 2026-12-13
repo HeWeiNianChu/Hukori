@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <color name="hukori_tools_theme_color">#26A69A</color>
+    <color name="hukori_tools_black">#FF000000</color>
+    <color name="hukori_tools_cardColorOther_light">#FEFEFE</color>
+    <color name="hukori_tools_cardColorOther_night">#28282D</color>
+    <color name="hukori_tools_gray">#DC5C5C5C</color>
+    <color name="hukori_tools_grey8">#888888</color>
+    <color name="hukori_tools_grey_deep">#333333</color>
+    <color name="hukori_tools_transparent">#00000000</color>
+    <color name="hukori_tools_white">#FFFFFFFF</color>
+    <color name="hukori_tools_white_grey_deep">#EDEDED</color>
+</resources>

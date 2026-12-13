@@ -1,0 +1,26 @@
+<resources>
+    <color name="hukori_screenshot_gray">#DC5C5C5C</color>
+    <color name="hukori_screenshot_grey8">#888888</color>
+    <style name="HukoriScreenshotTheme" parent="Theme.Material3.DynamicColors.DayNight.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="colorPrimary">@color/hukori_screenshot_primary</item>
+        <item name="colorSecondaryContainer">@color/hukori_screenshot_secondarycontainer</item>
+        <item name="colorSurfaceContainerHigh">@color/hukori_screenshot_surfacecontainerhigh</item>
+        <item name="colorSurfaceContainerHighest">@color/hukori_screenshot_surfacecontainerhighest</item>
+        <item name="colorOnSurfaceVariant">@color/hukori_screenshot_onsurfacevariant</item>
+        <item name="colorOutline">@color/hukori_screenshot_outline</item>
+    </style>
+    <style name="HukoriScreenshotItem" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:background">#EDEDED</item>
+        <item name="cardBackgroundColor">?attr/cardBackgroundColor</item>
+        <item name="android:textColor">@color/hukori_screenshot_grey8</item>
+    </style>
+    <style name="HukoriScreenshotPanel" parent="Theme.Material3.Light.NoActionBar">
+        <item name="cardBackgroundColor">#FEFEFE</item>
+        <item name="android:textColor">#FF000000</item>
+    </style>
+    <string name="hukori_screenshot_cancel">取消截图</string>
+    <string name="hukori_screenshot_confirm">确认截图</string>
+    <string name="hukori_screenshot_save">保存截图</string>
+</resources>

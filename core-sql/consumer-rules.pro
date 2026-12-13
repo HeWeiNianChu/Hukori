@@ -1,0 +1,2 @@
+-keep class com.hewei.hukori.sql.** { public *; native <methods>; }
+-keepclasseswithmembernames,includedescriptorclasses class * { native <methods>; }

@@ -1,0 +1,11 @@
+<resources>
+    <!-- The navigation-bar theme attribute was added in API 27; API 26 uses the base style. -->
+    <style name="HukoriSystemBarsLight" parent="">
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+    <style name="HukoriSystemBarsDark" parent="">
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

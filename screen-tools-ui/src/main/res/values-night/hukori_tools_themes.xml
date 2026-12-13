@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <style name="hukori_tools_Theme.participleItem" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:background">@color/hukori_tools_grey_deep</item>
+        <item name="cardBackgroundColor">@color/hukori_tools_grey_deep</item>
+        <item name="android:textColor">@color/hukori_tools_grey8</item>
+    </style>
+    <style name="hukori_tools_Theme.participleItemBg" parent="Theme.Material3.Light.NoActionBar">
+        <item name="cardBackgroundColor">@color/hukori_tools_cardColorOther_night</item>
+        <item name="android:textColor">@color/hukori_tools_white</item>
+    </style>
+</resources>

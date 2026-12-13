@@ -1,0 +1,55 @@
+{
+  "name": "shell",
+  "scopeName": "source.hukori.shell",
+  "patterns": [
+    {
+      "name": "comment.line.number-sign",
+      "match": "(^|\\s)#.*$"
+    },
+    {
+      "name": "string.quoted.single",
+      "begin": "'",
+      "end": "'"
+    },
+    {
+      "name": "string.quoted.double",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape",
+          "match": "\\\\."
+        },
+        {
+          "name": "variable.other",
+          "match": "\\$(?:[A-Za-z_][\\w]*|\\{[^}]*\\}|[0-9@*#?$!_-])"
+        }
+      ]
+    },
+    {
+      "name": "string.unquoted.heredoc",
+      "begin": "<<-?\\s*[\\x22\\x27]?([A-Za-z_][A-Za-z_0-9]*)[\\x22\\x27]?",
+      "end": "^\\t*\\1$"
+    },
+    {
+      "name": "variable.other",
+      "match": "\\$(?:[A-Za-z_][\\w]*|\\{[^}]*\\}|[0-9@*#?$!_-])"
+    },
+    {
+      "name": "constant.numeric",
+      "match": "\\b(?:0[xX][\\da-fA-F]+|0[bB][01]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?)\\b"
+    },
+    {
+      "name": "keyword.control",
+      "match": "\\b(if|then|elif|else|fi|for|while|until|do|done|case|in|esac|function|select|time|export|readonly|local|unset|shift|return|break|continue|exit|exec|set|trap)\\b"
+    },
+    {
+      "name": "support.function",
+      "match": "\\b(echo|printf|test|read|cd|pwd|command|type|getopts|let)\\b"
+    },
+    {
+      "name": "keyword.operator",
+      "match": "[|&;<>]+"
+    }
+  ]
+}

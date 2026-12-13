@@ -1,0 +1,15 @@
+// Portable Hukori gesture v1. File: ASCII HKG + byte 1, followed by varint-length Packet messages.
+// Decoding/validation is in GestureCodec.kt; limits also apply to unknown fields.
+syntax = "proto3";
+package hukori.gesture.v1;
+message Geometry { uint32 width = 1; uint32 height = 2; uint32 rotation = 3; }
+message Pointer { uint32 id = 1; uint32 tool = 2; }
+message Coords { repeated float axes = 1 [packed = true]; } // x,y,pressure,size,touchMajor,touchMinor,toolMajor,toolMinor,orientation,tilt,distance
+message Sample { uint64 time_ms = 1; repeated Coords coords = 2; }
+message Motion {
+  uint32 action = 1; uint64 down_ms = 2; repeated Pointer pointers = 3;
+  repeated Sample samples = 4; uint32 source = 5; uint32 meta_state = 6;
+  uint32 button_state = 7; uint32 edge_flags = 8; uint32 flags = 9;
+}
+message End { string reason = 1; bool truncated = 2; }
+message Packet { oneof payload { Geometry geometry = 1; Motion motion = 2; End end = 3; } }

@@ -8,6 +8,8 @@ import subprocess
 import sys
 import time
 
+from contract import DELIVERY, validate
+
 ROOT = Path(__file__).resolve().parents[2]
 RESULT = ROOT / 'build/hukori-result'
 REQUEST = ROOT / 'ci/hukori/request.json'
@@ -41,7 +43,7 @@ def command(request):
     args = ['./gradlew', '--init-script', 'ci/hukori/central.gradle', *request['tasks']]
     args.extend(f'-P{k}={v}' for k, v in sorted(request['properties'].items()))
     return [sys.executable, 'scripts/hukori_build.py', 'run', '--profile', 'gradle', '--',
-            *args, '--console=plain', '--profile']
+            *args, '--console=plain', '--profile', '--no-daemon']
 
 
 def collect(product, success):
@@ -54,8 +56,10 @@ def collect(product, success):
         paths = [*build.glob('test-results/**/*.xml'), *build.glob('reports/lint-results*.xml')]
         if success:
             paths.extend(build.glob('outputs/apk/**/*.apk'))
+        if product and module.name == 'app':
+            paths.extend(p for p in (ROOT / 'build/reports/profile').rglob('*') if p.is_file())
         for path in paths:
-            if not path.resolve(strict=True).is_relative_to(build.absolute()) or not path.is_file():
+            if not path.resolve(strict=True).is_relative_to(ROOT) or not path.is_file():
                 raise ValueError('Unexpected output path')
             name = path.relative_to(ROOT).as_posix()
             target = RESULT / name
@@ -70,7 +74,9 @@ def main():
     if (ROOT / 'signing.properties').exists() or (ROOT / 'local.properties').exists():
         raise ValueError('Unexpected private build configuration')
     product = (ROOT / 'app/build.gradle.kts').is_file()
-    request = json.loads(REQUEST.read_text()) if REQUEST.exists() else SMOKE
+    request = json.loads(REQUEST.read_text()) if REQUEST.exists() else (DELIVERY if product else SMOKE)
+    if product:
+        validate(request)
     if product != (request != SMOKE):
         raise ValueError('Build request and source tree do not match')
     if subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() != os.environ['GITHUB_SHA']:

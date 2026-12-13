@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <attr name="hukori_tools_icon" format="reference" />
+    <attr name="hukori_tools_settingsCardExpandable" format="boolean" />
+    <attr name="hukori_tools_settingsCardExpanded" format="boolean" />
+    <attr name="hukori_tools_settingsCardSummary" format="string" />
+    <attr name="hukori_tools_settingsCardTitle" format="string" />
+    <attr name="hukori_tools_settingsRowSummary" format="string" />
+    <attr name="hukori_tools_settingsRowTitle" format="string" />
+    <attr name="hukori_tools_settingsRowSwatch" format="boolean" />
+    <attr name="hukori_tools_settingsRowTrailingIcon" format="reference" />
+    <declare-styleable name="hukori_tools_SettingsNavRow">
+        <attr name="hukori_tools_settingsRowTitle" />
+        <attr name="hukori_tools_settingsRowSummary" />
+        <attr name="hukori_tools_settingsRowTrailingIcon" />
+        <attr name="hukori_tools_settingsRowSwatch" />
+    </declare-styleable>
+    <declare-styleable name="hukori_tools_SettingsSectionCard">
+        <attr name="hukori_tools_settingsCardTitle" />
+        <attr name="hukori_tools_settingsCardSummary" />
+        <attr name="hukori_tools_settingsCardExpanded" />
+        <attr name="hukori_tools_settingsCardExpandable" />
+    </declare-styleable>
+    <declare-styleable name="hukori_tools_SettingsSwitchRow">
+        <attr name="hukori_tools_settingsRowTitle" />
+        <attr name="hukori_tools_settingsRowSummary" />
+    </declare-styleable>
+</resources>

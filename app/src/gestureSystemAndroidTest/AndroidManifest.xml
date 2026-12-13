@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <instrumentation android:name="com.hewei.hukori.validation.GestureSystemInstrumentation"
+        android:targetPackage="com.hewei.hukori"
+        android:targetProcesses="com.hewei.hukori:gesture_verification" />
+</manifest>

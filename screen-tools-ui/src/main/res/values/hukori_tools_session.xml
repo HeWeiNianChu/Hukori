@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hukori_tools_freeze_canvas">冻结截图并编辑</string>
+    <string name="hukori_tools_freeze_canvas_message">此工具需要截图像素。冻结当前画面后继续编辑，现有笔画会保留。</string>
+</resources>

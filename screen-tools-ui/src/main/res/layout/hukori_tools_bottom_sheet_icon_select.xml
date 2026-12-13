@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="12dp" android:paddingTop="8dp" android:paddingBottom="16dp">
+    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="4dp" android:paddingVertical="12dp" android:text="@string/hukori_tools_icon_select_title" android:textAppearance="?attr/textAppearanceTitleMedium" />
+    <com.hewei.hukori.screentools.settings.ui.SettingsNavRow android:id="@+id/select_gallery" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:hukori_tools_settingsRowTitle="@string/hukori_tools_icon_select_gallery" />
+    <com.hewei.hukori.screentools.settings.ui.SettingsNavRow android:id="@+id/select_app_icon" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:hukori_tools_settingsRowTitle="@string/hukori_tools_icon_select_app_icon" />
+    <com.hewei.hukori.screentools.settings.ui.SettingsNavRow android:id="@+id/select_text_icon" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" app:hukori_tools_settingsRowTitle="@string/hukori_tools_icon_select_text_icon" />
+</LinearLayout>

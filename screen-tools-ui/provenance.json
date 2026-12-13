@@ -1,0 +1,2916 @@
+{
+  "commit": "16b87defc3d654ccfab3a017ad0ef2a5c84418a5",
+  "files": {
+    "screen-tools-ui/LICENSE": {
+      "importSha256": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
+      "source": "LICENSE",
+      "sourceSha256": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0"
+    },
+    "screen-tools-ui/NOTICE": {
+      "importSha256": "bdd75ca90e2ae13a03cbe40b2cbaa70f0c326270ad1bb63269a7a76ec4bada3d",
+      "source": "NOTICE",
+      "sourceSha256": "bdd75ca90e2ae13a03cbe40b2cbaa70f0c326270ad1bb63269a7a76ec4bada3d"
+    },
+    "screen-tools-ui/src/main/assets/hukori-screen-tools/linkgo_builtin_rules.json": {
+      "importSha256": "24ee4a1b158a6a327d0fe7ecc611c2219cf36f58bc76648320a167858384a1c2",
+      "source": "app/src/main/assets/linkgo_builtin_rules.json",
+      "sourceSha256": "24ee4a1b158a6a327d0fe7ecc611c2219cf36f58bc76648320a167858384a1c2"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/drop/HukoriDragActionPreview.kt": {
+      "importSha256": "1d3b955623a911243dbd6a8391db3333fc22eb2750434bede2a015ebae525b90",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/drop/DragActionPreview.kt",
+      "sourceSha256": "eeb7e736af1546fdd99d82ae608279ed064d1995a5e22a77ddb47aee02b41ff7"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/gesture/ui/FluidRippleView.kt": {
+      "importSha256": "1d2594dd4e0a2513a68ecd407c31d6a43d693da749f2998c86a4aba25470f556",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/gesture/ui/FluidRippleView.kt",
+      "sourceSha256": "508d3f6ab1ded65f2e8292faa70220e7724b331f081a345c1a7794a91a20815d"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/gesture/ui/GestureFluidAppearance.kt": {
+      "importSha256": "cf558b0a471d1739e9db9865341d9a7eb5f53600721f06ce1a325598f83f88ba",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/gesture/ui/GestureFluidAppearance.kt",
+      "sourceSha256": "efa04a7becf0b8852123abd4a669e58770e8e223f29af68dee4f3fc58df5ad5a"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/gesture/ui/RoundImageTextView.kt": {
+      "importSha256": "a863071bd21f43aaba78d14fd4a63703aae14191b7d659f2fe550f71f50b3e8f",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/gesture/ui/RoundImageTextView.kt",
+      "sourceSha256": "34aa6fc31c738de0ac356c514b3203a7b06675b30176b4152cf6ae18650a97f8"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/AccessibilityTextCorrection.kt": {
+      "importSha256": "7756aa1b10b7993277d45c9049b54a4b6fa69616a7e87ad0b6293a8585e10f54",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/AccessibilityTextCorrection.kt",
+      "sourceSha256": "0b218fb8cc9a67b68934ea5c3fdb73bfe1c97d1e35aa324f8e5dc7ac352cb173"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/AccessibilityTextFormatter.kt": {
+      "importSha256": "5b79f31f5a83cbea1e58ae6d2bbcc692acde3a4c09ef20d4dacf4929c0a57777",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/AccessibilityTextFormatter.kt",
+      "sourceSha256": "013d87cf6628208e101db8d82d479c227f8d2b5f87f2e30198f93700b023154b"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/AccessibilityTextHierarchy.kt": {
+      "importSha256": "278dbc118f8c2158398cae1a6d1e36f312ade2164659ccf089ed68937282123b",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/AccessibilityTextHierarchy.kt",
+      "sourceSha256": "2f9066dd2ac39209d85e52b37e9b3d23fbc12d76c828c5735fa6af13e52e82ce"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/AccessibilityTextPolicy.kt": {
+      "importSha256": "dadf5bc980841615f5667eebec11a04030206f86367bd04f4d15a506110af887",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/AccessibilityTextPolicy.kt",
+      "sourceSha256": "18130a468c63ac1575d5472ce55132918a6a6b53c06c96e9c19887adfe68b5b1"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/HukoriCopyContent.kt": {
+      "importSha256": "8514783fae3b4e45042814b91cfe01fc566e22e422213e120eb13e7530b0f978",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/InspireContentActivity.kt",
+      "sourceSha256": "a062c4e00406ced17b21780a0e86db2f7fc58d55fc7de33ff6d7a9ff372319a1"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/HukoriCopySelector.kt": {
+      "adaptation": "Session-owned selector, original InspireView callbacks; fresh confirmed captures and preview-bound OCR boxes.",
+      "importSha256": "4fb45a6389fe20d1df0387e755be3651e5db3c2fb20a8d0abc2be785c491953b",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/InspireFloating.kt",
+      "sourceSha256": "64f6b484d4569eebc69dd9e5b1de20c9ffc89c9a3e786e5657f19378dfd7da06"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/HukoriNodeSelection.kt": {
+      "adaptation": "Detached Hukori nodes with original selection, hierarchy, text policy and password rules; bounded expansion and whole Unicode selection units.",
+      "additionalSources": [
+        {
+          "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/AccessibilityNodeManager.kt",
+          "sourceSha256": "3486610b790e812443812a199cc2f1e0d814d7cfbae888198db1ca186a7a121f"
+        }
+      ],
+      "importSha256": "39f2bead50ec4823a2ea5aade8630a6db6c89cee849bf094824ee36f3829deec",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ScreenContentCapture.kt",
+      "sourceSha256": "088b32c6106a18dfb6a9cf8bd1a73747ee95b961c046297bec801d12cf0f63ac"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/HukoriPicturePin.kt": {
+      "adaptation": "Original geometry, docking, resizing, control/drop targets and animations; explicit session/worker/window owners.",
+      "importSha256": "78177d4ed1de2f239a1a543e7849c1fd40d7a36b18c53d367ef033e65c85377a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/PictureFloating.kt",
+      "sourceSha256": "c7f50f9b8e953e0815b6dc1eba68cf112f7d0b3a5e75fa08603ab0adacfd5bb3"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/InspireContentLoadModels.kt": {
+      "importSha256": "7889f0396f7ab556a36d86edd1151f3a7943a303abcf21ebb889c519a0078d3f",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/InspireContentLoadModels.kt",
+      "sourceSha256": "0105911b4ae801bce8789b5beea5cc7a15a6ab87cb92029e5559e629d36d18d8"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/InspireContentLoader.kt": {
+      "importSha256": "2033be9c425497309f010a672056e94e33425178f6a0348562b6137eaeb2cc11",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/InspireContentLoader.kt",
+      "sourceSha256": "59fd5bd7aaad55ab4e2c90ab9243eaf7e2f8fc1d1ba898f67a3134c909dd895f"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/InspireContentModes.kt": {
+      "importSha256": "af36599ad18ba414126afb4b4545b0b361326a1fc706d8256571e4bd771decef",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/InspireContentModes.kt",
+      "sourceSha256": "64696c7f93d0539d24267fe6c54adfa59e1c59e726cfe5784e587d4ea7159a4c"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ManagedBitmap.kt": {
+      "importSha256": "8d3af0c82c157f5009fb3d3b43a4698851a32687db981c175f08915e9c086c94",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ManagedBitmap.kt",
+      "sourceSha256": "5be8b8abe5dbfb7f0cca67805fdc93a0bbc69ff67cfa02638d0b9a18dbd8bf7b"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/OcrImageTextProcessor.kt": {
+      "importSha256": "4d7977d5ec7ae10f41f9258e8de65c1e13dd2f3efb60057e7de1dcfea7f3487b",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/OcrImageTextProcessor.kt",
+      "sourceSha256": "c641e4c7f4e67d566a14cd1744a52ac4f8da37177a2ad416b41c199bf2c013e3"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/OcrTextFormatter.kt": {
+      "importSha256": "a3157628efa17392c4183d773ffb323c191c76a1ec2b191e29532a14acd0354b",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/OcrTextFormatter.kt",
+      "sourceSha256": "30a9bc2d392f516b7f5c6281a782c2e41f4b0c1a096003fdb4607ae6a2ba3a84"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ScreenContentLinkTouch.kt": {
+      "importSha256": "7fca158c2436b3aed09adb7a2a11ab68f28d64406018553d90d115c6652f89c5",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ScreenContentLinkTouch.kt",
+      "sourceSha256": "1b7d4741319befeab7ee2bfa84d503be1d25f266fb9433abdbbba344c0c65d75"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/TokenContentController.kt": {
+      "importSha256": "5f43593602d475c61a655cc63ec05bd6a5253595480338b4fde0152d83a1d74b",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/TokenContentController.kt",
+      "sourceSha256": "c75cf66492035a224959dc17e828b501bf2cdbf6a1b919df898ee6a2e6153a40"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/HukoriImageEditor.kt": {
+      "importSha256": "299e00ff0a9f813b1f06a8b90f2f65b8dbcee97c81617c0a56ec641696bea6b0",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/InspireImageEditorActivity.kt",
+      "sourceSha256": "27ed4b7a31c86d2cb3875e2ac23711a2c276b3c999b71f23c7aff137f42d6d16"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/model/EditAction.kt": {
+      "importSha256": "0252ae56bfa3b4e3ff1a3d059eddb626390622dc9b7417a4e4d9d1b2afb0fa51",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/model/EditAction.kt",
+      "sourceSha256": "4d2e958cb5ec2801bea4cf540809a9417198f527ffa0923adea68a901e79c055"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/model/EditorMode.kt": {
+      "importSha256": "61ce032048b49e6b291d26f08b93c4647d4c3f5e6a0c542504a8c616186d2ae8",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/model/EditorMode.kt",
+      "sourceSha256": "f8a75502d2e9ed51e75c290e3d792e720ffd35ef3b0761af179d00f10c2c9241"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/state/EditorSession.kt": {
+      "importSha256": "9f89813ff1bde1f5a783e5e61b8ac30556bb2c6103d84b64a8439973bd6cd3bb",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/state/EditorSession.kt",
+      "sourceSha256": "ae75efce27570ec5335a36a5b03460e2b157405d9c1dad40552c23542ccf2d71"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/ui/BrushSizePreviewView.kt": {
+      "importSha256": "d1f1d76ef5cb1ee8bca5153b3bb3b96d82b1862f22bd29a536527f2acdebdd74",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/ui/BrushSizePreviewView.kt",
+      "sourceSha256": "1b0e1ff556d088ab6fcd4c48bfe17fefde0b7bec056847cee33d021cc7011bbb"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/ui/InspireImageEditorView.kt": {
+      "importSha256": "9d4d365ed62c4859d91a7dca145addebc1e7f61be212f98fc56f6972e0b3606f",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/ui/InspireImageEditorView.kt",
+      "sourceSha256": "8f3c904f2bf0a4cf5837eb0491a4acb06410d9142afc1818ed6bcb8038133fb6"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/ui/ShapeTypePreviewView.kt": {
+      "importSha256": "3f41657599c63e57647c10a44dd2bcc96d0826490ac159e67dbc61e83c4d374a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/ui/ShapeTypePreviewView.kt",
+      "sourceSha256": "4ca863fbe49725cb92ff1bd073a7a1cfec7da1187658c3e59ffab0c61b4f9077"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/utils/EditorExportEngine.kt": {
+      "importSha256": "ce9659f27a6222f38e6f8229f40420aca8e7af6d9be55882c4ba4f8c41c7e5b1",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/utils/EditorExportEngine.kt",
+      "sourceSha256": "dff43878d185dec01a8da2c3ab4dd0cdda65f0c4a61955e62d28949a425bbce7"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/utils/EditorRenderUtils.kt": {
+      "importSha256": "bd6081701a6e0e2b46e3f2c6fe9acad4020e77b3c3c90ec0c72da4f62a5e3227",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/utils/EditorRenderUtils.kt",
+      "sourceSha256": "3db4316175d1130d6fd0c968976cbd97f6912d0ae4f687f4144cd58e8e00204a"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/utils/FastBlurHelper.kt": {
+      "importSha256": "e18d1afde998d06f4b7fc6be7be92cc5589573332014fd77278c212382bf372c",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/utils/FastBlurHelper.kt",
+      "sourceSha256": "481910da85be2ee35be81ae3258f6493dd3461debb05e7d75bc3f5738c398299"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/imageeditor/utils/InAppCardBlur.kt": {
+      "importSha256": "3d8edf57593dac9e230ba102f85c3fd08f7080619ad1080dcc8dd47402eb8386",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/imageeditor/utils/InAppCardBlur.kt",
+      "sourceSha256": "e97722755ab9bac46d5d08b92ceb5e0126e9b2f807cbe3de51eaab87cdc18e1a"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/BigBangActionWrapper.kt": {
+      "importSha256": "c21f268d05be42125c896ac7a2b0eab7a0b2f1c1c08badefe86fb646272d5606",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/BigBangActionWrapper.kt",
+      "sourceSha256": "93b3d9f9c2a35c6d65689715260eecc99215c7c5f72324a1d531b0b34e2d16cd"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/BigBangConfig.kt": {
+      "importSha256": "217f27ed958697d62835394bb4cb9b660a7e210afdade034472e801dd988a6ed",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/BigBangConfig.kt",
+      "sourceSha256": "850ad2192b4c2acefdb8264c29e7a1271dd21c64351b09c53ffef807a5dd3049"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/BigBangItem.kt": {
+      "importSha256": "cd6a78559c7ba2aa97ec744a863ab1e466d64fcee6c6f1a556fdbc07dddff053",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/BigBangItem.kt",
+      "sourceSha256": "958034c54be8dfa269ed9500a5fe147a8db4ef70e96e665816a09c31049bcdf9"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/BigBangStatusListener.kt": {
+      "importSha256": "2822d4346fd2d2235e8f58cc7a42ac112174d4c08be0a9b9b1667760b30f017a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/BigBangStatusListener.kt",
+      "sourceSha256": "a56c71a5faedbb8378a06eebe996ec0505fbaea6a33699d7fa04272b901aa888"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/BigBangView.kt": {
+      "importSha256": "903cdb28637043a94933dbaa41b502cd304afe9148ca17f4c85df03c2fabc990",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/BigBangView.kt",
+      "sourceSha256": "5f9df8337d060091a936fb5b0a7ee69a96e6f9830e2f18ea9e6152feb8296e60"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/EdgeScroller.kt": {
+      "importSha256": "2c15dc4618083348a457033e176fd55cae310ba9310d866645f955727bb51c58",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/EdgeScroller.kt",
+      "sourceSha256": "288a46f3ac0b906255d409a17545a9e984d242b0c9bb80935216e26d37e3e215"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/ImagePreviewController.kt": {
+      "importSha256": "65f2b3417273d4a84c96f3ad7fbb81a4e6f860d8fbb3e3a4e5dcdc869fed885c",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/ImagePreviewController.kt",
+      "sourceSha256": "1ee5a56ec1b301eb6b16e7d3dfdb7fee228330a1c05aefbdfb974976e854e671"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/ImageTextSelectionActionBarController.kt": {
+      "importSha256": "6513859a282c91aeafc4d01b1e2d9eacf7a39f6219f5d232f6713b31566caf70",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/ImageTextSelectionActionBarController.kt",
+      "sourceSha256": "0464b3a712ea8073191d9dd56711e9d61834ed9d3b978faa2a2e0d1c8d79100b"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/ImageTextSelectionPreviewController.kt": {
+      "importSha256": "d3e60674904b8041a030f488aa81bbc9b2cf78f24f73c46222d3333eb6f6085d",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/ImageTextSelectionPreviewController.kt",
+      "sourceSha256": "8594eae4c7da4fd2fe66b99555dc0678aa3d611aae1394294166dbe8b7fe5a97"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireActionButtonsRow.kt": {
+      "importSha256": "b0317352f833c0df7f205f2849d839a266b29a6557678bcc756b4ef7d50731f0",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireActionButtonsRow.kt",
+      "sourceSha256": "be775278795b7a09126c502cbe686e0a2c9ead1f579520485997ab59398bd481"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireContentLayoutMetrics.kt": {
+      "importSha256": "9253b6a437f9a366e12fe23af841ab050c823f153b435e430274f99b176d1616",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireContentLayoutMetrics.kt",
+      "sourceSha256": "03c1c8dffcf90e72dee7d08195487cdde3af664e5f2ea1907d9040cf7f2a02d5"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireContentView.kt": {
+      "importSha256": "dca2814e716d9f71e50cbbf384dec24812fafcaf558fd25843c592b084349e94",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireContentView.kt",
+      "sourceSha256": "a72a7fe4cca16340a3c162d0b13e07faa97aaedd465ae4a3cafe46928b3260fe"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireDisplayModeController.kt": {
+      "importSha256": "ad2966ece9431b1c93a9d3d8a52b59d23b755778516f472555f7cb44b63b3d72",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireDisplayModeController.kt",
+      "sourceSha256": "02c6ecbe18a054de3587168b864e1fc4403f522cdc38c6470eb695bf56d834a9"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireEditSheetView.kt": {
+      "importSha256": "8654e17827bc033b54a99f15502946b7ee79b82f4151e3ee399dac99fb6c7c89",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireEditSheetView.kt",
+      "sourceSha256": "85208615d6839fa1009c5b63693b4131dcfe36fd20291f7aa4a41c315cf18741"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireOverlayToast.kt": {
+      "importSha256": "78a9d40839c5a16b17e23677825d100ef28e771589df0f97db18a89b1d9b3de8",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireOverlayToast.kt",
+      "sourceSha256": "17b1091e97338fb32bced38e0368867bfe19d4f8e9dff0782e237ada28a4f7fe"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/InspireView.kt": {
+      "importSha256": "0ae224f8eef84881502afd5aaaac0b08b55e914d1707d751c810d9d7cd24e77f",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/InspireView.kt",
+      "sourceSha256": "d961d66b945f666362767c5ee5f2d8fbd256863ecda76ee05460176b77dc1ee8"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/ModeSelectorController.kt": {
+      "importSha256": "242ef923f95e0917fab5dc247bed9b52c361e4001a259ecd97e7f13ff59bcd17",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/ModeSelectorController.kt",
+      "sourceSha256": "0e4e2c0bc0dd3086063a23949f82181029edf864f89fbdf73eaa16d847d886d1"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/OcrImageTextOverlayView.kt": {
+      "importSha256": "404d3a479f67e12d8852727927407a1633f3b144f307838740db7a195d8cbb33",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/OcrImageTextOverlayView.kt",
+      "sourceSha256": "7a7aa7eb369b1fe86db09babe4d04ad3bb86f43effa0e8cc1f1ba3975f919853"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/inspire/ui/TokenContentState.kt": {
+      "importSha256": "c8ab1861b28be334f3631c5505edc16dd87c123cf1d11df0201ce5970cbde91a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/inspire/ui/TokenContentState.kt",
+      "sourceSha256": "a477dc820c5a956771b5fec04ca277883cc3e34bcff0a2f79513e3532accccfa"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/link/LinkConfigCodec.kt": {
+      "importSha256": "d408fa455a7dca356e675b7bf55eae3b3dec9f09ddcf06c99a155b99140237b3",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/link/LinkConfigCodec.kt",
+      "sourceSha256": "70a777d2685f9cce3685c7861b180173628069d1d053cd089bcef42405636c87"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/link/LinkDispatcher.kt": {
+      "importSha256": "5ecad767dee5bb937dd1dd63a871d13a229f9e644cc7d90bea744dcaba36944c",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/link/LinkDispatcher.kt",
+      "sourceSha256": "54ffcbd41b89a62f17c002943cae2bcf7ee78a22b1f930a1da4311b76a57c287"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/link/LinkExtractor.kt": {
+      "importSha256": "f71ac3c32b6d2871339eb565eb7f4c79d0d184ebb34b15ff7afa1340359d832d",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/link/LinkExtractor.kt",
+      "sourceSha256": "7cde576799454454b3aa33056e6e775ca1a746eb2c5f19041b8397562e2883b9"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/link/LinkGoRuleConverter.kt": {
+      "importSha256": "e2546825a9e2195a5affe035b1f3ee1ea3943f1850e8aaf4e2991a2368e63f8c",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/link/LinkGoRuleConverter.kt",
+      "sourceSha256": "19c897ebcf381d8092f69bc71816d1014d466fb71e0841b60782931c782fdb63"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/link/LinkRuleModels.kt": {
+      "importSha256": "07f1e6634174dd21f60095e0e3f5d7790cd6795ada79cdaee439ee811cf9cd8f",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/link/LinkRuleModels.kt",
+      "sourceSha256": "c480c8b56d96fd4be708bbab57404a34dc8368e018cca76ba642c4fd8a6fb419"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pin/HukoriLongPressDragDetector.kt": {
+      "adaptation": "LongPressDragDetector only; row-owned deadline and gesture cancellation. No broad provider pre-grants.",
+      "importSha256": "b0930816c42925cf1bd4a75b6f30df8ecdb5d4bcf0ce600f57a63d6d0d74f892",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pin/PinDragSend.kt",
+      "sourceSha256": "637e4d747ab7735ab2f294e49a85229a10256a450f080284d1b45dd4c0d79d4d"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pin/HukoriPinDragTargets.kt": {
+      "importSha256": "c2f1a4f44dbedbcfabd4ecd39c273ccdb8fb5954f31f9f8ff4290dc4b2842f55",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pin/PinDragTargets.kt",
+      "sourceSha256": "c4be50c3b81c55337aaa2ce677954b0029743fdb575f43ef0cd8d72987fbb2b2"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pin/HukoriPinPool.kt": {
+      "adaptation": "Original layout, display modes, animations, all item actions and reminder candidate. Activity/BRV/store singletons replaced by session windows, RecyclerView ownership, authenticated worker, Material content presenters and real change notifications.",
+      "importSha256": "7b199c96185ff3e293bd1fbbb1fb15c8fde66c77196765a913bbc7f544515f88",
+      "portSha256": "afd11481617b5cd3981db1fea648dbcc17a17d46a5fd1ad1ab1c277c993b0d66",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pin/PinPoolFloating.kt",
+      "sourceSha256": "d9e03de8b45834ec02320c84fc3e0ee0c6c335545150c9ba89a5dbd53fb4967c"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pin/PinPoolReminderTimeParser.kt": {
+      "importSha256": "f508c9557e6268f84ad93e53b14afe00fb86ae8c0687989b6cc1681213564c7e",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pin/PinPoolReminderTimeParser.kt",
+      "sourceSha256": "2a62ab4fd17d6c36aaeaf8bc05eeb5c114b527b4a932e9d018dec8b7d28c7c5d"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pointer/radar/LinkRadarActionLayout.kt": {
+      "importSha256": "49bb3b4a611cc551d2fe903aae6c9ee05dd527b29147b1275d7a48f75477c719",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pointer/radar/LinkRadarActionLayout.kt",
+      "sourceSha256": "5c657acc4b775ebc5fa78a1e43b88e7e393e7c271730f4f5dba945b79206b50c"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pointer/radar/LinkRadarTargeting.kt": {
+      "importSha256": "fba2503fd0716f4ca66e305433aac9014b3b6e5344e85b2a40ee2feb562e8248",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pointer/radar/LinkRadarTargeting.kt",
+      "sourceSha256": "72c978b49504d18847900dd9b338eb61dbeada77e07123438b38638ee1053eaf"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pointer/radar/LinkRadarView.kt": {
+      "importSha256": "f56bf61a9449d6e67518e0c80162749ddfab4cfbd6cea8398ae77e2519f14226",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pointer/radar/LinkRadarView.kt",
+      "sourceSha256": "55eaac7fec7017cec5b0a0d49f3f9d8f313d6ec68783d2e886b3fb2ee56ee5ec"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/pointer/radar/LinkRegion.kt": {
+      "importSha256": "82ec7d82320755a027c2f48ac2f28705035816ae201f91e9ab46e2dad60db0bd",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/pointer/radar/LinkRegion.kt",
+      "sourceSha256": "2961f236b93e2f28284063cb6461cf90ba8a9644e3a1aaef1a7e180b13162108"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/search/ExternalEngineHover.kt": {
+      "importSha256": "ab3c7eb679e7044984aedfe6e426380bebea58c03e89c02c837fff6612c9c83a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/search/ExternalEngineHover.kt",
+      "sourceSha256": "a8f874728eef7320d695dc45d599f57b4dbc38d5df5d7a71aa42853d73e55a35"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/search/QuickSearchEnginePager.kt": {
+      "importSha256": "427a14aaf3441135fd573cdc21cdad342d03e641f8532a7f663971de9c1de806",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/search/QuickSearchEnginePager.kt",
+      "sourceSha256": "81af5802007d26fdbe3c76708ce0f70b38e31bff91534932c9ddd9094dd37900"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/search/config/SeachEngine.kt": {
+      "importSha256": "012e9ef8d5213ac20f5ff950ce6bdf7a7aba1396762adce2b1ce0c2652b44126",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/search/config/SeachEngine.kt",
+      "sourceSha256": "3e78ef3408d2a5eaab201a6de1f437e264e344fefdea3b9b1090411832414411"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/settings/ui/LinkSettingsUi.kt": {
+      "importSha256": "d74ef81712aba6299cf8cbd0b04357db6dca2bfd17c1c3263f61814dcbb82c9a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/settings/ui/LinkSettingsUi.kt",
+      "sourceSha256": "ebf80f8060196822188ec106c7cf9b24adfdc1b0ec1f4abf99dc4c9a932094b5"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/settings/ui/SettingsRows.kt": {
+      "importSha256": "9cd6896fcd9ea3bfb6b2b85eef5f70248de1cac7688bf8112d0300ddaa598170",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/settings/ui/SettingsRows.kt",
+      "sourceSha256": "8df16d6f176ca80b5f8ceb7e48fe886cc4c2e6dedb81701756cdf9932a81a070"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/settings/ui/SettingsSectionCard.kt": {
+      "importSha256": "7ebfcc9cf8af85c76e0e9aa58736ea4bd47677959717069da784f1dfececaeb4",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/settings/ui/SettingsSectionCard.kt",
+      "sourceSha256": "218b33af0c8c5deffed111590e9cdcc831cc0b3a503e5436d39e96b9176ace77"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/ui/HukoriActionTextMenu.kt": {
+      "adaptation": "Original menu rows, colors and fade; popup is owned by HukoriToolOverlays, with explicit listener cleanup.",
+      "importSha256": "ef07ab2fd6409f3c2aa45fc2815bc31fac66a6ec79b8109f2613678cde1788d2",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/ui/ActionTextMenu.kt",
+      "sourceSha256": "b57788d150b04880609574c3cd1f79848d308c45fd8e434ccf01150c68adaa48"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/HukoriCardBlur.kt": {
+      "adaptation": "Component-owned blur/shadows. Exact AOSP12/16 drawable signatures, no hidden API exemption changes; invisible before release removes its framework region. Solid fallback if contract unavailable.",
+      "importSha256": "cbf20c549e38f64bc81caa01fbbdfdbadc7e94cffadc8eff8e549cba9d2b0207",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/CardRegionBlur.kt",
+      "sourceSha256": "cb71b09d7a4835baa341e7d64abb3097bbeed33d174d260340b209016ccc9ba7"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/HukoriGlassChrome.kt": {
+      "derivation": "Fixed Material card edge and SoftGlassShadowView placement; session-scoped closeable listeners, no global settings or capture.",
+      "derivedSha256": "fb544340eda18147a6af063d7ed5a28883311e2a424f1652e79bdaeb9f95c127",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/GlassEffectUtils.kt",
+      "sourceSha256": "6831d5bf26f81505890ce418c7864e45f204a12e3e8c439f8a6aa36a9c358f1c"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/HukoriToolGlass.kt": {
+      "adaptation": "Component-owned blur/shadows. Exact AOSP12/16 drawable signatures, no hidden API exemption changes; invisible before release removes its framework region. Solid fallback if contract unavailable.",
+      "importSha256": "78f39a680741ca3af47a98983752df510a872be9dd2be4fc4ff0ac4c011950c4",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/GlassEffectUtils.kt",
+      "sourceSha256": "6831d5bf26f81505890ce418c7864e45f204a12e3e8c439f8a6aa36a9c358f1c"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/SoftGlassShadowView.kt": {
+      "importSha256": "091fd4d8045c2bc95924ce80f678a07fe60be3891fec76f21b96292b9dacd608",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/SoftGlassShadowView.kt",
+      "sourceSha256": "30261ad47d9ecade601c2719eaf67322c7ab8b5cf40fabe37dfa35ba6ac9c1cd"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/UrlDetector.kt": {
+      "importSha256": "042192ba617b33660c6ad2ba7761fbfabc6b58a87c7225c3b46f6debc2955d3a",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/UrlDetector.kt",
+      "sourceSha256": "dafd5500f5f7f20e1e15d28725167429acaf25365e4a16db82e31e19c94d7213"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/icon/AppIconBinding.kt": {
+      "importSha256": "f8d84e1eb07168c55a7abae92cec3c43091c89e39b4dff8e125371ba0c42c63d",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/icon/AppIconBinding.kt",
+      "sourceSha256": "d7e022e4a6ba8479c65b3883f383312cba3ae2b4b7c852166a24f5539418d49e"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/icon/EditableIconDrawable.kt": {
+      "importSha256": "4d4ce240f8a205e0064a070aab1b5877a4d41ce32a534b894bc39a2534be6db3",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/icon/EditableIconDrawable.kt",
+      "sourceSha256": "6835dc2b2e9c69cf97e3b9fb939b5f37b18ece12ae4ddb41274bb4665f2f384e"
+    },
+    "screen-tools-ui/src/main/java/com/hewei/hukori/screentools/utils/icon/IconEditGeometry.kt": {
+      "importSha256": "b663ffe56a6dc962688c41775506930c57864baf70cee2ad76734d03c59638c5",
+      "source": "app/src/main/java/io/github/lumiagg/gestureevo/utils/icon/IconEditGeometry.kt",
+      "sourceSha256": "20dc634d468d6b4ca05f6438a403424b8c2fca49e0dd05359aab15197ae7169c"
+    },
+    "screen-tools-ui/src/main/res/anim/hukori_tools_no_anim.xml": {
+      "importSha256": "267a880e721f7cf7f230436bf1f966218c2518564cfec438a140710ce05b01d4",
+      "source": "app/src/main/res/anim/no_anim.xml",
+      "sourceSha256": "400e419979d3e58101eeadeb27e45332c612221680fc130528c8e60c1e002e61"
+    },
+    "screen-tools-ui/src/main/res/color/hukori_tools_inspire_mode_selector_text.xml": {
+      "importSha256": "62f12305a8ff890566511e7230744d6c1ee5166db8cbd7508565bd8e39d45852",
+      "source": "app/src/main/res/color/inspire_mode_selector_text.xml",
+      "sourceSha256": "e27aa94a88cf042c54d98b643a4176b1e03ffe4b8ba4e67f9e887ec0f18128d8"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_alarm_24px.xml": {
+      "importSha256": "a776ab932ff748b10cbc2eb5359ff9f50c6e47570c32ee25d26a7fc7e3f78839",
+      "source": "app/src/main/res/drawable/alarm_24px.xml",
+      "sourceSha256": "7116d5088091f564da0dfbe4dee243582d524977b19516854f94c6d7ce988fec"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_add_24.xml": {
+      "importSha256": "5b2ee3f3e5cd55f67cea11d8eee0e1a4369aaf4b84216e779d4961fad2a14558",
+      "source": "app/src/main/res/drawable/baseline_add_24.xml",
+      "sourceSha256": "235af4a6520145f4df3f4acc088a892a38b2483fc5d4de63cbce1545bd0a944a"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_arrow_back_24.xml": {
+      "importSha256": "89a66a216c876b754b25450550affdec0b4def49c0626499009229a0ef5456d4",
+      "source": "app/src/main/res/drawable/baseline_arrow_back_24.xml",
+      "sourceSha256": "fc9312e42be373ce144a8cf3539ac0e4bd21ccf4552854f649a7af40fe660b5c"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_check_24.xml": {
+      "importSha256": "4af870b56b37131a76ce6c7db3aa905a1e3e7d08f315be3f19ba90ad6b5b9d01",
+      "source": "app/src/main/res/drawable/baseline_check_24.xml",
+      "sourceSha256": "aedaa5e5c1493b3808cd57e36d366097b9fdf2058478b85f8a974f0cfe3e2bb3"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_clear_24.xml": {
+      "importSha256": "f4e279e1c4990cd584699b0cce74bc3d6fe861fac209f8842d00b14e41467fb7",
+      "source": "app/src/main/res/drawable/baseline_clear_24.xml",
+      "sourceSha256": "6df19100496ec60657e30aa78ca597fd43d69935cb6ce856fa8844231c25a14e"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_edit_24.xml": {
+      "importSha256": "3326a7cdb84b5f21e9ca6c5f00cea46a4a448d6d65551279f8e8464d6a7a0720",
+      "source": "app/src/main/res/drawable/baseline_edit_24.xml",
+      "sourceSha256": "c88fba70f5ce1e7e21cdf338a912187d81eaefa14bd5cf4c441752a005cc6c37"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_image_24.xml": {
+      "importSha256": "49a5f750676c172a61c9c0813d467e6efeb4ce64d8e31d0f924b601e66d63886",
+      "source": "app/src/main/res/drawable/baseline_image_24.xml",
+      "sourceSha256": "c54645a08d93726783ef5d25c47cab2970a3d7b672274f1022162f38ed0b70a5"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_push_pin_24.xml": {
+      "importSha256": "17e5d1c988605c09c24c44b8e0cf9bf67ce8f4ca108c2db3e11735e766b5d7ca",
+      "source": "app/src/main/res/drawable/baseline_push_pin_24.xml",
+      "sourceSha256": "bdbd4adf1681220c32727fffbf9cdd0b7cbb4b00415eacc0b6b0a0a83fc3dc5b"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_qr_code_scanner_24.xml": {
+      "importSha256": "13d46f5d91ebfa510244997fc3cfcc06fc2bfc635a1e67f6cacaebf2952204cc",
+      "source": "app/src/main/res/drawable/baseline_qr_code_scanner_24.xml",
+      "sourceSha256": "8115afc7c1138fc7551f09957b1a43d7658af66f829f2c738094fb6ee711cd99"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_refresh_24.xml": {
+      "importSha256": "cc5be8f3067853b312cc043377dea5a07e76f32b727136d31f78ad44f62f39a9",
+      "source": "app/src/main/res/drawable/baseline_refresh_24.xml",
+      "sourceSha256": "00acc09b5d6f9e34e8538b2374654a59f7d9b4b47a2db9e106c8596fe254821f"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_save_24.xml": {
+      "importSha256": "2f0180e0fa231881a4d49b8fff24faf3fa1d67f2449d53adb91d825d40e6af88",
+      "source": "app/src/main/res/drawable/baseline_save_24.xml",
+      "sourceSha256": "8ffdd8a272eae870045484b7f3350ead2e333c1ac4a3ba3cb60afd0931dfa5e9"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_select_all_24.xml": {
+      "importSha256": "efa248e5e127db514882de3bf45c3c21a198a1deeafee832afd700aa793e9be5",
+      "source": "app/src/main/res/drawable/baseline_select_all_24.xml",
+      "sourceSha256": "1e04e211e77221ce141c77798524b9ab738e8501d88a0953489e4b2089e24222"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_baseline_unfold_more_24.xml": {
+      "importSha256": "b6dbb16c2eef583cd0d3c5343774ac393d45e562704ac06fa0814895411c903b",
+      "source": "app/src/main/res/drawable/baseline_unfold_more_24.xml",
+      "sourceSha256": "f74cc620e7192dc5447150082e622e5d59db54de18ef5154b878b3c7f2594448"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bg_link_selection_badge.xml": {
+      "importSha256": "71298f3954a79921b4b413dc4a4aea1e800fe6e2e292abe7c9c5610efa324536",
+      "source": "app/src/main/res/drawable/bg_link_selection_badge.xml",
+      "sourceSha256": "1fa4bacc393a1e8cd48da083e99bbc9e720165ca93078a103cc745feaa9cad49"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bg_link_settings_item.xml": {
+      "importSha256": "60e77c84d9b42804ce350331ed63a7b366706be261ea0f6f1b09f2eb20a0cb55",
+      "source": "app/src/main/res/drawable/bg_link_settings_item.xml",
+      "sourceSha256": "942db6ad0c961f750dd950755f47190fcedca1fd9446620aee16c304381c87b7"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bg_link_sheet_handle.xml": {
+      "importSha256": "1b89a060a82c340ce1c94216b726080c6559317fbdf061885504fc21e16ced06",
+      "source": "app/src/main/res/drawable/bg_link_sheet_handle.xml",
+      "sourceSha256": "3e275201e4e6268baae6e673940b62c81f74405911fc67c5516b4b6eff3c4306"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bg_settings_tile.xml": {
+      "importSha256": "1b34d7e0d5eae9fa1fcb4acd883a1d793d2b9dba7cee0a5fd03cc91dc9436bec",
+      "source": "app/src/main/res/drawable/bg_settings_tile.xml",
+      "sourceSha256": "461aac3781b69d1020b0734f642ce5595bbc2526cc76ec6a86f7197f8b397329"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bg_settings_tile_quiet.xml": {
+      "importSha256": "a4f62c2b443b644fdfcfc22093d45559752091fa8c3cbba20b7ed02105f4cdfe",
+      "source": "app/src/main/res/drawable/bg_settings_tile_quiet.xml",
+      "sourceSha256": "a3e472d27ea17118f66bfdfab3fc47ff9235349bade525adc66ba0b37ffba5f9"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bigbang_item_background_light.xml": {
+      "importSha256": "7181afcae373bcd218acdc21ac23aa36f48f40b27b9838b4ed13b69be83f1b2f",
+      "source": "app/src/main/res/drawable/bigbang_item_background_light.xml",
+      "sourceSha256": "dee74eef0ec766555a77bcc19d6e8669f6e75afb7d4b086cb1d24fcf2b01a797"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_bigbang_item_text_color_light.xml": {
+      "importSha256": "bdc7a754eb36c5d0458106dc4ad93c393fb474a0cf069f4c446eea6df5e29988",
+      "source": "app/src/main/res/drawable/bigbang_item_text_color_light.xml",
+      "sourceSha256": "45a5b194e17363fa6253fa605c23fdc3caa8190a6f498583edff2fd645833786"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_content_paste_go_20px.xml": {
+      "importSha256": "0666ce264bdccea141f055d0579457fa73e87847f667ec9de5caa4659dd81fba",
+      "source": "app/src/main/res/drawable/content_paste_go_20px.xml",
+      "sourceSha256": "6b036b6b3dc52a4b4b88a490b8d5e26117b7e2e0092fcf8a50af1c30f0dab858"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_drag_handle_24px.xml": {
+      "importSha256": "108df20e993c5b3a4ad1d978ed6b04340ae73150a3e499186540c53c734e0cf8",
+      "source": "app/src/main/res/drawable/drag_handle_24px.xml",
+      "sourceSha256": "249af6f32564601582b9d5ed41252c48ca1b0fae2ed8f3803f23691c9bd8726e"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_baseline_cancel_24.xml": {
+      "importSha256": "4553ada6e37a6c62cef25488768863da9632fe51582daaa19fc956efbdf2e737",
+      "source": "app/src/main/res/drawable/ic_baseline_cancel_24.xml",
+      "sourceSha256": "347be883ec6e88dfcfd1e23dd6ac1fbeb277b35937d0e8841bca65741d1b894f"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_baseline_content_copy_24.xml": {
+      "importSha256": "da9a985bf43349432de00bcd5ebc3b804531ffdfd818a407a8f8631b1d75a5e8",
+      "source": "app/src/main/res/drawable/ic_baseline_content_copy_24.xml",
+      "sourceSha256": "654c6fedc78c86980cafb18b80c283ecd5df0bb856f49266d17064061b17773f"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_baseline_g_translate_24.xml": {
+      "importSha256": "d06a536b93a4213314a53996930c26943272c2d9838359e4bf88d36651333dac",
+      "source": "app/src/main/res/drawable/ic_baseline_g_translate_24.xml",
+      "sourceSha256": "50d0988658e5104094a1a172a56dc39f86f9ca69b746f110c3c80a250bfec390"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_baseline_insert_link_24.xml": {
+      "importSha256": "4e46a56ddc3a013237c3f4c9e298d2f7834cce2bd198419c6bd4acc0b858885f",
+      "source": "app/src/main/res/drawable/ic_baseline_insert_link_24.xml",
+      "sourceSha256": "9cb7f05bf2be677e2f348e07018dd9fe0401fc254276627241e235aed066a4e4"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_baseline_share_24.xml": {
+      "importSha256": "84e25b5ffc2825817ec2d5a7143f84b4322fa968cbaa05d695af72d58e1e4f21",
+      "source": "app/src/main/res/drawable/ic_baseline_share_24.xml",
+      "sourceSha256": "82654460d0e7b2ccbfda50496b25775b4ddbc9dfa9bc606c2210f239bcf2c597"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_chevron_right.xml": {
+      "importSha256": "af3cb834dfe09c0ee82c9339b903531ab92c6fb5f4136c114e98ea59e64372c0",
+      "source": "app/src/main/res/drawable/ic_chevron_right.xml",
+      "sourceSha256": "f748465d56aabc6d7fce9ec2bc7cab1f2fd82df8a4a61666a24fcef479d6ce6d"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_delete.xml": {
+      "importSha256": "ded0b7d29757c4fd7921703effd16f3616341e79c95c266deaf99587ff9bd045",
+      "source": "app/src/main/res/drawable/ic_delete.xml",
+      "sourceSha256": "adfc29cfd2addba1d207652e8a559b67c9f2fdd7fd758a460563dec6ed54a2b8"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_image_text_collapse_24.xml": {
+      "importSha256": "279cb2381810f11005d4f46d446effcf903dcf08194b53f4bada900442d3df00",
+      "source": "app/src/main/res/drawable/ic_image_text_collapse_24.xml",
+      "sourceSha256": "a93e2e80bfd23c49390b562774174f7e936f495ab7b978cf45d158eb26d68e37"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_image_text_expand_24.xml": {
+      "importSha256": "45cfeb3b6264a10aac6e9a2e59f8d43ee2d03648b33742dc9c410bc1de90feae",
+      "source": "app/src/main/res/drawable/ic_image_text_expand_24.xml",
+      "sourceSha256": "a9f78d3c8b68bbefe7a7fd57dc23d6ec9dd6edf03f70121c6eb008a9559925f7"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_link_delete_24.xml": {
+      "importSha256": "e072d4b4a3fdb1fcd5645db9a7dbbf22a8920dac109a30136701d2a94b94bebe",
+      "source": "app/src/main/res/drawable/ic_link_delete_24.xml",
+      "sourceSha256": "50a5e38c477afff46720293a4d13f62d76f1a2b2f986462533442372964488a4"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_link_selection_close.xml": {
+      "importSha256": "fb5adbee84101a2f21ca2224e7e1233680b381aaab24d8b67e26817f01df27ee",
+      "source": "app/src/main/res/drawable/ic_link_selection_close.xml",
+      "sourceSha256": "0714ea065b4add804b8a25a8cdb10c1f5e78fbab0677e0287ca744cbe0723949"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_ic_rotate_right.xml": {
+      "importSha256": "75c70a8ac06e8b4481e7e8b9d66268afb9296ab47cbd9eed346782fabb4fcd09",
+      "source": "app/src/main/res/drawable/ic_rotate_right.xml",
+      "sourceSha256": "72c5b2b6cf152935ac5a1cc1101b3addd2583cd9fc37e5e3743278a57c5343c6"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_icon_copy.xml": {
+      "importSha256": "1c98ecab01cdd36f49740c31c16e199b8e2417ed22662694d1f10eb85afe0521",
+      "source": "app/src/main/res/drawable/icon_copy.xml",
+      "sourceSha256": "f34cfe2c7c117d16c8b0dc1c7d2815035eed0590ac07a835b748deac25cb4c4c"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_black.xml": {
+      "importSha256": "ac48b0e12e916bb2a5d17a281dd119a45005ea181426b615ee982a7688136994",
+      "source": "app/src/main/res/drawable/inspire_editor_color_black.xml",
+      "sourceSha256": "014c2c0ce4555ecb36a00df68e088c86ac0f87b19f4fc39d0f6414f51495e84e"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_blue.xml": {
+      "importSha256": "4a49c64d787517fd1eb67e894f3406b8b71b250c9f2d666a3c47d05977090b05",
+      "source": "app/src/main/res/drawable/inspire_editor_color_blue.xml",
+      "sourceSha256": "37efdaadf0c7feab4c9958bbfbf5c0fb2fc714a18142517cdac2082af6b44deb"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_green.xml": {
+      "importSha256": "1691861f8bf85463cb0a7a79a476ea313becd4f0f6e8b8cd9bc32b9f62c2f56d",
+      "source": "app/src/main/res/drawable/inspire_editor_color_green.xml",
+      "sourceSha256": "ecface248804bb580eb59c6f582b12477c42d2d92699b7b2b8f8336ac26de43f"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_orange.xml": {
+      "importSha256": "fc4d52a3ec53090dec1d222f7c7ad5276d2f9902c592ab0a16076f80b076ec95",
+      "source": "app/src/main/res/drawable/inspire_editor_color_orange.xml",
+      "sourceSha256": "0c0df800ad80ef6dc8f0876adad5d89fdb7ab65d7a189e2e671ccc515cfd8629"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_purple.xml": {
+      "importSha256": "cfa6a0419b1a3d4f15fab5237f6ec5e3b5e53b34670729c7a6d89570c4a0f72a",
+      "source": "app/src/main/res/drawable/inspire_editor_color_purple.xml",
+      "sourceSha256": "565df202a7d21f81554e53d254e5aad04fee8e72cef20f2a6bb74068d3109660"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_red.xml": {
+      "importSha256": "d193726d3f931d6a5ae8acd3f176a8d2a1f2fca448e0b37ab85c39e7bdda3a51",
+      "source": "app/src/main/res/drawable/inspire_editor_color_red.xml",
+      "sourceSha256": "fb7a30404012fbe27ca116aa581557e982bfb6cd4aee97c77c5420a8f165a851"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_selected_ring.xml": {
+      "importSha256": "1a522ed2cd841aba4c52eccc6f45685e2f1dac70677157aa31f3c1bffb412a57",
+      "source": "app/src/main/res/drawable/inspire_editor_color_selected_ring.xml",
+      "sourceSha256": "a500e952c5118fd04bfafbfe25a0df8d049afed5f4594c0d28dc7a7d151ab496"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_white.xml": {
+      "importSha256": "2f9c9bb3fe9d47e3461442b3ac0365aeae6fee5d48e15fe472865060616e7118",
+      "source": "app/src/main/res/drawable/inspire_editor_color_white.xml",
+      "sourceSha256": "64b0d7722a446b04d3110c1b22426f83ec3a84ee3f1093a78cfcf324df27d140"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_editor_color_yellow.xml": {
+      "importSha256": "c1bba8cde75a8dd02442da24908fe04bc8def289a6bef167d34622ec112115e7",
+      "source": "app/src/main/res/drawable/inspire_editor_color_yellow.xml",
+      "sourceSha256": "d29c60468da9044d64af03d36d054f53476e1673e656195e4780b041729eecce"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_mode_selector_left.xml": {
+      "importSha256": "d02e65dd8fc72778372965b6ea0e50a95158dcff1a61f7f90030fc83798f3662",
+      "source": "app/src/main/res/drawable/inspire_mode_selector_left.xml",
+      "sourceSha256": "c511a5522f0cd78bc55f5c17c449bb0e0966ee178963a298575a95373c4ee297"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_inspire_mode_selector_right.xml": {
+      "importSha256": "5d8b40f9345f5dab613a79dd48cfbef044280b8c92cea83c28fea80adfab949c",
+      "source": "app/src/main/res/drawable/inspire_mode_selector_right.xml",
+      "sourceSha256": "4057643c255bcb608c146faeecee743cb8a2313f2a3ec549ad231e4586de1830"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_more_vert_24px.xml": {
+      "importSha256": "1fa75ccd8755ba15878cd09c05d062067903fb2e17c20cff1797015e2786f4ac",
+      "source": "app/src/main/res/drawable/more_vert_24px.xml",
+      "sourceSha256": "9b502f8310c32fe8fa237708ad878ee2c3d34feea6a3dad1c992bdb26b5559ef"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_picture_floating_resize_border.xml": {
+      "importSha256": "9b9088a88f25c874cdde112c0bdf5d7f8ccdb3a015c3ee4b0948f2ac7a87b84f",
+      "source": "app/src/main/res/drawable/picture_floating_resize_border.xml",
+      "sourceSha256": "89efaab33ece71878a670ea192990d3853b4e1b84d02ad4167d90091fc24cb97"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_redo_24px.xml": {
+      "importSha256": "f16dcc0c2164ca7a99fc7aefe5eb0c3c3d317061b3c961a9ec7e2d81057179cd",
+      "source": "app/src/main/res/drawable/redo_24px.xml",
+      "sourceSha256": "d2fed7d506798146de60775135b6c14161d977142519b9a061dd75ca75950f36"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_remove_24px.xml": {
+      "importSha256": "a7d3d66638b5582795c7e0719e5f476f6803c30b9c9a6379eb3d2e40d10298ba",
+      "source": "app/src/main/res/drawable/remove_24px.xml",
+      "sourceSha256": "f2334718b5b65daf684e195c79d044341e869d0d32a2c624ea3fbbd44607ebea"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_search_24px.xml": {
+      "importSha256": "e6cf6d5f22cbad399a488a63262cca13db239f6abf39b25c954e218cb370b2dd",
+      "source": "app/src/main/res/drawable/search_24px.xml",
+      "sourceSha256": "a88ec013f26c1854a3e3e9ecd89ec824d015e54e9a381786a7af376a026407f4"
+    },
+    "screen-tools-ui/src/main/res/drawable/hukori_tools_undo_24px.xml": {
+      "importSha256": "eead254fd6c88c618b77517b647e4dc871402953001c62f29b02e3c006dac602",
+      "source": "app/src/main/res/drawable/undo_24px.xml",
+      "sourceSha256": "edb42208701118359892deeef6bb451b4ccbc4b5d8c7c889bf6d0e3abb31b0a0"
+    },
+    "screen-tools-ui/src/main/res/layout-land/hukori_tools_activity_inspire_content.xml": {
+      "importSha256": "14cc9dc255a7d3ee379f990fa9ebf0d2bcbd0df3f41c4b689a11b10eb6a61aec",
+      "source": "app/src/main/res/layout-land/activity_inspire_content.xml",
+      "sourceSha256": "18534bf6df5f8a744c9476afc7529bf2934d1db905f78c56a87d1bc833ee7c9a"
+    },
+    "screen-tools-ui/src/main/res/layout-land/hukori_tools_inspire_content_view.xml": {
+      "importSha256": "05870348a44188ec10632be5774723616198e70f1c6cf9c89b0ef956145d4a50",
+      "source": "app/src/main/res/layout-land/inspire_content_view.xml",
+      "sourceSha256": "97b36c45915724e7703de81ae0c7672a2d632e87cae989e4aa98d2aa03255fbf"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_icon_editor.xml": {
+      "importSha256": "119a20f3cde8db2041f46476c7b652eb404da6923ee00632303c0f6248088795",
+      "source": "app/src/main/res/layout/activity_icon_editor.xml",
+      "sourceSha256": "c17a885fc198e385a7d27d23366f6891ecc5839f3fcac64724bdebc65fcf81ff"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_inspire_content.xml": {
+      "importSha256": "8c8744834422db2b71dbde95299894fe86ce77f1496f1832d404f9e3622a3b85",
+      "source": "app/src/main/res/layout/activity_inspire_content.xml",
+      "sourceSha256": "bfd7d6c8eed22d04797dd67fbf2957f30afd148f954199e4180ea2d76ef411a1"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_inspire_image_editor.xml": {
+      "importSha256": "62bc777c1117c421ab1bd3039c5ee80912c8591f0a60c3d5144edf5f7166e653",
+      "source": "app/src/main/res/layout/activity_inspire_image_editor.xml",
+      "sourceSha256": "215bf6cf2e0244655745bec59384b4fa71decb6bf8b41458f5ba41c28fd5f7a7"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_inspire_settings.xml": {
+      "importSha256": "4867d87859781293ff0c78292128439090bb074642ea3f77abc0554ffdd24ee6",
+      "source": "app/src/main/res/layout/activity_inspire_settings.xml",
+      "sourceSha256": "968a7ff7990dd56e00ef97a9bf74feb48a06b1e8a5bdf1099b0b749432e036c0"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_link_rule_settings.xml": {
+      "importSha256": "d38f815c788a348df9aea39b9497facfd1f8a1c539efb0576e1a0a8f168e3780",
+      "source": "app/src/main/res/layout/activity_link_rule_settings.xml",
+      "sourceSha256": "d5669e210153b9dc5d5a6ff44e379c41d5d8c98f24511295cbb24630ca4173d2"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_link_selection.xml": {
+      "importSha256": "c5178e52c21f5244ffc6d88434ac7b6f23630d106ff717eb626e0f84d5589ba4",
+      "source": "app/src/main/res/layout/activity_link_selection.xml",
+      "sourceSha256": "11c911bcb1b58afc91092f9075c5c02299d968233681e1243b5b06874998543a"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_search_engine_add.xml": {
+      "importSha256": "d5507ba63f64e1784b79f64177fc46f9662e02d7003f463a8c796ccfe51784a8",
+      "source": "app/src/main/res/layout/activity_search_engine_add.xml",
+      "sourceSha256": "d769e28cfc11cf4acae2c7001e11794a49572387c72c73b87a04105a868d4630"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_activity_search_engine_settings.xml": {
+      "importSha256": "cc82c49d5248093287123b6c79dc33b04c334fbf6f61448e1195066a4c20107f",
+      "source": "app/src/main/res/layout/activity_search_engine_settings.xml",
+      "sourceSha256": "6b0a7c824bd87248e020ca3a53352dadb88bbbfbd0610ff2c25dcc6b29c3808e"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_app_activity_select_list_item.xml": {
+      "importSha256": "3c0c2e951bdb6d54bec47c956a11e3191679db5837790529b401ae667ce2f31d",
+      "source": "app/src/main/res/layout/app_activity_select_list_item.xml",
+      "sourceSha256": "43bcb9e81f46b9d3c53f2a4055118f4e618188d55c3946bc65b3dddc885b5148"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_app_select_bottomsheet.xml": {
+      "importSha256": "c1612fc37e80fc2e7eaccf50d1316e5febb601d8773ca6ae9c1e9dd5c65d6675",
+      "source": "app/src/main/res/layout/app_select_bottomsheet.xml",
+      "sourceSha256": "eeb59117d8812cc25d273491ff7d6689aac081c246132921842103fc30df0bc9"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_app_select_list_item.xml": {
+      "importSha256": "d4d27e1efe915d1bb65b0e44c3f48430fc9df070794d1c044331e82104577aa5",
+      "source": "app/src/main/res/layout/app_select_list_item.xml",
+      "sourceSha256": "0ab4301d5f35662c58af09dda7f71ccd22831213218d9c89a435209cdd32e13b"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bigbang_function_item.xml": {
+      "importSha256": "2abd8729170fdf83c4ab34dc7c08b8740fb454ed1076769e978be56b299cef15",
+      "source": "app/src/main/res/layout/bigbang_function_item.xml",
+      "sourceSha256": "4a510026774124f8ee48008795fe620b4d0d8ae864dec9d13b9b202a5194968c"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bigbang_item.xml": {
+      "importSha256": "eae57f6cee1fd70e166b7882c1abaf2f18d277157c5eedce79f2ca082e5106fe",
+      "source": "app/src/main/res/layout/bigbang_item.xml",
+      "sourceSha256": "15afa31ee7abcf0e70f7246babd285670b7c1c39c73f550f22b91f81c1e913a8"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bigbang_select_bg.xml": {
+      "importSha256": "eec289607c79472303599bcc353f4372e80721f118a3f760f1e4ec38be882b9a",
+      "source": "app/src/main/res/layout/bigbang_select_bg.xml",
+      "sourceSha256": "ba4d5bd0d86b9bed1d417062d177545933d3d1b37896173c5c7023663da28b15"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bottom_sheet_edit_link_rule.xml": {
+      "importSha256": "ff05417ef1164772333c998823499376c3455782ebdf22b7d79ee3ae27c6b431",
+      "source": "app/src/main/res/layout/bottom_sheet_edit_link_rule.xml",
+      "sourceSha256": "298dabbc4825040957740cb17a54eeb21ebe2917a254259ea0e7493264c83a10"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bottom_sheet_icon_select.xml": {
+      "importSha256": "c0ebdfd7450ad5bc840067af658411fb01c9ca3a580bcdcd25112a64b691ae42",
+      "source": "app/src/main/res/layout/bottom_sheet_icon_select.xml",
+      "sourceSha256": "ebbe8e4771314858ba9b53c5d5e3fcc6130ca7da1ef0885fe060c8d1a528a666"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bottom_sheet_import_selection.xml": {
+      "importSha256": "6515f2c13627373af0c275b9f24aa16177f5f9eb8fb1476f365c0cdf72162738",
+      "source": "app/src/main/res/layout/bottom_sheet_import_selection.xml",
+      "sourceSha256": "d431c2ad0b516de8f81342bcd74adb9da756078e405de131c5263016c2208ca3"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bottom_sheet_link_exempts.xml": {
+      "importSha256": "5f4832c144e3009ebe379cd0018536ca477dd15903659092b2094ccb8e094e61",
+      "source": "app/src/main/res/layout/bottom_sheet_link_exempts.xml",
+      "sourceSha256": "881fb04fe2416bf4725ae40bee0df8ff54af02557b0a986aa3f22f8a40cb6d7b"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_bottom_sheet_link_extracts.xml": {
+      "importSha256": "fcae714942fe2944dd4ae91932bbfae8efe8511b9bf57e863eaf8f99c7bb8b86",
+      "source": "app/src/main/res/layout/bottom_sheet_link_extracts.xml",
+      "sourceSha256": "0f71db555ffe93adcb8604196a10c2fa1e171f7ac646e2dfcc07e2b6693ef5ab"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_hidden_search_result_item.xml": {
+      "importSha256": "d3f48a68ac0fd3e24e9652da9e1b0eee45e9e1311af8868ce32a4c58153d32e9",
+      "source": "app/src/main/res/layout/hidden_search_result_item.xml",
+      "sourceSha256": "364a45052d828c703c9c4092b8c4a4d0f28698218a25684ee90f5ed1b665007e"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_inspire_content_view.xml": {
+      "importSha256": "64dd7434a8a07a3665fa624ae801689f1420712d2b2df4e5eb5df22dd31adb4b",
+      "source": "app/src/main/res/layout/inspire_content_view.xml",
+      "sourceSha256": "9227074558f147fc9edcad46c3c36a1d7cf9da977cb54535f8975aaedab0cf6b"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_inspire_edit_sheet_view.xml": {
+      "importSha256": "f28c0d45fbdb130c17cb1432b8c13f18184f9e14b42a6873b5b1865e0762e6e9",
+      "source": "app/src/main/res/layout/inspire_edit_sheet_view.xml",
+      "sourceSha256": "e9d0147e21bbbf35054bd07157e85627b7c8674151453a039c3bebd86e55126c"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_inspire_function_item.xml": {
+      "importSha256": "79d0d5d0cabe25cb66d9c44996ad6a9acabd8af35a8a2c7c90a8b44bf3b32752",
+      "source": "app/src/main/res/layout/inspire_function_item.xml",
+      "sourceSha256": "9057ddd7f53803b154bb88c566cf9b16b8ab6a83dfd239fbfb5b54e255b6c942"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_inspire_overlay_toast.xml": {
+      "importSha256": "797a759d96f6cf0a200aefc0e837f63ff1d0e7c0ab9ed67f1b8d4e1c5795dbb0",
+      "source": "app/src/main/res/layout/inspire_overlay_toast.xml",
+      "sourceSha256": "1478f664759925ff9e304250c0e7dc27a394a61ba9ec86e947960dfabeb6972c"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_item_import_selection.xml": {
+      "importSha256": "dcdb96c2c92e18e54e4fafbbf2dfd81b7302687f3e4a824d12586faa351c2ba1",
+      "source": "app/src/main/res/layout/item_import_selection.xml",
+      "sourceSha256": "cd1033c68048bece7499825b48319ad2a636b96569f85efa342a43825dd0c854"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_item_link_exempt.xml": {
+      "importSha256": "b06848fcbbe5864de4ff435961917e7e6b6111d63315a6038709c26c0a1c5b59",
+      "source": "app/src/main/res/layout/item_link_exempt.xml",
+      "sourceSha256": "cdc839692686a9493feaf65c55452923d93e3f73049a927a5debb47abbb34821"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_item_link_extract.xml": {
+      "importSha256": "aad4c110014270c1f730561b4eae0dd21b2e8c91d016f49ba0490db09ec34255",
+      "source": "app/src/main/res/layout/item_link_extract.xml",
+      "sourceSha256": "3800b33396d6ec7f84b8039cc7faa99b674f6b2676cd0e2f14c8ae22a6b59bce"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_item_link_rule.xml": {
+      "importSha256": "486ebc2fbb6cc598cd66216aa6939dfa4dba00e77f4df78ca259d87ae1529718",
+      "source": "app/src/main/res/layout/item_link_rule.xml",
+      "sourceSha256": "6cb1931d07fe61d23094a0405f66eb3ac603ccbf4de4fee037528e629b6ad051"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_item_link_selection.xml": {
+      "importSha256": "0dfd591afe782b0395fa6ca08613c04dffab34e77b07160bc1be90046c737ec2",
+      "source": "app/src/main/res/layout/item_link_selection.xml",
+      "sourceSha256": "939c223dcae24ffb98d3136b013eb4e547e46c8f623c560b98181e92a93dd0c7"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_pin_drag_targets.xml": {
+      "importSha256": "34a9dcb50e56d1ff25e290c485bab12f8a2143e9aad38c367c8869344b7b8a2d",
+      "source": "app/src/main/res/layout/pin_drag_targets.xml",
+      "sourceSha256": "eb5f5a75a6bb3cb0e87bc81d116105dd7c2774631f411969083660dd907337f7"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_pin_floating_control_panel.xml": {
+      "importSha256": "1cb3d85cff01a47a876c0e642f2fe03ce49e64b82d4c85255101358612fd01fa",
+      "source": "app/src/main/res/layout/pin_floating_control_panel.xml",
+      "sourceSha256": "81eddbb382f4a07a46163b378871ff2ace347d481275c94a56348b1fc1b2d8af"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_pin_floating_view.xml": {
+      "importSha256": "052c47fc95b0d6fea364f205c061e7ac9cb23c892f10d3941b28a7ee961d7a15",
+      "source": "app/src/main/res/layout/pin_floating_view.xml",
+      "sourceSha256": "2afd5438941155869acfcc6cf51907d2be42d8fd754aafe2bacb98da4353db42"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_pin_pool_floating_view.xml": {
+      "importSha256": "c5c1f83c6a3323fe55aaa8e74e2b139010839214020dda631c12fe9557368782",
+      "source": "app/src/main/res/layout/pin_pool_floating_view.xml",
+      "sourceSha256": "168388ccd761ae49e5386a5a66b7915297a96c76b78bd30524d1a77dd0439072"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_pin_pool_item.xml": {
+      "importSha256": "1f43ff92b8495027ad3277a2335af5481fb4950b4e58aa589e217ceba651db90",
+      "source": "app/src/main/res/layout/pin_pool_item.xml",
+      "sourceSha256": "b13a3617b1cfc77b22474d236c91e342d837236a914738634ee91f4570576c8d"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_pin_pool_reminder_candidate_card.xml": {
+      "importSha256": "4a60717f1386d73dd89b480f8dc79d18333a2dc3939e89facc0d193462bb76a8",
+      "source": "app/src/main/res/layout/pin_pool_reminder_candidate_card.xml",
+      "sourceSha256": "1501a3703e7b8e5a3e6e4c76feb9399fe28306d4bf12f66bda4c5c4f85dbdf23"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_popup_inspire_image_editor_save_options.xml": {
+      "importSha256": "f409409697c15a3e6a799f53ea8d2ab310019760317052de498fef72a8316213",
+      "source": "app/src/main/res/layout/popup_inspire_image_editor_save_options.xml",
+      "sourceSha256": "cc5f2bb268b2876caf4b55e2dddd860ad77bf3d8224661ac7a94154c0534ce0e"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_popup_inspire_image_editor_scrub.xml": {
+      "importSha256": "17331f42542ee404dee85c488d02fa5138c5e4b59d581059d2e4ff19f191f439",
+      "source": "app/src/main/res/layout/popup_inspire_image_editor_scrub.xml",
+      "sourceSha256": "098bf4ede3fdc8173e367a0702673abd057c616e2fd8daaff9aa879465848225"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_se_add_config_direct_link.xml": {
+      "importSha256": "3561c03dc5737715664b107c23c77944ecbb73d694d199fbe7a04e1f16683eca",
+      "source": "app/src/main/res/layout/se_add_config_direct_link.xml",
+      "sourceSha256": "6d236c8ff86fd0bcf50be6acf08d069c52044373bf4f3be63c75efa0dea4249c"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_se_add_config_extern_jump.xml": {
+      "importSha256": "24d80155d8bea1c164e270cf678609bbe111283c16cd7e9573966b4b8728f8a4",
+      "source": "app/src/main/res/layout/se_add_config_extern_jump.xml",
+      "sourceSha256": "7f526dc3df51895fe6ade94b77883299ebd1dcaaa83e38511c9f91303d66689c"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_se_add_config_jump_activity.xml": {
+      "importSha256": "b462e6bfafbf4c03e58165da30a8fb212ef2e81612d71a8ccade033e9943c076",
+      "source": "app/src/main/res/layout/se_add_config_jump_activity.xml",
+      "sourceSha256": "d9f3b0e570f33935d23c8859b757b608d0c33172b983166634c854fe2c9f5d0f"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_se_add_config_share.xml": {
+      "importSha256": "ed4212b57821f64aa09195f26ec9735f99cf1e550b63934fc565ac8d03b4b0cc",
+      "source": "app/src/main/res/layout/se_add_config_share.xml",
+      "sourceSha256": "67ad8ec377d3377a1b33783752819def61aa6138c9aa6dbaf2e0877e64126621"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_se_add_config_share_image.xml": {
+      "importSha256": "64554e18eabf7dc93af48a1aa374d0466a46e3cf86e7a9727da1a66d934f5a25",
+      "source": "app/src/main/res/layout/se_add_config_share_image.xml",
+      "sourceSha256": "43805f2b719371f9f82946597ab22df6d5b03c1d2021a191ec461f26bdb200db"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_se_add_config_share_image_switch.xml": {
+      "importSha256": "85e101d28e88ba8347399c939972c00b40d9f1bb52440b579f2bcd22c24eb82c",
+      "source": "app/src/main/res/layout/se_add_config_share_image_switch.xml",
+      "sourceSha256": "b981908dc8ddae33320004c1a21c1a8d67b773173ea75b4b3e580e903e9a9739"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_search_engine_dialog_edit_text.xml": {
+      "importSha256": "688584397366ecad7e0a6ac410625e09c402059489864a0ff017dc8164535366",
+      "source": "app/src/main/res/layout/search_engine_dialog_edit_text.xml",
+      "sourceSha256": "c965e9a01c7ffe994b83f75c53e45b3e6bf874f275fad74670c6fffa1db69dc5"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_search_engine_item.xml": {
+      "importSha256": "e09f1d6897a1699f19c42276f5b437631441f5cf294510db249335137f45a8d8",
+      "source": "app/src/main/res/layout/search_engine_item.xml",
+      "sourceSha256": "0dce747a516853d7f80395931ea56cfada540166aa5632bd790446ec7bd98aca"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_search_engine_manage_item.xml": {
+      "importSha256": "351493b2a4655cafa5309a12bff155fa314c6e0938ef72954f53bee19941ccbf",
+      "source": "app/src/main/res/layout/search_engine_manage_item.xml",
+      "sourceSha256": "f88a058ec7c01a21996d022bf6f44cf4da8b922e7a474f1f52a689dd8cb435f9"
+    },
+    "screen-tools-ui/src/main/res/layout/hukori_tools_view_link_radar_target.xml": {
+      "importSha256": "9ce35f1c9b43a7f6ed18126138b4c1b18cc56d02889673dd8db4d3b84d97acd8",
+      "source": "app/src/main/res/layout/view_link_radar_target.xml",
+      "sourceSha256": "9b70194a9380c8498984936d9ab6390b70da292b65bec93ed0f448bb7030b0e6"
+    },
+    "screen-tools-ui/src/main/res/values-en/hukori_tools_import_selection.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_import_selection_confirm",
+            "hukori_tools_import_selection_empty",
+            "hukori_tools_import_selection_select_all"
+          ],
+          "resultSha256": "53d7ff1461adedeb2e9de34e8bd7f847f938296f8646ed12131e660418794dcd",
+          "sourceSha256": "572b2378a64fd708c9cd87c4e7b9e4ab9487a8f3b1ec10ca2a419ce2787a80b2"
+        }
+      ],
+      "importSha256": "53d7ff1461adedeb2e9de34e8bd7f847f938296f8646ed12131e660418794dcd",
+      "selectedEntries": [
+        "hukori_tools_import_selection_confirm",
+        "hukori_tools_import_selection_empty",
+        "hukori_tools_import_selection_select_all"
+      ],
+      "source": "app/src/main/res/values-en/import_selection.xml",
+      "sourceSha256": "572b2378a64fd708c9cd87c4e7b9e4ab9487a8f3b1ec10ca2a419ce2787a80b2"
+    },
+    "screen-tools-ui/src/main/res/values-en/hukori_tools_strings.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_clipboard_share_to_pin_pool",
+            "hukori_tools_edit_bottomsheet_cancel",
+            "hukori_tools_edit_bottomsheet_confirm",
+            "hukori_tools_inspire_edit_scope_all",
+            "hukori_tools_inspire_edit_scope_label",
+            "hukori_tools_inspire_edit_selected_text_hint",
+            "hukori_tools_inspire_edit_selected_text_title",
+            "hukori_tools_inspire_image_edit_add_text",
+            "hukori_tools_inspire_image_edit_brush_value",
+            "hukori_tools_inspire_image_edit_color_black",
+            "hukori_tools_inspire_image_edit_color_blue",
+            "hukori_tools_inspire_image_edit_color_green",
+            "hukori_tools_inspire_image_edit_color_orange",
+            "hukori_tools_inspire_image_edit_color_purple",
+            "hukori_tools_inspire_image_edit_color_red",
+            "hukori_tools_inspire_image_edit_color_white",
+            "hukori_tools_inspire_image_edit_color_yellow",
+            "hukori_tools_inspire_image_edit_copy",
+            "hukori_tools_inspire_image_edit_crop_apply",
+            "hukori_tools_inspire_image_edit_crop_clear",
+            "hukori_tools_inspire_image_edit_crop_empty",
+            "hukori_tools_inspire_image_edit_done",
+            "hukori_tools_inspire_image_edit_exit",
+            "hukori_tools_inspire_image_edit_export_failed",
+            "hukori_tools_inspire_image_edit_load_failed",
+            "hukori_tools_inspire_image_edit_mode_browse",
+            "hukori_tools_inspire_image_edit_mode_crop",
+            "hukori_tools_inspire_image_edit_mode_doodle",
+            "hukori_tools_inspire_image_edit_mode_eraser",
+            "hukori_tools_inspire_image_edit_mode_mosaic",
+            "hukori_tools_inspire_image_edit_mode_shape",
+            "hukori_tools_inspire_image_edit_mode_text",
+            "hukori_tools_inspire_image_edit_pin",
+            "hukori_tools_inspire_image_edit_redo",
+            "hukori_tools_inspire_image_edit_save_auto_delete",
+            "hukori_tools_inspire_image_edit_save_persist",
+            "hukori_tools_inspire_image_edit_shape_arrow",
+            "hukori_tools_inspire_image_edit_shape_diamond",
+            "hukori_tools_inspire_image_edit_shape_line",
+            "hukori_tools_inspire_image_edit_shape_oval",
+            "hukori_tools_inspire_image_edit_shape_rect",
+            "hukori_tools_inspire_image_edit_shape_round_rect",
+            "hukori_tools_inspire_image_edit_shape_triangle",
+            "hukori_tools_inspire_image_edit_share",
+            "hukori_tools_inspire_image_edit_text_hint",
+            "hukori_tools_inspire_image_edit_text_scope",
+            "hukori_tools_inspire_image_edit_text_title",
+            "hukori_tools_inspire_image_edit_undo",
+            "hukori_tools_inspire_share_image_failed",
+            "hukori_tools_pin_pool_image_read_failed"
+          ],
+          "resultSha256": "e8b89c7e543d1f66e3adca7e2fcaaf9d21365c91c755ac850ec45ff14693edb0",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_inspire_content_accessibility_empty",
+            "hukori_tools_inspire_content_ocr_empty",
+            "hukori_tools_inspire_edit_scope_selected",
+            "hukori_tools_inspire_edit_selected_text_contiguous_only",
+            "hukori_tools_inspire_image_edit_title",
+            "hukori_tools_inspire_mode_accessibility",
+            "hukori_tools_inspire_mode_ocr",
+            "hukori_tools_inspire_recognizing",
+            "hukori_tools_inspire_url_corrected",
+            "hukori_tools_screen_ocr_failed",
+            "hukori_tools_screen_ocr_unsupported"
+          ],
+          "resultSha256": "63541250b5b6ce435de3238d54a0b4103164b759d97658ec1bde9a6b65b9d986",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_inspire_quick_copy_copied"
+          ],
+          "resultSha256": "d2708c34a87ce180070cac4f1646873d90761472263cc737259c008254c816c3",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_pin_drag_send_cancel",
+            "hukori_tools_pin_drag_send_repin",
+            "hukori_tools_pin_pool_clear_action",
+            "hukori_tools_pin_pool_empty",
+            "hukori_tools_pin_pool_reminder_candidate_action",
+            "hukori_tools_pin_pool_reminder_candidate_title",
+            "hukori_tools_pin_pool_switch_category",
+            "hukori_tools_pin_pool_title"
+          ],
+          "resultSha256": "c6446b94efff0321e44ae405d18c78c74b8a6baeacf0fabedc6ffb7d1dc1ac8c",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_pin_action_rotate",
+            "hukori_tools_pin_drag_send_failed",
+            "hukori_tools_pin_image_notification_drop_target",
+            "hukori_tools_pin_pool_action_copy",
+            "hukori_tools_pin_pool_action_delete",
+            "hukori_tools_pin_pool_action_pin",
+            "hukori_tools_pin_pool_action_reminder",
+            "hukori_tools_pin_pool_action_repin",
+            "hukori_tools_pin_pool_action_share",
+            "hukori_tools_pin_pool_action_tokenize",
+            "hukori_tools_pin_pool_action_unpin",
+            "hukori_tools_pin_pool_cancel",
+            "hukori_tools_pin_pool_category_screen_content",
+            "hukori_tools_pin_pool_clear_message",
+            "hukori_tools_pin_pool_clear_title",
+            "hukori_tools_pin_pool_reminder_candidate_time",
+            "hukori_tools_pin_pool_reminder_pick_date",
+            "hukori_tools_pin_pool_reminder_pick_time",
+            "hukori_tools_pin_pool_reminder_scheduled",
+            "hukori_tools_pin_pool_reminder_time_invalid",
+            "hukori_tools_pin_pool_reminder_time_tip",
+            "hukori_tools_pin_pool_screen_content_empty",
+            "hukori_tools_pin_pool_share_failed",
+            "hukori_tools_pin_pool_share_missing_image",
+            "hukori_tools_pin_pool_share_no_recent_app",
+            "hukori_tools_pin_pool_share_paste",
+            "hukori_tools_pin_pool_text_not_found"
+          ],
+          "resultSha256": "22b2e58e134750b212ab9c53559f29a03a9810f078374f72687a8dd26e603c03",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_accessibility_blacklist_summary",
+            "hukori_tools_accessibility_blacklist_title",
+            "hukori_tools_external_drop_conversion_desc",
+            "hukori_tools_external_drop_conversion_title",
+            "hukori_tools_global_press_allowed",
+            "hukori_tools_global_press_description",
+            "hukori_tools_global_press_early_text",
+            "hukori_tools_global_press_early_text_description",
+            "hukori_tools_global_press_immediate",
+            "hukori_tools_global_press_immediate_description",
+            "hukori_tools_global_press_settings_description",
+            "hukori_tools_global_press_settings_title",
+            "hukori_tools_global_press_status_stopped",
+            "hukori_tools_global_press_timeout",
+            "hukori_tools_global_press_title",
+            "hukori_tools_hidden_search_result_restore",
+            "hukori_tools_hidden_search_results_empty",
+            "hukori_tools_hidden_search_results_summary",
+            "hukori_tools_hidden_search_results_title",
+            "hukori_tools_inspire_settings_accessibility_description",
+            "hukori_tools_inspire_settings_accessibility_title",
+            "hukori_tools_inspire_settings_always_show_pointer_touch_area",
+            "hukori_tools_inspire_settings_always_show_pointer_touch_area_desc",
+            "hukori_tools_inspire_settings_app_selection_description",
+            "hukori_tools_inspire_settings_app_selection_title",
+            "hukori_tools_inspire_settings_clear",
+            "hukori_tools_inspire_settings_current_not_selected",
+            "hukori_tools_inspire_settings_default_image_text_overlay",
+            "hukori_tools_inspire_settings_default_image_text_overlay_desc",
+            "hukori_tools_inspire_settings_default_share_behavior_desc",
+            "hukori_tools_inspire_settings_default_share_behavior_title",
+            "hukori_tools_inspire_settings_default_share_image_app_title",
+            "hukori_tools_inspire_settings_delay_remove_image",
+            "hukori_tools_inspire_settings_delay_remove_image_desc",
+            "hukori_tools_inspire_settings_double_check",
+            "hukori_tools_inspire_settings_double_check_desc",
+            "hukori_tools_inspire_settings_edge_back",
+            "hukori_tools_inspire_settings_edge_back_desc",
+            "hukori_tools_inspire_settings_external_drop",
+            "hukori_tools_inspire_settings_external_drop_desc",
+            "hukori_tools_inspire_settings_external_drop_engines",
+            "hukori_tools_inspire_settings_external_drop_engines_desc",
+            "hukori_tools_inspire_settings_external_drop_position",
+            "hukori_tools_inspire_settings_external_drop_position_bottom",
+            "hukori_tools_inspire_settings_external_drop_position_summary",
+            "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority",
+            "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority_desc",
+            "hukori_tools_inspire_settings_external_drop_sidebar_max_columns",
+            "hukori_tools_inspire_settings_external_drop_sidebar_max_height",
+            "hukori_tools_inspire_settings_external_drop_sidebar_max_height_desc",
+            "hukori_tools_inspire_settings_image_app_title",
+            "hukori_tools_inspire_settings_keyboard_settings_description",
+            "hukori_tools_inspire_settings_keyboard_settings_title",
+            "hukori_tools_inspire_settings_keyboard_type_desc",
+            "hukori_tools_inspire_settings_keyboard_type_title",
+            "hukori_tools_inspire_settings_link_radar_desc",
+            "hukori_tools_inspire_settings_link_radar_title",
+            "hukori_tools_inspire_settings_notification_behavior",
+            "hukori_tools_inspire_settings_notification_blacklist",
+            "hukori_tools_inspire_settings_notification_blacklist_summary",
+            "hukori_tools_inspire_settings_notification_desc",
+            "hukori_tools_inspire_settings_notification_display_time",
+            "hukori_tools_inspire_settings_notification_display_time_summary",
+            "hukori_tools_inspire_settings_notification_icon",
+            "hukori_tools_inspire_settings_notification_permission",
+            "hukori_tools_inspire_settings_notification_permission_summary",
+            "hukori_tools_inspire_settings_notification_settings_description",
+            "hukori_tools_inspire_settings_notification_settings_title",
+            "hukori_tools_inspire_settings_notification_whitelist",
+            "hukori_tools_inspire_settings_notification_whitelist_summary",
+            "hukori_tools_inspire_settings_ocr_priority",
+            "hukori_tools_inspire_settings_ocr_priority_desc",
+            "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_desc",
+            "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_title",
+            "hukori_tools_inspire_settings_pin_pool_auto_delete_desc",
+            "hukori_tools_inspire_settings_pin_pool_auto_delete_title",
+            "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_desc",
+            "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_title",
+            "hukori_tools_inspire_settings_pin_pool_mode_desc",
+            "hukori_tools_inspire_settings_pin_pool_mode_title",
+            "hukori_tools_inspire_settings_pin_pool_save_screen_content_desc",
+            "hukori_tools_inspire_settings_pin_pool_save_screen_content_title",
+            "hukori_tools_inspire_settings_pin_pool_settings_description",
+            "hukori_tools_inspire_settings_pin_pool_settings_title",
+            "hukori_tools_inspire_settings_pointer_drag_mode",
+            "hukori_tools_inspire_settings_pointer_drag_mode_desc",
+            "hukori_tools_inspire_settings_pointer_settings_description",
+            "hukori_tools_inspire_settings_pointer_settings_title",
+            "hukori_tools_inspire_settings_pointer_touch_area_offset",
+            "hukori_tools_inspire_settings_pointer_touch_area_offset_desc",
+            "hukori_tools_inspire_settings_screen_content_description",
+            "hukori_tools_inspire_settings_screen_content_title",
+            "hukori_tools_inspire_settings_search_app_title",
+            "hukori_tools_inspire_settings_selection_vibrate",
+            "hukori_tools_inspire_settings_selection_vibrate_desc",
+            "hukori_tools_inspire_settings_share_settings_description",
+            "hukori_tools_inspire_settings_share_settings_title",
+            "hukori_tools_inspire_settings_show_engine",
+            "hukori_tools_inspire_settings_show_engine_desc",
+            "hukori_tools_inspire_settings_show_pointer_trail",
+            "hukori_tools_inspire_settings_show_pointer_trail_desc",
+            "hukori_tools_inspire_settings_strong_copy",
+            "hukori_tools_inspire_settings_strong_copy_desc",
+            "hukori_tools_inspire_settings_title",
+            "hukori_tools_inspire_settings_translation_app_title",
+            "hukori_tools_link_extract_add",
+            "hukori_tools_link_extract_description",
+            "hukori_tools_link_extract_empty",
+            "hukori_tools_link_extract_title",
+            "hukori_tools_link_open_action_delete",
+            "hukori_tools_link_radar_selection_open",
+            "hukori_tools_link_radar_selection_open_all",
+            "hukori_tools_link_radar_selection_open_by",
+            "hukori_tools_link_radar_selection_select_all",
+            "hukori_tools_link_radar_selection_target_icon",
+            "hukori_tools_link_radar_selection_title",
+            "hukori_tools_link_rule_add",
+            "hukori_tools_link_rule_delete",
+            "hukori_tools_link_rule_empty",
+            "hukori_tools_link_rule_enabled",
+            "hukori_tools_link_rule_exclude_recents",
+            "hukori_tools_link_rule_exempt_add",
+            "hukori_tools_link_rule_exempt_description",
+            "hukori_tools_link_rule_exempt_empty",
+            "hukori_tools_link_rule_exempt_summary",
+            "hukori_tools_link_rule_exempt_title",
+            "hukori_tools_link_rule_export",
+            "hukori_tools_link_rule_import",
+            "hukori_tools_link_rule_import_templates",
+            "hukori_tools_link_rule_match_type",
+            "hukori_tools_link_rule_name",
+            "hukori_tools_link_rule_new_title",
+            "hukori_tools_link_rule_pattern",
+            "hukori_tools_link_rule_pattern_hint",
+            "hukori_tools_link_rule_reorder",
+            "hukori_tools_link_rule_resolve_short",
+            "hukori_tools_link_rule_resolve_short_summary",
+            "hukori_tools_link_rule_resolve_strategy",
+            "hukori_tools_link_rule_save",
+            "hukori_tools_link_rule_section_advanced",
+            "hukori_tools_link_rule_section_behavior",
+            "hukori_tools_link_rule_section_match",
+            "hukori_tools_link_rule_section_target",
+            "hukori_tools_link_rule_target_app",
+            "hukori_tools_link_rule_template",
+            "hukori_tools_link_rule_template_hint",
+            "hukori_tools_link_rule_title",
+            "hukori_tools_link_selection_all",
+            "hukori_tools_link_selection_close",
+            "hukori_tools_link_settings_backup_summary",
+            "hukori_tools_link_settings_backup_title",
+            "hukori_tools_link_settings_behavior_summary",
+            "hukori_tools_link_settings_behavior_title",
+            "hukori_tools_link_settings_drag_hint",
+            "hukori_tools_link_settings_extracts_summary",
+            "hukori_tools_link_settings_radar_enabled_desc",
+            "hukori_tools_link_settings_radar_enabled_title",
+            "hukori_tools_link_settings_search_hint",
+            "hukori_tools_link_settings_small_window_desc",
+            "hukori_tools_link_settings_small_window_title",
+            "hukori_tools_link_settings_templates_summary",
+            "hukori_tools_link_settings_title",
+            "hukori_tools_link_settings_tools_summary",
+            "hukori_tools_link_settings_tools_title",
+            "hukori_tools_pointer_hover_menu_overrides_drag",
+            "hukori_tools_pointer_hover_menu_summary",
+            "hukori_tools_pointer_hover_menu_title",
+            "hukori_tools_screen_content_link_radar_summary",
+            "hukori_tools_screen_content_link_radar_title",
+            "hukori_tools_se_direct_link_choose_app",
+            "hukori_tools_se_direct_link_example",
+            "hukori_tools_se_direct_link_not_set",
+            "hukori_tools_se_direct_link_placeholder",
+            "hukori_tools_se_direct_link_select_app",
+            "hukori_tools_se_direct_link_set_link",
+            "hukori_tools_se_direct_link_target_package",
+            "hukori_tools_se_direct_link_title",
+            "hukori_tools_se_direct_link_use_custom_tabs",
+            "hukori_tools_se_extern_jump_auto_enter",
+            "hukori_tools_se_extern_jump_description",
+            "hukori_tools_se_extern_jump_link_label",
+            "hukori_tools_se_extern_jump_not_set",
+            "hukori_tools_se_extern_jump_select_source_app",
+            "hukori_tools_se_extern_jump_select_target_activity",
+            "hukori_tools_se_extern_jump_set_link",
+            "hukori_tools_se_extern_jump_source_app_question",
+            "hukori_tools_se_extern_jump_source_package_label",
+            "hukori_tools_se_extern_jump_target_activity_label",
+            "hukori_tools_se_extern_jump_target_activity_question",
+            "hukori_tools_se_extern_jump_title",
+            "hukori_tools_se_jump_activity_description",
+            "hukori_tools_se_jump_activity_not_set",
+            "hukori_tools_se_jump_activity_select_activity",
+            "hukori_tools_se_jump_activity_target_activity_label",
+            "hukori_tools_se_jump_activity_target_package_label",
+            "hukori_tools_se_jump_activity_target_question",
+            "hukori_tools_se_jump_activity_title",
+            "hukori_tools_se_mixed_content_mode_description",
+            "hukori_tools_se_mixed_content_mode_text",
+            "hukori_tools_se_mixed_content_mode_title",
+            "hukori_tools_se_share_description",
+            "hukori_tools_se_share_image_description",
+            "hukori_tools_se_share_image_not_set",
+            "hukori_tools_se_share_image_select_activity",
+            "hukori_tools_se_share_image_switch_description",
+            "hukori_tools_se_share_image_switch_enable",
+            "hukori_tools_se_share_image_switch_title",
+            "hukori_tools_se_share_image_target_label",
+            "hukori_tools_se_share_image_title",
+            "hukori_tools_se_share_not_set",
+            "hukori_tools_se_share_select_activity",
+            "hukori_tools_se_share_target_label",
+            "hukori_tools_se_share_title",
+            "hukori_tools_search_engine_add_identity_desc",
+            "hukori_tools_search_engine_add_identity_title",
+            "hukori_tools_search_engine_add_mode_title",
+            "hukori_tools_search_engine_add_name_hint",
+            "hukori_tools_search_engine_add_save",
+            "hukori_tools_search_engine_add_share_config",
+            "hukori_tools_search_engine_badge_default",
+            "hukori_tools_search_engine_badge_hidden",
+            "hukori_tools_search_engine_dialog_json_hint",
+            "hukori_tools_search_engine_drag_reorder",
+            "hukori_tools_search_engine_settings_add_engine",
+            "hukori_tools_search_engine_settings_bottom_layout",
+            "hukori_tools_search_engine_settings_column_count_default",
+            "hukori_tools_search_engine_settings_column_count_description",
+            "hukori_tools_search_engine_settings_column_count_title",
+            "hukori_tools_search_engine_settings_default_search_page",
+            "hukori_tools_search_engine_settings_display_description",
+            "hukori_tools_search_engine_settings_display_title",
+            "hukori_tools_search_engine_settings_empty_description",
+            "hukori_tools_search_engine_settings_empty_title",
+            "hukori_tools_search_engine_settings_engine_list_description",
+            "hukori_tools_search_engine_settings_engine_list_title",
+            "hukori_tools_search_engine_settings_enter_first_result",
+            "hukori_tools_search_engine_settings_export",
+            "hukori_tools_search_engine_settings_export_summary",
+            "hukori_tools_search_engine_settings_features_description",
+            "hukori_tools_search_engine_settings_features_title",
+            "hukori_tools_search_engine_settings_image_badge",
+            "hukori_tools_search_engine_settings_import",
+            "hukori_tools_search_engine_settings_import_summary",
+            "hukori_tools_search_engine_settings_keep_last_result",
+            "hukori_tools_search_engine_settings_keyboard_follow_animation",
+            "hukori_tools_search_engine_settings_preview_mode",
+            "hukori_tools_search_engine_settings_preview_mode_summary",
+            "hukori_tools_search_engine_settings_result_double_column",
+            "hukori_tools_search_engine_settings_row_count_default",
+            "hukori_tools_search_engine_settings_row_count_description",
+            "hukori_tools_search_engine_settings_row_count_title",
+            "hukori_tools_search_engine_settings_search_contacts",
+            "hukori_tools_search_engine_settings_search_dynamic_shortcuts",
+            "hukori_tools_search_engine_settings_search_history",
+            "hukori_tools_search_engine_settings_search_settings",
+            "hukori_tools_search_engine_settings_show_clipboard_content",
+            "hukori_tools_search_engine_settings_show_labels",
+            "hukori_tools_search_engine_settings_startup_description",
+            "hukori_tools_search_engine_settings_startup_title",
+            "hukori_tools_search_engine_settings_title",
+            "hukori_tools_search_engine_settings_transfer_description",
+            "hukori_tools_search_engine_settings_transfer_title",
+            "hukori_tools_search_engine_tab_direct_link",
+            "hukori_tools_search_engine_tab_extern_jump",
+            "hukori_tools_search_engine_tab_jump_activity",
+            "hukori_tools_search_engine_tab_share_image_to_app",
+            "hukori_tools_search_engine_tab_share_to_app"
+          ],
+          "resultSha256": "c61981484881ffe09a518602cef3840545f160b7d930663bc4d67c8461ac2d67",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_icon_editor_apply",
+            "hukori_tools_icon_editor_horizontal",
+            "hukori_tools_icon_editor_preview",
+            "hukori_tools_icon_editor_preview_hint",
+            "hukori_tools_icon_editor_reset",
+            "hukori_tools_icon_editor_round",
+            "hukori_tools_icon_editor_scale",
+            "hukori_tools_icon_editor_title",
+            "hukori_tools_icon_editor_vertical",
+            "hukori_tools_icon_select_app_icon",
+            "hukori_tools_icon_select_gallery",
+            "hukori_tools_icon_select_text_icon",
+            "hukori_tools_icon_select_title"
+          ],
+          "resultSha256": "5949d918a3ecc1b261407cc84c0584d9a71a0d58e65c4a8e6e952bd5e11d9b4d",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_app_select_bulk_actions",
+            "hukori_tools_app_select_empty",
+            "hukori_tools_app_select_name_hint",
+            "hukori_tools_app_select_system_apps",
+            "hukori_tools_app_select_title",
+            "hukori_tools_app_select_user_apps"
+          ],
+          "resultSha256": "b5792e3fa6aced80fc58bbc792d2022d4a1d0cb845278e718dd794157c6e6b36",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_link_extract_name_hint",
+            "hukori_tools_link_extract_pattern_hint",
+            "hukori_tools_link_rule_exempt_domain_hint",
+            "hukori_tools_link_rule_pattern_required"
+          ],
+          "resultSha256": "cdf50da19deaacaba09a638be51bb9ebf1b093531d0d29bcb3df08a60495fce7",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_link_radar_choose_app",
+            "hukori_tools_link_radar_open_link",
+            "hukori_tools_link_radar_selection_copied",
+            "hukori_tools_link_radar_selection_count",
+            "hukori_tools_link_radar_selection_deselect_all",
+            "hukori_tools_link_radar_selection_open_selected"
+          ],
+          "resultSha256": "f45844096f6e9af409775cfd273d76f6242b1836eb47d3a4687d5761de518757",
+          "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+        }
+      ],
+      "importSha256": "e8b89c7e543d1f66e3adca7e2fcaaf9d21365c91c755ac850ec45ff14693edb0",
+      "selectedEntries": [
+        "hukori_tools_accessibility_blacklist_summary",
+        "hukori_tools_accessibility_blacklist_title",
+        "hukori_tools_app_select_bulk_actions",
+        "hukori_tools_app_select_empty",
+        "hukori_tools_app_select_name_hint",
+        "hukori_tools_app_select_system_apps",
+        "hukori_tools_app_select_title",
+        "hukori_tools_app_select_user_apps",
+        "hukori_tools_clipboard_share_to_pin_pool",
+        "hukori_tools_edit_bottomsheet_cancel",
+        "hukori_tools_edit_bottomsheet_confirm",
+        "hukori_tools_external_drop_conversion_desc",
+        "hukori_tools_external_drop_conversion_title",
+        "hukori_tools_global_press_allowed",
+        "hukori_tools_global_press_description",
+        "hukori_tools_global_press_early_text",
+        "hukori_tools_global_press_early_text_description",
+        "hukori_tools_global_press_immediate",
+        "hukori_tools_global_press_immediate_description",
+        "hukori_tools_global_press_settings_description",
+        "hukori_tools_global_press_settings_title",
+        "hukori_tools_global_press_status_stopped",
+        "hukori_tools_global_press_timeout",
+        "hukori_tools_global_press_title",
+        "hukori_tools_hidden_search_result_restore",
+        "hukori_tools_hidden_search_results_empty",
+        "hukori_tools_hidden_search_results_summary",
+        "hukori_tools_hidden_search_results_title",
+        "hukori_tools_icon_editor_apply",
+        "hukori_tools_icon_editor_horizontal",
+        "hukori_tools_icon_editor_preview",
+        "hukori_tools_icon_editor_preview_hint",
+        "hukori_tools_icon_editor_reset",
+        "hukori_tools_icon_editor_round",
+        "hukori_tools_icon_editor_scale",
+        "hukori_tools_icon_editor_title",
+        "hukori_tools_icon_editor_vertical",
+        "hukori_tools_icon_select_app_icon",
+        "hukori_tools_icon_select_gallery",
+        "hukori_tools_icon_select_text_icon",
+        "hukori_tools_icon_select_title",
+        "hukori_tools_inspire_content_accessibility_empty",
+        "hukori_tools_inspire_content_ocr_empty",
+        "hukori_tools_inspire_edit_scope_all",
+        "hukori_tools_inspire_edit_scope_label",
+        "hukori_tools_inspire_edit_scope_selected",
+        "hukori_tools_inspire_edit_selected_text_contiguous_only",
+        "hukori_tools_inspire_edit_selected_text_hint",
+        "hukori_tools_inspire_edit_selected_text_title",
+        "hukori_tools_inspire_image_edit_add_text",
+        "hukori_tools_inspire_image_edit_brush_value",
+        "hukori_tools_inspire_image_edit_color_black",
+        "hukori_tools_inspire_image_edit_color_blue",
+        "hukori_tools_inspire_image_edit_color_green",
+        "hukori_tools_inspire_image_edit_color_orange",
+        "hukori_tools_inspire_image_edit_color_purple",
+        "hukori_tools_inspire_image_edit_color_red",
+        "hukori_tools_inspire_image_edit_color_white",
+        "hukori_tools_inspire_image_edit_color_yellow",
+        "hukori_tools_inspire_image_edit_copy",
+        "hukori_tools_inspire_image_edit_crop_apply",
+        "hukori_tools_inspire_image_edit_crop_clear",
+        "hukori_tools_inspire_image_edit_crop_empty",
+        "hukori_tools_inspire_image_edit_done",
+        "hukori_tools_inspire_image_edit_exit",
+        "hukori_tools_inspire_image_edit_export_failed",
+        "hukori_tools_inspire_image_edit_load_failed",
+        "hukori_tools_inspire_image_edit_mode_browse",
+        "hukori_tools_inspire_image_edit_mode_crop",
+        "hukori_tools_inspire_image_edit_mode_doodle",
+        "hukori_tools_inspire_image_edit_mode_eraser",
+        "hukori_tools_inspire_image_edit_mode_mosaic",
+        "hukori_tools_inspire_image_edit_mode_shape",
+        "hukori_tools_inspire_image_edit_mode_text",
+        "hukori_tools_inspire_image_edit_pin",
+        "hukori_tools_inspire_image_edit_redo",
+        "hukori_tools_inspire_image_edit_save_auto_delete",
+        "hukori_tools_inspire_image_edit_save_persist",
+        "hukori_tools_inspire_image_edit_shape_arrow",
+        "hukori_tools_inspire_image_edit_shape_diamond",
+        "hukori_tools_inspire_image_edit_shape_line",
+        "hukori_tools_inspire_image_edit_shape_oval",
+        "hukori_tools_inspire_image_edit_shape_rect",
+        "hukori_tools_inspire_image_edit_shape_round_rect",
+        "hukori_tools_inspire_image_edit_shape_triangle",
+        "hukori_tools_inspire_image_edit_share",
+        "hukori_tools_inspire_image_edit_text_hint",
+        "hukori_tools_inspire_image_edit_text_scope",
+        "hukori_tools_inspire_image_edit_text_title",
+        "hukori_tools_inspire_image_edit_title",
+        "hukori_tools_inspire_image_edit_undo",
+        "hukori_tools_inspire_mode_accessibility",
+        "hukori_tools_inspire_mode_ocr",
+        "hukori_tools_inspire_quick_copy_copied",
+        "hukori_tools_inspire_recognizing",
+        "hukori_tools_inspire_settings_accessibility_description",
+        "hukori_tools_inspire_settings_accessibility_title",
+        "hukori_tools_inspire_settings_always_show_pointer_touch_area",
+        "hukori_tools_inspire_settings_always_show_pointer_touch_area_desc",
+        "hukori_tools_inspire_settings_app_selection_description",
+        "hukori_tools_inspire_settings_app_selection_title",
+        "hukori_tools_inspire_settings_clear",
+        "hukori_tools_inspire_settings_current_not_selected",
+        "hukori_tools_inspire_settings_default_image_text_overlay",
+        "hukori_tools_inspire_settings_default_image_text_overlay_desc",
+        "hukori_tools_inspire_settings_default_share_behavior_desc",
+        "hukori_tools_inspire_settings_default_share_behavior_title",
+        "hukori_tools_inspire_settings_default_share_image_app_title",
+        "hukori_tools_inspire_settings_delay_remove_image",
+        "hukori_tools_inspire_settings_delay_remove_image_desc",
+        "hukori_tools_inspire_settings_double_check",
+        "hukori_tools_inspire_settings_double_check_desc",
+        "hukori_tools_inspire_settings_edge_back",
+        "hukori_tools_inspire_settings_edge_back_desc",
+        "hukori_tools_inspire_settings_external_drop",
+        "hukori_tools_inspire_settings_external_drop_desc",
+        "hukori_tools_inspire_settings_external_drop_engines",
+        "hukori_tools_inspire_settings_external_drop_engines_desc",
+        "hukori_tools_inspire_settings_external_drop_position",
+        "hukori_tools_inspire_settings_external_drop_position_bottom",
+        "hukori_tools_inspire_settings_external_drop_position_summary",
+        "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority",
+        "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority_desc",
+        "hukori_tools_inspire_settings_external_drop_sidebar_max_columns",
+        "hukori_tools_inspire_settings_external_drop_sidebar_max_height",
+        "hukori_tools_inspire_settings_external_drop_sidebar_max_height_desc",
+        "hukori_tools_inspire_settings_image_app_title",
+        "hukori_tools_inspire_settings_keyboard_settings_description",
+        "hukori_tools_inspire_settings_keyboard_settings_title",
+        "hukori_tools_inspire_settings_keyboard_type_desc",
+        "hukori_tools_inspire_settings_keyboard_type_title",
+        "hukori_tools_inspire_settings_link_radar_desc",
+        "hukori_tools_inspire_settings_link_radar_title",
+        "hukori_tools_inspire_settings_notification_behavior",
+        "hukori_tools_inspire_settings_notification_blacklist",
+        "hukori_tools_inspire_settings_notification_blacklist_summary",
+        "hukori_tools_inspire_settings_notification_desc",
+        "hukori_tools_inspire_settings_notification_display_time",
+        "hukori_tools_inspire_settings_notification_display_time_summary",
+        "hukori_tools_inspire_settings_notification_icon",
+        "hukori_tools_inspire_settings_notification_permission",
+        "hukori_tools_inspire_settings_notification_permission_summary",
+        "hukori_tools_inspire_settings_notification_settings_description",
+        "hukori_tools_inspire_settings_notification_settings_title",
+        "hukori_tools_inspire_settings_notification_whitelist",
+        "hukori_tools_inspire_settings_notification_whitelist_summary",
+        "hukori_tools_inspire_settings_ocr_priority",
+        "hukori_tools_inspire_settings_ocr_priority_desc",
+        "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_desc",
+        "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_title",
+        "hukori_tools_inspire_settings_pin_pool_auto_delete_desc",
+        "hukori_tools_inspire_settings_pin_pool_auto_delete_title",
+        "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_desc",
+        "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_title",
+        "hukori_tools_inspire_settings_pin_pool_mode_desc",
+        "hukori_tools_inspire_settings_pin_pool_mode_title",
+        "hukori_tools_inspire_settings_pin_pool_save_screen_content_desc",
+        "hukori_tools_inspire_settings_pin_pool_save_screen_content_title",
+        "hukori_tools_inspire_settings_pin_pool_settings_description",
+        "hukori_tools_inspire_settings_pin_pool_settings_title",
+        "hukori_tools_inspire_settings_pointer_drag_mode",
+        "hukori_tools_inspire_settings_pointer_drag_mode_desc",
+        "hukori_tools_inspire_settings_pointer_settings_description",
+        "hukori_tools_inspire_settings_pointer_settings_title",
+        "hukori_tools_inspire_settings_pointer_touch_area_offset",
+        "hukori_tools_inspire_settings_pointer_touch_area_offset_desc",
+        "hukori_tools_inspire_settings_screen_content_description",
+        "hukori_tools_inspire_settings_screen_content_title",
+        "hukori_tools_inspire_settings_search_app_title",
+        "hukori_tools_inspire_settings_selection_vibrate",
+        "hukori_tools_inspire_settings_selection_vibrate_desc",
+        "hukori_tools_inspire_settings_share_settings_description",
+        "hukori_tools_inspire_settings_share_settings_title",
+        "hukori_tools_inspire_settings_show_engine",
+        "hukori_tools_inspire_settings_show_engine_desc",
+        "hukori_tools_inspire_settings_show_pointer_trail",
+        "hukori_tools_inspire_settings_show_pointer_trail_desc",
+        "hukori_tools_inspire_settings_strong_copy",
+        "hukori_tools_inspire_settings_strong_copy_desc",
+        "hukori_tools_inspire_settings_title",
+        "hukori_tools_inspire_settings_translation_app_title",
+        "hukori_tools_inspire_share_image_failed",
+        "hukori_tools_inspire_url_corrected",
+        "hukori_tools_link_extract_add",
+        "hukori_tools_link_extract_description",
+        "hukori_tools_link_extract_empty",
+        "hukori_tools_link_extract_name_hint",
+        "hukori_tools_link_extract_pattern_hint",
+        "hukori_tools_link_extract_title",
+        "hukori_tools_link_open_action_delete",
+        "hukori_tools_link_radar_choose_app",
+        "hukori_tools_link_radar_open_link",
+        "hukori_tools_link_radar_selection_copied",
+        "hukori_tools_link_radar_selection_count",
+        "hukori_tools_link_radar_selection_deselect_all",
+        "hukori_tools_link_radar_selection_open",
+        "hukori_tools_link_radar_selection_open_all",
+        "hukori_tools_link_radar_selection_open_by",
+        "hukori_tools_link_radar_selection_open_selected",
+        "hukori_tools_link_radar_selection_select_all",
+        "hukori_tools_link_radar_selection_target_icon",
+        "hukori_tools_link_radar_selection_title",
+        "hukori_tools_link_rule_add",
+        "hukori_tools_link_rule_delete",
+        "hukori_tools_link_rule_empty",
+        "hukori_tools_link_rule_enabled",
+        "hukori_tools_link_rule_exclude_recents",
+        "hukori_tools_link_rule_exempt_add",
+        "hukori_tools_link_rule_exempt_description",
+        "hukori_tools_link_rule_exempt_domain_hint",
+        "hukori_tools_link_rule_exempt_empty",
+        "hukori_tools_link_rule_exempt_summary",
+        "hukori_tools_link_rule_exempt_title",
+        "hukori_tools_link_rule_export",
+        "hukori_tools_link_rule_import",
+        "hukori_tools_link_rule_import_templates",
+        "hukori_tools_link_rule_match_type",
+        "hukori_tools_link_rule_name",
+        "hukori_tools_link_rule_new_title",
+        "hukori_tools_link_rule_pattern",
+        "hukori_tools_link_rule_pattern_hint",
+        "hukori_tools_link_rule_pattern_required",
+        "hukori_tools_link_rule_reorder",
+        "hukori_tools_link_rule_resolve_short",
+        "hukori_tools_link_rule_resolve_short_summary",
+        "hukori_tools_link_rule_resolve_strategy",
+        "hukori_tools_link_rule_save",
+        "hukori_tools_link_rule_section_advanced",
+        "hukori_tools_link_rule_section_behavior",
+        "hukori_tools_link_rule_section_match",
+        "hukori_tools_link_rule_section_target",
+        "hukori_tools_link_rule_target_app",
+        "hukori_tools_link_rule_template",
+        "hukori_tools_link_rule_template_hint",
+        "hukori_tools_link_rule_title",
+        "hukori_tools_link_selection_all",
+        "hukori_tools_link_selection_close",
+        "hukori_tools_link_settings_backup_summary",
+        "hukori_tools_link_settings_backup_title",
+        "hukori_tools_link_settings_behavior_summary",
+        "hukori_tools_link_settings_behavior_title",
+        "hukori_tools_link_settings_drag_hint",
+        "hukori_tools_link_settings_extracts_summary",
+        "hukori_tools_link_settings_radar_enabled_desc",
+        "hukori_tools_link_settings_radar_enabled_title",
+        "hukori_tools_link_settings_search_hint",
+        "hukori_tools_link_settings_small_window_desc",
+        "hukori_tools_link_settings_small_window_title",
+        "hukori_tools_link_settings_templates_summary",
+        "hukori_tools_link_settings_title",
+        "hukori_tools_link_settings_tools_summary",
+        "hukori_tools_link_settings_tools_title",
+        "hukori_tools_pin_action_rotate",
+        "hukori_tools_pin_drag_send_cancel",
+        "hukori_tools_pin_drag_send_failed",
+        "hukori_tools_pin_drag_send_repin",
+        "hukori_tools_pin_image_notification_drop_target",
+        "hukori_tools_pin_pool_action_copy",
+        "hukori_tools_pin_pool_action_delete",
+        "hukori_tools_pin_pool_action_pin",
+        "hukori_tools_pin_pool_action_reminder",
+        "hukori_tools_pin_pool_action_repin",
+        "hukori_tools_pin_pool_action_share",
+        "hukori_tools_pin_pool_action_tokenize",
+        "hukori_tools_pin_pool_action_unpin",
+        "hukori_tools_pin_pool_cancel",
+        "hukori_tools_pin_pool_category_screen_content",
+        "hukori_tools_pin_pool_clear_action",
+        "hukori_tools_pin_pool_clear_message",
+        "hukori_tools_pin_pool_clear_title",
+        "hukori_tools_pin_pool_empty",
+        "hukori_tools_pin_pool_image_read_failed",
+        "hukori_tools_pin_pool_reminder_candidate_action",
+        "hukori_tools_pin_pool_reminder_candidate_time",
+        "hukori_tools_pin_pool_reminder_candidate_title",
+        "hukori_tools_pin_pool_reminder_pick_date",
+        "hukori_tools_pin_pool_reminder_pick_time",
+        "hukori_tools_pin_pool_reminder_scheduled",
+        "hukori_tools_pin_pool_reminder_time_invalid",
+        "hukori_tools_pin_pool_reminder_time_tip",
+        "hukori_tools_pin_pool_screen_content_empty",
+        "hukori_tools_pin_pool_share_failed",
+        "hukori_tools_pin_pool_share_missing_image",
+        "hukori_tools_pin_pool_share_no_recent_app",
+        "hukori_tools_pin_pool_share_paste",
+        "hukori_tools_pin_pool_switch_category",
+        "hukori_tools_pin_pool_text_not_found",
+        "hukori_tools_pin_pool_title",
+        "hukori_tools_pointer_hover_menu_overrides_drag",
+        "hukori_tools_pointer_hover_menu_summary",
+        "hukori_tools_pointer_hover_menu_title",
+        "hukori_tools_screen_content_link_radar_summary",
+        "hukori_tools_screen_content_link_radar_title",
+        "hukori_tools_screen_ocr_failed",
+        "hukori_tools_screen_ocr_unsupported",
+        "hukori_tools_se_direct_link_choose_app",
+        "hukori_tools_se_direct_link_example",
+        "hukori_tools_se_direct_link_not_set",
+        "hukori_tools_se_direct_link_placeholder",
+        "hukori_tools_se_direct_link_select_app",
+        "hukori_tools_se_direct_link_set_link",
+        "hukori_tools_se_direct_link_target_package",
+        "hukori_tools_se_direct_link_title",
+        "hukori_tools_se_direct_link_use_custom_tabs",
+        "hukori_tools_se_extern_jump_auto_enter",
+        "hukori_tools_se_extern_jump_description",
+        "hukori_tools_se_extern_jump_link_label",
+        "hukori_tools_se_extern_jump_not_set",
+        "hukori_tools_se_extern_jump_select_source_app",
+        "hukori_tools_se_extern_jump_select_target_activity",
+        "hukori_tools_se_extern_jump_set_link",
+        "hukori_tools_se_extern_jump_source_app_question",
+        "hukori_tools_se_extern_jump_source_package_label",
+        "hukori_tools_se_extern_jump_target_activity_label",
+        "hukori_tools_se_extern_jump_target_activity_question",
+        "hukori_tools_se_extern_jump_title",
+        "hukori_tools_se_jump_activity_description",
+        "hukori_tools_se_jump_activity_not_set",
+        "hukori_tools_se_jump_activity_select_activity",
+        "hukori_tools_se_jump_activity_target_activity_label",
+        "hukori_tools_se_jump_activity_target_package_label",
+        "hukori_tools_se_jump_activity_target_question",
+        "hukori_tools_se_jump_activity_title",
+        "hukori_tools_se_mixed_content_mode_description",
+        "hukori_tools_se_mixed_content_mode_text",
+        "hukori_tools_se_mixed_content_mode_title",
+        "hukori_tools_se_share_description",
+        "hukori_tools_se_share_image_description",
+        "hukori_tools_se_share_image_not_set",
+        "hukori_tools_se_share_image_select_activity",
+        "hukori_tools_se_share_image_switch_description",
+        "hukori_tools_se_share_image_switch_enable",
+        "hukori_tools_se_share_image_switch_title",
+        "hukori_tools_se_share_image_target_label",
+        "hukori_tools_se_share_image_title",
+        "hukori_tools_se_share_not_set",
+        "hukori_tools_se_share_select_activity",
+        "hukori_tools_se_share_target_label",
+        "hukori_tools_se_share_title",
+        "hukori_tools_search_engine_add_identity_desc",
+        "hukori_tools_search_engine_add_identity_title",
+        "hukori_tools_search_engine_add_mode_title",
+        "hukori_tools_search_engine_add_name_hint",
+        "hukori_tools_search_engine_add_save",
+        "hukori_tools_search_engine_add_share_config",
+        "hukori_tools_search_engine_badge_default",
+        "hukori_tools_search_engine_badge_hidden",
+        "hukori_tools_search_engine_dialog_json_hint",
+        "hukori_tools_search_engine_drag_reorder",
+        "hukori_tools_search_engine_settings_add_engine",
+        "hukori_tools_search_engine_settings_bottom_layout",
+        "hukori_tools_search_engine_settings_column_count_default",
+        "hukori_tools_search_engine_settings_column_count_description",
+        "hukori_tools_search_engine_settings_column_count_title",
+        "hukori_tools_search_engine_settings_default_search_page",
+        "hukori_tools_search_engine_settings_display_description",
+        "hukori_tools_search_engine_settings_display_title",
+        "hukori_tools_search_engine_settings_empty_description",
+        "hukori_tools_search_engine_settings_empty_title",
+        "hukori_tools_search_engine_settings_engine_list_description",
+        "hukori_tools_search_engine_settings_engine_list_title",
+        "hukori_tools_search_engine_settings_enter_first_result",
+        "hukori_tools_search_engine_settings_export",
+        "hukori_tools_search_engine_settings_export_summary",
+        "hukori_tools_search_engine_settings_features_description",
+        "hukori_tools_search_engine_settings_features_title",
+        "hukori_tools_search_engine_settings_image_badge",
+        "hukori_tools_search_engine_settings_import",
+        "hukori_tools_search_engine_settings_import_summary",
+        "hukori_tools_search_engine_settings_keep_last_result",
+        "hukori_tools_search_engine_settings_keyboard_follow_animation",
+        "hukori_tools_search_engine_settings_preview_mode",
+        "hukori_tools_search_engine_settings_preview_mode_summary",
+        "hukori_tools_search_engine_settings_result_double_column",
+        "hukori_tools_search_engine_settings_row_count_default",
+        "hukori_tools_search_engine_settings_row_count_description",
+        "hukori_tools_search_engine_settings_row_count_title",
+        "hukori_tools_search_engine_settings_search_contacts",
+        "hukori_tools_search_engine_settings_search_dynamic_shortcuts",
+        "hukori_tools_search_engine_settings_search_history",
+        "hukori_tools_search_engine_settings_search_settings",
+        "hukori_tools_search_engine_settings_show_clipboard_content",
+        "hukori_tools_search_engine_settings_show_labels",
+        "hukori_tools_search_engine_settings_startup_description",
+        "hukori_tools_search_engine_settings_startup_title",
+        "hukori_tools_search_engine_settings_title",
+        "hukori_tools_search_engine_settings_transfer_description",
+        "hukori_tools_search_engine_settings_transfer_title",
+        "hukori_tools_search_engine_tab_direct_link",
+        "hukori_tools_search_engine_tab_extern_jump",
+        "hukori_tools_search_engine_tab_jump_activity",
+        "hukori_tools_search_engine_tab_share_image_to_app",
+        "hukori_tools_search_engine_tab_share_to_app"
+      ],
+      "source": "app/src/main/res/values-en/strings.xml",
+      "sourceSha256": "23d62b1e61ed72bbddb1ec6a985ceb76ef328b518829025b02e83dc59761a38a"
+    },
+    "screen-tools-ui/src/main/res/values-night/hukori_tools_themes.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_Theme.participleItem",
+            "hukori_tools_Theme.participleItemBg"
+          ],
+          "resultSha256": "376f68cf5210076e4a55c5921aacd238d400df4526b6e1122f7399426fd2eab8",
+          "sourceSha256": "376209554721377715e56bb6a08a00a290f33698fce23b28fb1d08f0af78caf8"
+        }
+      ],
+      "importSha256": "376f68cf5210076e4a55c5921aacd238d400df4526b6e1122f7399426fd2eab8",
+      "selectedEntries": [
+        "hukori_tools_Theme.participleItem",
+        "hukori_tools_Theme.participleItemBg"
+      ],
+      "source": "app/src/main/res/values-night/themes.xml",
+      "sourceSha256": "376209554721377715e56bb6a08a00a290f33698fce23b28fb1d08f0af78caf8"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_attrs.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_icon"
+          ],
+          "resultSha256": "3471dd01dcbac0420d608954e99bf743a2bede2638b0000cedefb08d3e3ce15b",
+          "sourceSha256": "e221f97c76f147be3058563a15b24a46a4dfad93849211705f2f41693ebaedfb"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_settingsCardExpandable",
+            "hukori_tools_settingsCardExpanded",
+            "hukori_tools_settingsCardSummary",
+            "hukori_tools_settingsCardTitle",
+            "hukori_tools_settingsRowSummary",
+            "hukori_tools_settingsRowTitle"
+          ],
+          "resultSha256": "f4dce1e4ed35aa9b25da6761b6d71b8d21f41c485a2f6082b3c02856cb77ed7a",
+          "sourceSha256": "e221f97c76f147be3058563a15b24a46a4dfad93849211705f2f41693ebaedfb"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_SettingsNavRow",
+            "hukori_tools_SettingsSectionCard",
+            "hukori_tools_SettingsSwitchRow",
+            "hukori_tools_settingsRowSwatch",
+            "hukori_tools_settingsRowTrailingIcon"
+          ],
+          "resultSha256": "c42b44344fb4538c1326a2d7fe6cae3499ebe2ec8ba654d203b1fa2285272f07",
+          "sourceSha256": "e221f97c76f147be3058563a15b24a46a4dfad93849211705f2f41693ebaedfb"
+        }
+      ],
+      "importSha256": "3471dd01dcbac0420d608954e99bf743a2bede2638b0000cedefb08d3e3ce15b",
+      "selectedEntries": [
+        "hukori_tools_SettingsNavRow",
+        "hukori_tools_SettingsSectionCard",
+        "hukori_tools_SettingsSwitchRow",
+        "hukori_tools_icon",
+        "hukori_tools_settingsCardExpandable",
+        "hukori_tools_settingsCardExpanded",
+        "hukori_tools_settingsCardSummary",
+        "hukori_tools_settingsCardTitle",
+        "hukori_tools_settingsRowSummary",
+        "hukori_tools_settingsRowSwatch",
+        "hukori_tools_settingsRowTitle",
+        "hukori_tools_settingsRowTrailingIcon"
+      ],
+      "source": "app/src/main/res/values/attrs.xml",
+      "sourceSha256": "e221f97c76f147be3058563a15b24a46a4dfad93849211705f2f41693ebaedfb"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_colors.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_theme_color"
+          ],
+          "resultSha256": "742ae804969ab37f518f659ec6d9acf2dc84584df2548283e3e315dcef28efb6",
+          "sourceSha256": "fc63d4a275746c5baec45dedc72f3b946eacc49d832c497ed638bcef0ee4cab0"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_black",
+            "hukori_tools_cardColorOther_light",
+            "hukori_tools_cardColorOther_night",
+            "hukori_tools_gray",
+            "hukori_tools_grey8",
+            "hukori_tools_grey_deep",
+            "hukori_tools_transparent",
+            "hukori_tools_white",
+            "hukori_tools_white_grey_deep"
+          ],
+          "resultSha256": "ab4ae9453fd1b96dcde6af3f6f864ad93d4dc4dfb398d9bacfdd4f2682099864",
+          "sourceSha256": "fc63d4a275746c5baec45dedc72f3b946eacc49d832c497ed638bcef0ee4cab0"
+        }
+      ],
+      "importSha256": "742ae804969ab37f518f659ec6d9acf2dc84584df2548283e3e315dcef28efb6",
+      "selectedEntries": [
+        "hukori_tools_black",
+        "hukori_tools_cardColorOther_light",
+        "hukori_tools_cardColorOther_night",
+        "hukori_tools_gray",
+        "hukori_tools_grey8",
+        "hukori_tools_grey_deep",
+        "hukori_tools_theme_color",
+        "hukori_tools_transparent",
+        "hukori_tools_white",
+        "hukori_tools_white_grey_deep"
+      ],
+      "source": "app/src/main/res/values/colors.xml",
+      "sourceSha256": "fc63d4a275746c5baec45dedc72f3b946eacc49d832c497ed638bcef0ee4cab0"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_dimens.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_slide_offset"
+          ],
+          "resultSha256": "78fbbbb15086db3bc46c8085495012da4959d4a942d1449a590487e760b9fc57",
+          "sourceSha256": "13253ac6c1cc9716d5d3fc98783bd5ff15ecb7b8b45711fc1ad5128d819b6ead"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_app_bar_height",
+            "hukori_tools_settings_card_corner_radius",
+            "hukori_tools_settings_card_spacing"
+          ],
+          "resultSha256": "1f313b69e68a971d33ce878722fe5df21741fac548c2b98bbc446919876eff62",
+          "sourceSha256": "13253ac6c1cc9716d5d3fc98783bd5ff15ecb7b8b45711fc1ad5128d819b6ead"
+        }
+      ],
+      "importSha256": "78fbbbb15086db3bc46c8085495012da4959d4a942d1449a590487e760b9fc57",
+      "selectedEntries": [
+        "hukori_tools_app_bar_height",
+        "hukori_tools_settings_card_corner_radius",
+        "hukori_tools_settings_card_spacing",
+        "hukori_tools_slide_offset"
+      ],
+      "source": "app/src/main/res/values/dimens.xml",
+      "sourceSha256": "13253ac6c1cc9716d5d3fc98783bd5ff15ecb7b8b45711fc1ad5128d819b6ead"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_icon_binding_ids.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "app_icon_binding_job"
+          ],
+          "resultSha256": "260eb1dbce5a25bfca536c484b2aa279d7b8dbd1eb2c50a79260b221a0e4e547",
+          "sourceSha256": "9dc8afc4f0187615bed5673b44d02422cf1871f3306def057fc66270d5533488"
+        }
+      ],
+      "importSha256": "260eb1dbce5a25bfca536c484b2aa279d7b8dbd1eb2c50a79260b221a0e4e547",
+      "selectedEntries": [
+        "app_icon_binding_job"
+      ],
+      "source": "app/src/main/res/values/icon_binding_ids.xml",
+      "sourceSha256": "9dc8afc4f0187615bed5673b44d02422cf1871f3306def057fc66270d5533488"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_import_selection.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_import_selection_confirm",
+            "hukori_tools_import_selection_empty",
+            "hukori_tools_import_selection_select_all"
+          ],
+          "resultSha256": "d5eee38e1105bd55645883bea88f7074b36574e34fe3a86b5c89331b39035e2f",
+          "sourceSha256": "63116b00baf7581386cc65fa3a9024cf9ad7d2ab4bacb7977d2897d09129243b"
+        }
+      ],
+      "importSha256": "d5eee38e1105bd55645883bea88f7074b36574e34fe3a86b5c89331b39035e2f",
+      "selectedEntries": [
+        "hukori_tools_import_selection_confirm",
+        "hukori_tools_import_selection_empty",
+        "hukori_tools_import_selection_select_all"
+      ],
+      "source": "app/src/main/res/values/import_selection.xml",
+      "sourceSha256": "63116b00baf7581386cc65fa3a9024cf9ad7d2ab4bacb7977d2897d09129243b"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_strings.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_clipboard_share_to_pin_pool",
+            "hukori_tools_edit_bottomsheet_cancel",
+            "hukori_tools_edit_bottomsheet_confirm",
+            "hukori_tools_inspire_edit_scope_all",
+            "hukori_tools_inspire_edit_scope_label",
+            "hukori_tools_inspire_edit_selected_text_hint",
+            "hukori_tools_inspire_edit_selected_text_title",
+            "hukori_tools_inspire_image_edit_add_text",
+            "hukori_tools_inspire_image_edit_brush_value",
+            "hukori_tools_inspire_image_edit_color_black",
+            "hukori_tools_inspire_image_edit_color_blue",
+            "hukori_tools_inspire_image_edit_color_green",
+            "hukori_tools_inspire_image_edit_color_orange",
+            "hukori_tools_inspire_image_edit_color_purple",
+            "hukori_tools_inspire_image_edit_color_red",
+            "hukori_tools_inspire_image_edit_color_white",
+            "hukori_tools_inspire_image_edit_color_yellow",
+            "hukori_tools_inspire_image_edit_copy",
+            "hukori_tools_inspire_image_edit_crop_apply",
+            "hukori_tools_inspire_image_edit_crop_clear",
+            "hukori_tools_inspire_image_edit_crop_empty",
+            "hukori_tools_inspire_image_edit_done",
+            "hukori_tools_inspire_image_edit_exit",
+            "hukori_tools_inspire_image_edit_export_failed",
+            "hukori_tools_inspire_image_edit_load_failed",
+            "hukori_tools_inspire_image_edit_mode_browse",
+            "hukori_tools_inspire_image_edit_mode_crop",
+            "hukori_tools_inspire_image_edit_mode_doodle",
+            "hukori_tools_inspire_image_edit_mode_eraser",
+            "hukori_tools_inspire_image_edit_mode_mosaic",
+            "hukori_tools_inspire_image_edit_mode_shape",
+            "hukori_tools_inspire_image_edit_mode_text",
+            "hukori_tools_inspire_image_edit_pin",
+            "hukori_tools_inspire_image_edit_redo",
+            "hukori_tools_inspire_image_edit_save_auto_delete",
+            "hukori_tools_inspire_image_edit_save_persist",
+            "hukori_tools_inspire_image_edit_shape_arrow",
+            "hukori_tools_inspire_image_edit_shape_diamond",
+            "hukori_tools_inspire_image_edit_shape_line",
+            "hukori_tools_inspire_image_edit_shape_oval",
+            "hukori_tools_inspire_image_edit_shape_rect",
+            "hukori_tools_inspire_image_edit_shape_round_rect",
+            "hukori_tools_inspire_image_edit_shape_triangle",
+            "hukori_tools_inspire_image_edit_share",
+            "hukori_tools_inspire_image_edit_text_hint",
+            "hukori_tools_inspire_image_edit_text_scope",
+            "hukori_tools_inspire_image_edit_text_title",
+            "hukori_tools_inspire_image_edit_undo",
+            "hukori_tools_inspire_share_image_failed",
+            "hukori_tools_pin_pool_image_read_failed"
+          ],
+          "resultSha256": "cee530217d6540cb17b0955b49b130e16472b9553e72744b4b31f0302d10972a",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_inspire_content_accessibility_empty",
+            "hukori_tools_inspire_content_ocr_empty",
+            "hukori_tools_inspire_edit_scope_selected",
+            "hukori_tools_inspire_edit_selected_text_contiguous_only",
+            "hukori_tools_inspire_image_edit_title",
+            "hukori_tools_inspire_mode_accessibility",
+            "hukori_tools_inspire_mode_ocr",
+            "hukori_tools_inspire_recognizing",
+            "hukori_tools_inspire_url_corrected",
+            "hukori_tools_screen_ocr_failed",
+            "hukori_tools_screen_ocr_unsupported"
+          ],
+          "resultSha256": "3fb34226e0df6b1b82a9d0599684e3f8c2feb71c961a2fc0977eeeb635381f09",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_inspire_quick_copy_copied"
+          ],
+          "resultSha256": "512469743dddaf8d434dd82c327d01ca0e6e5e3ebc6cc223badabf2f88f2bddc",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_pin_drag_send_cancel",
+            "hukori_tools_pin_drag_send_repin",
+            "hukori_tools_pin_pool_clear_action",
+            "hukori_tools_pin_pool_empty",
+            "hukori_tools_pin_pool_reminder_candidate_action",
+            "hukori_tools_pin_pool_reminder_candidate_title",
+            "hukori_tools_pin_pool_switch_category",
+            "hukori_tools_pin_pool_title"
+          ],
+          "resultSha256": "8f52b2047d08561786f2eba5463164f46b35d22bfcaab3e3043c45f7bf7cabe8",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_pin_action_rotate",
+            "hukori_tools_pin_drag_send_failed",
+            "hukori_tools_pin_image_notification_drop_target",
+            "hukori_tools_pin_pool_action_copy",
+            "hukori_tools_pin_pool_action_delete",
+            "hukori_tools_pin_pool_action_pin",
+            "hukori_tools_pin_pool_action_reminder",
+            "hukori_tools_pin_pool_action_repin",
+            "hukori_tools_pin_pool_action_share",
+            "hukori_tools_pin_pool_action_tokenize",
+            "hukori_tools_pin_pool_action_unpin",
+            "hukori_tools_pin_pool_cancel",
+            "hukori_tools_pin_pool_category_screen_content",
+            "hukori_tools_pin_pool_clear_message",
+            "hukori_tools_pin_pool_clear_title",
+            "hukori_tools_pin_pool_reminder_candidate_time",
+            "hukori_tools_pin_pool_reminder_pick_date",
+            "hukori_tools_pin_pool_reminder_pick_time",
+            "hukori_tools_pin_pool_reminder_scheduled",
+            "hukori_tools_pin_pool_reminder_time_invalid",
+            "hukori_tools_pin_pool_reminder_time_tip",
+            "hukori_tools_pin_pool_screen_content_empty",
+            "hukori_tools_pin_pool_share_failed",
+            "hukori_tools_pin_pool_share_missing_image",
+            "hukori_tools_pin_pool_share_no_recent_app",
+            "hukori_tools_pin_pool_share_paste",
+            "hukori_tools_pin_pool_text_not_found"
+          ],
+          "resultSha256": "f25af2ea80b33ec827aa873dc8ce24a176572ebaaaf927a0ea4e05ab38063069",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_accessibility_blacklist_summary",
+            "hukori_tools_accessibility_blacklist_title",
+            "hukori_tools_external_drop_conversion_desc",
+            "hukori_tools_external_drop_conversion_title",
+            "hukori_tools_global_press_allowed",
+            "hukori_tools_global_press_description",
+            "hukori_tools_global_press_early_text",
+            "hukori_tools_global_press_early_text_description",
+            "hukori_tools_global_press_immediate",
+            "hukori_tools_global_press_immediate_description",
+            "hukori_tools_global_press_settings_description",
+            "hukori_tools_global_press_settings_title",
+            "hukori_tools_global_press_status_stopped",
+            "hukori_tools_global_press_timeout",
+            "hukori_tools_global_press_title",
+            "hukori_tools_hidden_search_result_restore",
+            "hukori_tools_hidden_search_results_empty",
+            "hukori_tools_hidden_search_results_summary",
+            "hukori_tools_hidden_search_results_title",
+            "hukori_tools_inspire_settings_accessibility_description",
+            "hukori_tools_inspire_settings_accessibility_title",
+            "hukori_tools_inspire_settings_always_show_pointer_touch_area",
+            "hukori_tools_inspire_settings_always_show_pointer_touch_area_desc",
+            "hukori_tools_inspire_settings_app_selection_description",
+            "hukori_tools_inspire_settings_app_selection_title",
+            "hukori_tools_inspire_settings_clear",
+            "hukori_tools_inspire_settings_current_not_selected",
+            "hukori_tools_inspire_settings_default_image_text_overlay",
+            "hukori_tools_inspire_settings_default_image_text_overlay_desc",
+            "hukori_tools_inspire_settings_default_share_behavior_desc",
+            "hukori_tools_inspire_settings_default_share_behavior_title",
+            "hukori_tools_inspire_settings_default_share_image_app_title",
+            "hukori_tools_inspire_settings_delay_remove_image",
+            "hukori_tools_inspire_settings_delay_remove_image_desc",
+            "hukori_tools_inspire_settings_double_check",
+            "hukori_tools_inspire_settings_double_check_desc",
+            "hukori_tools_inspire_settings_edge_back",
+            "hukori_tools_inspire_settings_edge_back_desc",
+            "hukori_tools_inspire_settings_external_drop",
+            "hukori_tools_inspire_settings_external_drop_desc",
+            "hukori_tools_inspire_settings_external_drop_engines",
+            "hukori_tools_inspire_settings_external_drop_engines_desc",
+            "hukori_tools_inspire_settings_external_drop_position",
+            "hukori_tools_inspire_settings_external_drop_position_bottom",
+            "hukori_tools_inspire_settings_external_drop_position_summary",
+            "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority",
+            "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority_desc",
+            "hukori_tools_inspire_settings_external_drop_sidebar_max_columns",
+            "hukori_tools_inspire_settings_external_drop_sidebar_max_height",
+            "hukori_tools_inspire_settings_external_drop_sidebar_max_height_desc",
+            "hukori_tools_inspire_settings_image_app_title",
+            "hukori_tools_inspire_settings_keyboard_settings_description",
+            "hukori_tools_inspire_settings_keyboard_settings_title",
+            "hukori_tools_inspire_settings_keyboard_type_desc",
+            "hukori_tools_inspire_settings_keyboard_type_title",
+            "hukori_tools_inspire_settings_link_radar_desc",
+            "hukori_tools_inspire_settings_link_radar_title",
+            "hukori_tools_inspire_settings_notification_behavior",
+            "hukori_tools_inspire_settings_notification_blacklist",
+            "hukori_tools_inspire_settings_notification_blacklist_summary",
+            "hukori_tools_inspire_settings_notification_desc",
+            "hukori_tools_inspire_settings_notification_display_time",
+            "hukori_tools_inspire_settings_notification_display_time_summary",
+            "hukori_tools_inspire_settings_notification_icon",
+            "hukori_tools_inspire_settings_notification_permission",
+            "hukori_tools_inspire_settings_notification_permission_summary",
+            "hukori_tools_inspire_settings_notification_settings_description",
+            "hukori_tools_inspire_settings_notification_settings_title",
+            "hukori_tools_inspire_settings_notification_whitelist",
+            "hukori_tools_inspire_settings_notification_whitelist_summary",
+            "hukori_tools_inspire_settings_ocr_priority",
+            "hukori_tools_inspire_settings_ocr_priority_desc",
+            "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_desc",
+            "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_title",
+            "hukori_tools_inspire_settings_pin_pool_auto_delete_desc",
+            "hukori_tools_inspire_settings_pin_pool_auto_delete_title",
+            "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_desc",
+            "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_title",
+            "hukori_tools_inspire_settings_pin_pool_mode_desc",
+            "hukori_tools_inspire_settings_pin_pool_mode_title",
+            "hukori_tools_inspire_settings_pin_pool_save_screen_content_desc",
+            "hukori_tools_inspire_settings_pin_pool_save_screen_content_title",
+            "hukori_tools_inspire_settings_pin_pool_settings_description",
+            "hukori_tools_inspire_settings_pin_pool_settings_title",
+            "hukori_tools_inspire_settings_pointer_drag_mode",
+            "hukori_tools_inspire_settings_pointer_drag_mode_desc",
+            "hukori_tools_inspire_settings_pointer_settings_description",
+            "hukori_tools_inspire_settings_pointer_settings_title",
+            "hukori_tools_inspire_settings_pointer_touch_area_offset",
+            "hukori_tools_inspire_settings_pointer_touch_area_offset_desc",
+            "hukori_tools_inspire_settings_screen_content_description",
+            "hukori_tools_inspire_settings_screen_content_title",
+            "hukori_tools_inspire_settings_search_app_title",
+            "hukori_tools_inspire_settings_selection_vibrate",
+            "hukori_tools_inspire_settings_selection_vibrate_desc",
+            "hukori_tools_inspire_settings_share_settings_description",
+            "hukori_tools_inspire_settings_share_settings_title",
+            "hukori_tools_inspire_settings_show_engine",
+            "hukori_tools_inspire_settings_show_engine_desc",
+            "hukori_tools_inspire_settings_show_pointer_trail",
+            "hukori_tools_inspire_settings_show_pointer_trail_desc",
+            "hukori_tools_inspire_settings_strong_copy",
+            "hukori_tools_inspire_settings_strong_copy_desc",
+            "hukori_tools_inspire_settings_title",
+            "hukori_tools_inspire_settings_translation_app_title",
+            "hukori_tools_link_extract_add",
+            "hukori_tools_link_extract_description",
+            "hukori_tools_link_extract_empty",
+            "hukori_tools_link_extract_title",
+            "hukori_tools_link_open_action_delete",
+            "hukori_tools_link_radar_selection_open",
+            "hukori_tools_link_radar_selection_open_all",
+            "hukori_tools_link_radar_selection_open_by",
+            "hukori_tools_link_radar_selection_select_all",
+            "hukori_tools_link_radar_selection_target_icon",
+            "hukori_tools_link_radar_selection_title",
+            "hukori_tools_link_rule_add",
+            "hukori_tools_link_rule_delete",
+            "hukori_tools_link_rule_empty",
+            "hukori_tools_link_rule_enabled",
+            "hukori_tools_link_rule_exclude_recents",
+            "hukori_tools_link_rule_exempt_add",
+            "hukori_tools_link_rule_exempt_description",
+            "hukori_tools_link_rule_exempt_empty",
+            "hukori_tools_link_rule_exempt_summary",
+            "hukori_tools_link_rule_exempt_title",
+            "hukori_tools_link_rule_export",
+            "hukori_tools_link_rule_import",
+            "hukori_tools_link_rule_import_templates",
+            "hukori_tools_link_rule_match_type",
+            "hukori_tools_link_rule_name",
+            "hukori_tools_link_rule_new_title",
+            "hukori_tools_link_rule_pattern",
+            "hukori_tools_link_rule_pattern_hint",
+            "hukori_tools_link_rule_reorder",
+            "hukori_tools_link_rule_resolve_short",
+            "hukori_tools_link_rule_resolve_short_summary",
+            "hukori_tools_link_rule_resolve_strategy",
+            "hukori_tools_link_rule_save",
+            "hukori_tools_link_rule_section_advanced",
+            "hukori_tools_link_rule_section_behavior",
+            "hukori_tools_link_rule_section_match",
+            "hukori_tools_link_rule_section_target",
+            "hukori_tools_link_rule_target_app",
+            "hukori_tools_link_rule_template",
+            "hukori_tools_link_rule_template_hint",
+            "hukori_tools_link_rule_title",
+            "hukori_tools_link_selection_all",
+            "hukori_tools_link_selection_close",
+            "hukori_tools_link_settings_backup_summary",
+            "hukori_tools_link_settings_backup_title",
+            "hukori_tools_link_settings_behavior_summary",
+            "hukori_tools_link_settings_behavior_title",
+            "hukori_tools_link_settings_drag_hint",
+            "hukori_tools_link_settings_extracts_summary",
+            "hukori_tools_link_settings_radar_enabled_desc",
+            "hukori_tools_link_settings_radar_enabled_title",
+            "hukori_tools_link_settings_search_hint",
+            "hukori_tools_link_settings_small_window_desc",
+            "hukori_tools_link_settings_small_window_title",
+            "hukori_tools_link_settings_templates_summary",
+            "hukori_tools_link_settings_title",
+            "hukori_tools_link_settings_tools_summary",
+            "hukori_tools_link_settings_tools_title",
+            "hukori_tools_pointer_hover_menu_overrides_drag",
+            "hukori_tools_pointer_hover_menu_summary",
+            "hukori_tools_pointer_hover_menu_title",
+            "hukori_tools_screen_content_link_radar_summary",
+            "hukori_tools_screen_content_link_radar_title",
+            "hukori_tools_se_direct_link_choose_app",
+            "hukori_tools_se_direct_link_example",
+            "hukori_tools_se_direct_link_not_set",
+            "hukori_tools_se_direct_link_placeholder",
+            "hukori_tools_se_direct_link_select_app",
+            "hukori_tools_se_direct_link_set_link",
+            "hukori_tools_se_direct_link_target_package",
+            "hukori_tools_se_direct_link_title",
+            "hukori_tools_se_direct_link_use_custom_tabs",
+            "hukori_tools_se_extern_jump_auto_enter",
+            "hukori_tools_se_extern_jump_description",
+            "hukori_tools_se_extern_jump_link_label",
+            "hukori_tools_se_extern_jump_not_set",
+            "hukori_tools_se_extern_jump_select_source_app",
+            "hukori_tools_se_extern_jump_select_target_activity",
+            "hukori_tools_se_extern_jump_set_link",
+            "hukori_tools_se_extern_jump_source_app_question",
+            "hukori_tools_se_extern_jump_source_package_label",
+            "hukori_tools_se_extern_jump_target_activity_label",
+            "hukori_tools_se_extern_jump_target_activity_question",
+            "hukori_tools_se_extern_jump_title",
+            "hukori_tools_se_jump_activity_description",
+            "hukori_tools_se_jump_activity_not_set",
+            "hukori_tools_se_jump_activity_select_activity",
+            "hukori_tools_se_jump_activity_target_activity_label",
+            "hukori_tools_se_jump_activity_target_package_label",
+            "hukori_tools_se_jump_activity_target_question",
+            "hukori_tools_se_jump_activity_title",
+            "hukori_tools_se_mixed_content_mode_description",
+            "hukori_tools_se_mixed_content_mode_text",
+            "hukori_tools_se_mixed_content_mode_title",
+            "hukori_tools_se_share_description",
+            "hukori_tools_se_share_image_description",
+            "hukori_tools_se_share_image_not_set",
+            "hukori_tools_se_share_image_select_activity",
+            "hukori_tools_se_share_image_switch_description",
+            "hukori_tools_se_share_image_switch_enable",
+            "hukori_tools_se_share_image_switch_title",
+            "hukori_tools_se_share_image_target_label",
+            "hukori_tools_se_share_image_title",
+            "hukori_tools_se_share_not_set",
+            "hukori_tools_se_share_select_activity",
+            "hukori_tools_se_share_target_label",
+            "hukori_tools_se_share_title",
+            "hukori_tools_search_engine_add_identity_desc",
+            "hukori_tools_search_engine_add_identity_title",
+            "hukori_tools_search_engine_add_mode_title",
+            "hukori_tools_search_engine_add_name_hint",
+            "hukori_tools_search_engine_add_save",
+            "hukori_tools_search_engine_add_share_config",
+            "hukori_tools_search_engine_badge_default",
+            "hukori_tools_search_engine_badge_hidden",
+            "hukori_tools_search_engine_dialog_json_hint",
+            "hukori_tools_search_engine_drag_reorder",
+            "hukori_tools_search_engine_settings_add_engine",
+            "hukori_tools_search_engine_settings_bottom_layout",
+            "hukori_tools_search_engine_settings_column_count_default",
+            "hukori_tools_search_engine_settings_column_count_description",
+            "hukori_tools_search_engine_settings_column_count_title",
+            "hukori_tools_search_engine_settings_default_search_page",
+            "hukori_tools_search_engine_settings_display_description",
+            "hukori_tools_search_engine_settings_display_title",
+            "hukori_tools_search_engine_settings_empty_description",
+            "hukori_tools_search_engine_settings_empty_title",
+            "hukori_tools_search_engine_settings_engine_list_description",
+            "hukori_tools_search_engine_settings_engine_list_title",
+            "hukori_tools_search_engine_settings_enter_first_result",
+            "hukori_tools_search_engine_settings_export",
+            "hukori_tools_search_engine_settings_export_summary",
+            "hukori_tools_search_engine_settings_features_description",
+            "hukori_tools_search_engine_settings_features_title",
+            "hukori_tools_search_engine_settings_image_badge",
+            "hukori_tools_search_engine_settings_import",
+            "hukori_tools_search_engine_settings_import_summary",
+            "hukori_tools_search_engine_settings_keep_last_result",
+            "hukori_tools_search_engine_settings_keyboard_follow_animation",
+            "hukori_tools_search_engine_settings_preview_mode",
+            "hukori_tools_search_engine_settings_preview_mode_summary",
+            "hukori_tools_search_engine_settings_result_double_column",
+            "hukori_tools_search_engine_settings_row_count_default",
+            "hukori_tools_search_engine_settings_row_count_description",
+            "hukori_tools_search_engine_settings_row_count_title",
+            "hukori_tools_search_engine_settings_search_contacts",
+            "hukori_tools_search_engine_settings_search_dynamic_shortcuts",
+            "hukori_tools_search_engine_settings_search_history",
+            "hukori_tools_search_engine_settings_search_settings",
+            "hukori_tools_search_engine_settings_show_clipboard_content",
+            "hukori_tools_search_engine_settings_show_labels",
+            "hukori_tools_search_engine_settings_startup_description",
+            "hukori_tools_search_engine_settings_startup_title",
+            "hukori_tools_search_engine_settings_title",
+            "hukori_tools_search_engine_settings_transfer_description",
+            "hukori_tools_search_engine_settings_transfer_title",
+            "hukori_tools_search_engine_tab_direct_link",
+            "hukori_tools_search_engine_tab_extern_jump",
+            "hukori_tools_search_engine_tab_jump_activity",
+            "hukori_tools_search_engine_tab_share_image_to_app",
+            "hukori_tools_search_engine_tab_share_to_app"
+          ],
+          "resultSha256": "99244d24e93dd06d6c8ebdd57447fa61f92c4cdf5c83a07241d0d3c67f596bec",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_icon_editor_apply",
+            "hukori_tools_icon_editor_horizontal",
+            "hukori_tools_icon_editor_preview",
+            "hukori_tools_icon_editor_preview_hint",
+            "hukori_tools_icon_editor_reset",
+            "hukori_tools_icon_editor_round",
+            "hukori_tools_icon_editor_scale",
+            "hukori_tools_icon_editor_title",
+            "hukori_tools_icon_editor_vertical",
+            "hukori_tools_icon_select_app_icon",
+            "hukori_tools_icon_select_gallery",
+            "hukori_tools_icon_select_text_icon",
+            "hukori_tools_icon_select_title"
+          ],
+          "resultSha256": "6fc9d0b2c8c7588f8716f5f2bf9068580e0eb309cb39dd6da19a484f4b72fd1d",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_app_select_bulk_actions",
+            "hukori_tools_app_select_empty",
+            "hukori_tools_app_select_name_hint",
+            "hukori_tools_app_select_system_apps",
+            "hukori_tools_app_select_title",
+            "hukori_tools_app_select_user_apps"
+          ],
+          "resultSha256": "b19bb5511c81bd326f9db3e67ea532ae896eb55a5794aa81f156783f6e03d850",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_link_extract_name_hint",
+            "hukori_tools_link_extract_pattern_hint",
+            "hukori_tools_link_rule_exempt_domain_hint",
+            "hukori_tools_link_rule_pattern_required"
+          ],
+          "resultSha256": "575bc2569f8c147d85df1ca691c8552aca5462568673d1e397df74750dcde933",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_link_radar_choose_app",
+            "hukori_tools_link_radar_open_link",
+            "hukori_tools_link_radar_selection_copied",
+            "hukori_tools_link_radar_selection_count",
+            "hukori_tools_link_radar_selection_deselect_all",
+            "hukori_tools_link_radar_selection_open_selected"
+          ],
+          "resultSha256": "3ff00306bc38b7e244b6578c8ed5ce585eb06dda0540d6e6d583b1789f71adfb",
+          "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+        }
+      ],
+      "importSha256": "cee530217d6540cb17b0955b49b130e16472b9553e72744b4b31f0302d10972a",
+      "selectedEntries": [
+        "hukori_tools_accessibility_blacklist_summary",
+        "hukori_tools_accessibility_blacklist_title",
+        "hukori_tools_app_select_bulk_actions",
+        "hukori_tools_app_select_empty",
+        "hukori_tools_app_select_name_hint",
+        "hukori_tools_app_select_system_apps",
+        "hukori_tools_app_select_title",
+        "hukori_tools_app_select_user_apps",
+        "hukori_tools_clipboard_share_to_pin_pool",
+        "hukori_tools_edit_bottomsheet_cancel",
+        "hukori_tools_edit_bottomsheet_confirm",
+        "hukori_tools_external_drop_conversion_desc",
+        "hukori_tools_external_drop_conversion_title",
+        "hukori_tools_global_press_allowed",
+        "hukori_tools_global_press_description",
+        "hukori_tools_global_press_early_text",
+        "hukori_tools_global_press_early_text_description",
+        "hukori_tools_global_press_immediate",
+        "hukori_tools_global_press_immediate_description",
+        "hukori_tools_global_press_settings_description",
+        "hukori_tools_global_press_settings_title",
+        "hukori_tools_global_press_status_stopped",
+        "hukori_tools_global_press_timeout",
+        "hukori_tools_global_press_title",
+        "hukori_tools_hidden_search_result_restore",
+        "hukori_tools_hidden_search_results_empty",
+        "hukori_tools_hidden_search_results_summary",
+        "hukori_tools_hidden_search_results_title",
+        "hukori_tools_icon_editor_apply",
+        "hukori_tools_icon_editor_horizontal",
+        "hukori_tools_icon_editor_preview",
+        "hukori_tools_icon_editor_preview_hint",
+        "hukori_tools_icon_editor_reset",
+        "hukori_tools_icon_editor_round",
+        "hukori_tools_icon_editor_scale",
+        "hukori_tools_icon_editor_title",
+        "hukori_tools_icon_editor_vertical",
+        "hukori_tools_icon_select_app_icon",
+        "hukori_tools_icon_select_gallery",
+        "hukori_tools_icon_select_text_icon",
+        "hukori_tools_icon_select_title",
+        "hukori_tools_inspire_content_accessibility_empty",
+        "hukori_tools_inspire_content_ocr_empty",
+        "hukori_tools_inspire_edit_scope_all",
+        "hukori_tools_inspire_edit_scope_label",
+        "hukori_tools_inspire_edit_scope_selected",
+        "hukori_tools_inspire_edit_selected_text_contiguous_only",
+        "hukori_tools_inspire_edit_selected_text_hint",
+        "hukori_tools_inspire_edit_selected_text_title",
+        "hukori_tools_inspire_image_edit_add_text",
+        "hukori_tools_inspire_image_edit_brush_value",
+        "hukori_tools_inspire_image_edit_color_black",
+        "hukori_tools_inspire_image_edit_color_blue",
+        "hukori_tools_inspire_image_edit_color_green",
+        "hukori_tools_inspire_image_edit_color_orange",
+        "hukori_tools_inspire_image_edit_color_purple",
+        "hukori_tools_inspire_image_edit_color_red",
+        "hukori_tools_inspire_image_edit_color_white",
+        "hukori_tools_inspire_image_edit_color_yellow",
+        "hukori_tools_inspire_image_edit_copy",
+        "hukori_tools_inspire_image_edit_crop_apply",
+        "hukori_tools_inspire_image_edit_crop_clear",
+        "hukori_tools_inspire_image_edit_crop_empty",
+        "hukori_tools_inspire_image_edit_done",
+        "hukori_tools_inspire_image_edit_exit",
+        "hukori_tools_inspire_image_edit_export_failed",
+        "hukori_tools_inspire_image_edit_load_failed",
+        "hukori_tools_inspire_image_edit_mode_browse",
+        "hukori_tools_inspire_image_edit_mode_crop",
+        "hukori_tools_inspire_image_edit_mode_doodle",
+        "hukori_tools_inspire_image_edit_mode_eraser",
+        "hukori_tools_inspire_image_edit_mode_mosaic",
+        "hukori_tools_inspire_image_edit_mode_shape",
+        "hukori_tools_inspire_image_edit_mode_text",
+        "hukori_tools_inspire_image_edit_pin",
+        "hukori_tools_inspire_image_edit_redo",
+        "hukori_tools_inspire_image_edit_save_auto_delete",
+        "hukori_tools_inspire_image_edit_save_persist",
+        "hukori_tools_inspire_image_edit_shape_arrow",
+        "hukori_tools_inspire_image_edit_shape_diamond",
+        "hukori_tools_inspire_image_edit_shape_line",
+        "hukori_tools_inspire_image_edit_shape_oval",
+        "hukori_tools_inspire_image_edit_shape_rect",
+        "hukori_tools_inspire_image_edit_shape_round_rect",
+        "hukori_tools_inspire_image_edit_shape_triangle",
+        "hukori_tools_inspire_image_edit_share",
+        "hukori_tools_inspire_image_edit_text_hint",
+        "hukori_tools_inspire_image_edit_text_scope",
+        "hukori_tools_inspire_image_edit_text_title",
+        "hukori_tools_inspire_image_edit_title",
+        "hukori_tools_inspire_image_edit_undo",
+        "hukori_tools_inspire_mode_accessibility",
+        "hukori_tools_inspire_mode_ocr",
+        "hukori_tools_inspire_quick_copy_copied",
+        "hukori_tools_inspire_recognizing",
+        "hukori_tools_inspire_settings_accessibility_description",
+        "hukori_tools_inspire_settings_accessibility_title",
+        "hukori_tools_inspire_settings_always_show_pointer_touch_area",
+        "hukori_tools_inspire_settings_always_show_pointer_touch_area_desc",
+        "hukori_tools_inspire_settings_app_selection_description",
+        "hukori_tools_inspire_settings_app_selection_title",
+        "hukori_tools_inspire_settings_clear",
+        "hukori_tools_inspire_settings_current_not_selected",
+        "hukori_tools_inspire_settings_default_image_text_overlay",
+        "hukori_tools_inspire_settings_default_image_text_overlay_desc",
+        "hukori_tools_inspire_settings_default_share_behavior_desc",
+        "hukori_tools_inspire_settings_default_share_behavior_title",
+        "hukori_tools_inspire_settings_default_share_image_app_title",
+        "hukori_tools_inspire_settings_delay_remove_image",
+        "hukori_tools_inspire_settings_delay_remove_image_desc",
+        "hukori_tools_inspire_settings_double_check",
+        "hukori_tools_inspire_settings_double_check_desc",
+        "hukori_tools_inspire_settings_edge_back",
+        "hukori_tools_inspire_settings_edge_back_desc",
+        "hukori_tools_inspire_settings_external_drop",
+        "hukori_tools_inspire_settings_external_drop_desc",
+        "hukori_tools_inspire_settings_external_drop_engines",
+        "hukori_tools_inspire_settings_external_drop_engines_desc",
+        "hukori_tools_inspire_settings_external_drop_position",
+        "hukori_tools_inspire_settings_external_drop_position_bottom",
+        "hukori_tools_inspire_settings_external_drop_position_summary",
+        "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority",
+        "hukori_tools_inspire_settings_external_drop_sidebar_fill_priority_desc",
+        "hukori_tools_inspire_settings_external_drop_sidebar_max_columns",
+        "hukori_tools_inspire_settings_external_drop_sidebar_max_height",
+        "hukori_tools_inspire_settings_external_drop_sidebar_max_height_desc",
+        "hukori_tools_inspire_settings_image_app_title",
+        "hukori_tools_inspire_settings_keyboard_settings_description",
+        "hukori_tools_inspire_settings_keyboard_settings_title",
+        "hukori_tools_inspire_settings_keyboard_type_desc",
+        "hukori_tools_inspire_settings_keyboard_type_title",
+        "hukori_tools_inspire_settings_link_radar_desc",
+        "hukori_tools_inspire_settings_link_radar_title",
+        "hukori_tools_inspire_settings_notification_behavior",
+        "hukori_tools_inspire_settings_notification_blacklist",
+        "hukori_tools_inspire_settings_notification_blacklist_summary",
+        "hukori_tools_inspire_settings_notification_desc",
+        "hukori_tools_inspire_settings_notification_display_time",
+        "hukori_tools_inspire_settings_notification_display_time_summary",
+        "hukori_tools_inspire_settings_notification_icon",
+        "hukori_tools_inspire_settings_notification_permission",
+        "hukori_tools_inspire_settings_notification_permission_summary",
+        "hukori_tools_inspire_settings_notification_settings_description",
+        "hukori_tools_inspire_settings_notification_settings_title",
+        "hukori_tools_inspire_settings_notification_whitelist",
+        "hukori_tools_inspire_settings_notification_whitelist_summary",
+        "hukori_tools_inspire_settings_ocr_priority",
+        "hukori_tools_inspire_settings_ocr_priority_desc",
+        "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_desc",
+        "hukori_tools_inspire_settings_pin_pool_auto_copy_clipboard_title",
+        "hukori_tools_inspire_settings_pin_pool_auto_delete_desc",
+        "hukori_tools_inspire_settings_pin_pool_auto_delete_title",
+        "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_desc",
+        "hukori_tools_inspire_settings_pin_pool_local_rule_extraction_title",
+        "hukori_tools_inspire_settings_pin_pool_mode_desc",
+        "hukori_tools_inspire_settings_pin_pool_mode_title",
+        "hukori_tools_inspire_settings_pin_pool_save_screen_content_desc",
+        "hukori_tools_inspire_settings_pin_pool_save_screen_content_title",
+        "hukori_tools_inspire_settings_pin_pool_settings_description",
+        "hukori_tools_inspire_settings_pin_pool_settings_title",
+        "hukori_tools_inspire_settings_pointer_drag_mode",
+        "hukori_tools_inspire_settings_pointer_drag_mode_desc",
+        "hukori_tools_inspire_settings_pointer_settings_description",
+        "hukori_tools_inspire_settings_pointer_settings_title",
+        "hukori_tools_inspire_settings_pointer_touch_area_offset",
+        "hukori_tools_inspire_settings_pointer_touch_area_offset_desc",
+        "hukori_tools_inspire_settings_screen_content_description",
+        "hukori_tools_inspire_settings_screen_content_title",
+        "hukori_tools_inspire_settings_search_app_title",
+        "hukori_tools_inspire_settings_selection_vibrate",
+        "hukori_tools_inspire_settings_selection_vibrate_desc",
+        "hukori_tools_inspire_settings_share_settings_description",
+        "hukori_tools_inspire_settings_share_settings_title",
+        "hukori_tools_inspire_settings_show_engine",
+        "hukori_tools_inspire_settings_show_engine_desc",
+        "hukori_tools_inspire_settings_show_pointer_trail",
+        "hukori_tools_inspire_settings_show_pointer_trail_desc",
+        "hukori_tools_inspire_settings_strong_copy",
+        "hukori_tools_inspire_settings_strong_copy_desc",
+        "hukori_tools_inspire_settings_title",
+        "hukori_tools_inspire_settings_translation_app_title",
+        "hukori_tools_inspire_share_image_failed",
+        "hukori_tools_inspire_url_corrected",
+        "hukori_tools_link_extract_add",
+        "hukori_tools_link_extract_description",
+        "hukori_tools_link_extract_empty",
+        "hukori_tools_link_extract_name_hint",
+        "hukori_tools_link_extract_pattern_hint",
+        "hukori_tools_link_extract_title",
+        "hukori_tools_link_open_action_delete",
+        "hukori_tools_link_radar_choose_app",
+        "hukori_tools_link_radar_open_link",
+        "hukori_tools_link_radar_selection_copied",
+        "hukori_tools_link_radar_selection_count",
+        "hukori_tools_link_radar_selection_deselect_all",
+        "hukori_tools_link_radar_selection_open",
+        "hukori_tools_link_radar_selection_open_all",
+        "hukori_tools_link_radar_selection_open_by",
+        "hukori_tools_link_radar_selection_open_selected",
+        "hukori_tools_link_radar_selection_select_all",
+        "hukori_tools_link_radar_selection_target_icon",
+        "hukori_tools_link_radar_selection_title",
+        "hukori_tools_link_rule_add",
+        "hukori_tools_link_rule_delete",
+        "hukori_tools_link_rule_empty",
+        "hukori_tools_link_rule_enabled",
+        "hukori_tools_link_rule_exclude_recents",
+        "hukori_tools_link_rule_exempt_add",
+        "hukori_tools_link_rule_exempt_description",
+        "hukori_tools_link_rule_exempt_domain_hint",
+        "hukori_tools_link_rule_exempt_empty",
+        "hukori_tools_link_rule_exempt_summary",
+        "hukori_tools_link_rule_exempt_title",
+        "hukori_tools_link_rule_export",
+        "hukori_tools_link_rule_import",
+        "hukori_tools_link_rule_import_templates",
+        "hukori_tools_link_rule_match_type",
+        "hukori_tools_link_rule_name",
+        "hukori_tools_link_rule_new_title",
+        "hukori_tools_link_rule_pattern",
+        "hukori_tools_link_rule_pattern_hint",
+        "hukori_tools_link_rule_pattern_required",
+        "hukori_tools_link_rule_reorder",
+        "hukori_tools_link_rule_resolve_short",
+        "hukori_tools_link_rule_resolve_short_summary",
+        "hukori_tools_link_rule_resolve_strategy",
+        "hukori_tools_link_rule_save",
+        "hukori_tools_link_rule_section_advanced",
+        "hukori_tools_link_rule_section_behavior",
+        "hukori_tools_link_rule_section_match",
+        "hukori_tools_link_rule_section_target",
+        "hukori_tools_link_rule_target_app",
+        "hukori_tools_link_rule_template",
+        "hukori_tools_link_rule_template_hint",
+        "hukori_tools_link_rule_title",
+        "hukori_tools_link_selection_all",
+        "hukori_tools_link_selection_close",
+        "hukori_tools_link_settings_backup_summary",
+        "hukori_tools_link_settings_backup_title",
+        "hukori_tools_link_settings_behavior_summary",
+        "hukori_tools_link_settings_behavior_title",
+        "hukori_tools_link_settings_drag_hint",
+        "hukori_tools_link_settings_extracts_summary",
+        "hukori_tools_link_settings_radar_enabled_desc",
+        "hukori_tools_link_settings_radar_enabled_title",
+        "hukori_tools_link_settings_search_hint",
+        "hukori_tools_link_settings_small_window_desc",
+        "hukori_tools_link_settings_small_window_title",
+        "hukori_tools_link_settings_templates_summary",
+        "hukori_tools_link_settings_title",
+        "hukori_tools_link_settings_tools_summary",
+        "hukori_tools_link_settings_tools_title",
+        "hukori_tools_pin_action_rotate",
+        "hukori_tools_pin_drag_send_cancel",
+        "hukori_tools_pin_drag_send_failed",
+        "hukori_tools_pin_drag_send_repin",
+        "hukori_tools_pin_image_notification_drop_target",
+        "hukori_tools_pin_pool_action_copy",
+        "hukori_tools_pin_pool_action_delete",
+        "hukori_tools_pin_pool_action_pin",
+        "hukori_tools_pin_pool_action_reminder",
+        "hukori_tools_pin_pool_action_repin",
+        "hukori_tools_pin_pool_action_share",
+        "hukori_tools_pin_pool_action_tokenize",
+        "hukori_tools_pin_pool_action_unpin",
+        "hukori_tools_pin_pool_cancel",
+        "hukori_tools_pin_pool_category_screen_content",
+        "hukori_tools_pin_pool_clear_action",
+        "hukori_tools_pin_pool_clear_message",
+        "hukori_tools_pin_pool_clear_title",
+        "hukori_tools_pin_pool_empty",
+        "hukori_tools_pin_pool_image_read_failed",
+        "hukori_tools_pin_pool_reminder_candidate_action",
+        "hukori_tools_pin_pool_reminder_candidate_time",
+        "hukori_tools_pin_pool_reminder_candidate_title",
+        "hukori_tools_pin_pool_reminder_pick_date",
+        "hukori_tools_pin_pool_reminder_pick_time",
+        "hukori_tools_pin_pool_reminder_scheduled",
+        "hukori_tools_pin_pool_reminder_time_invalid",
+        "hukori_tools_pin_pool_reminder_time_tip",
+        "hukori_tools_pin_pool_screen_content_empty",
+        "hukori_tools_pin_pool_share_failed",
+        "hukori_tools_pin_pool_share_missing_image",
+        "hukori_tools_pin_pool_share_no_recent_app",
+        "hukori_tools_pin_pool_share_paste",
+        "hukori_tools_pin_pool_switch_category",
+        "hukori_tools_pin_pool_text_not_found",
+        "hukori_tools_pin_pool_title",
+        "hukori_tools_pointer_hover_menu_overrides_drag",
+        "hukori_tools_pointer_hover_menu_summary",
+        "hukori_tools_pointer_hover_menu_title",
+        "hukori_tools_screen_content_link_radar_summary",
+        "hukori_tools_screen_content_link_radar_title",
+        "hukori_tools_screen_ocr_failed",
+        "hukori_tools_screen_ocr_unsupported",
+        "hukori_tools_se_direct_link_choose_app",
+        "hukori_tools_se_direct_link_example",
+        "hukori_tools_se_direct_link_not_set",
+        "hukori_tools_se_direct_link_placeholder",
+        "hukori_tools_se_direct_link_select_app",
+        "hukori_tools_se_direct_link_set_link",
+        "hukori_tools_se_direct_link_target_package",
+        "hukori_tools_se_direct_link_title",
+        "hukori_tools_se_direct_link_use_custom_tabs",
+        "hukori_tools_se_extern_jump_auto_enter",
+        "hukori_tools_se_extern_jump_description",
+        "hukori_tools_se_extern_jump_link_label",
+        "hukori_tools_se_extern_jump_not_set",
+        "hukori_tools_se_extern_jump_select_source_app",
+        "hukori_tools_se_extern_jump_select_target_activity",
+        "hukori_tools_se_extern_jump_set_link",
+        "hukori_tools_se_extern_jump_source_app_question",
+        "hukori_tools_se_extern_jump_source_package_label",
+        "hukori_tools_se_extern_jump_target_activity_label",
+        "hukori_tools_se_extern_jump_target_activity_question",
+        "hukori_tools_se_extern_jump_title",
+        "hukori_tools_se_jump_activity_description",
+        "hukori_tools_se_jump_activity_not_set",
+        "hukori_tools_se_jump_activity_select_activity",
+        "hukori_tools_se_jump_activity_target_activity_label",
+        "hukori_tools_se_jump_activity_target_package_label",
+        "hukori_tools_se_jump_activity_target_question",
+        "hukori_tools_se_jump_activity_title",
+        "hukori_tools_se_mixed_content_mode_description",
+        "hukori_tools_se_mixed_content_mode_text",
+        "hukori_tools_se_mixed_content_mode_title",
+        "hukori_tools_se_share_description",
+        "hukori_tools_se_share_image_description",
+        "hukori_tools_se_share_image_not_set",
+        "hukori_tools_se_share_image_select_activity",
+        "hukori_tools_se_share_image_switch_description",
+        "hukori_tools_se_share_image_switch_enable",
+        "hukori_tools_se_share_image_switch_title",
+        "hukori_tools_se_share_image_target_label",
+        "hukori_tools_se_share_image_title",
+        "hukori_tools_se_share_not_set",
+        "hukori_tools_se_share_select_activity",
+        "hukori_tools_se_share_target_label",
+        "hukori_tools_se_share_title",
+        "hukori_tools_search_engine_add_identity_desc",
+        "hukori_tools_search_engine_add_identity_title",
+        "hukori_tools_search_engine_add_mode_title",
+        "hukori_tools_search_engine_add_name_hint",
+        "hukori_tools_search_engine_add_save",
+        "hukori_tools_search_engine_add_share_config",
+        "hukori_tools_search_engine_badge_default",
+        "hukori_tools_search_engine_badge_hidden",
+        "hukori_tools_search_engine_dialog_json_hint",
+        "hukori_tools_search_engine_drag_reorder",
+        "hukori_tools_search_engine_settings_add_engine",
+        "hukori_tools_search_engine_settings_bottom_layout",
+        "hukori_tools_search_engine_settings_column_count_default",
+        "hukori_tools_search_engine_settings_column_count_description",
+        "hukori_tools_search_engine_settings_column_count_title",
+        "hukori_tools_search_engine_settings_default_search_page",
+        "hukori_tools_search_engine_settings_display_description",
+        "hukori_tools_search_engine_settings_display_title",
+        "hukori_tools_search_engine_settings_empty_description",
+        "hukori_tools_search_engine_settings_empty_title",
+        "hukori_tools_search_engine_settings_engine_list_description",
+        "hukori_tools_search_engine_settings_engine_list_title",
+        "hukori_tools_search_engine_settings_enter_first_result",
+        "hukori_tools_search_engine_settings_export",
+        "hukori_tools_search_engine_settings_export_summary",
+        "hukori_tools_search_engine_settings_features_description",
+        "hukori_tools_search_engine_settings_features_title",
+        "hukori_tools_search_engine_settings_image_badge",
+        "hukori_tools_search_engine_settings_import",
+        "hukori_tools_search_engine_settings_import_summary",
+        "hukori_tools_search_engine_settings_keep_last_result",
+        "hukori_tools_search_engine_settings_keyboard_follow_animation",
+        "hukori_tools_search_engine_settings_preview_mode",
+        "hukori_tools_search_engine_settings_preview_mode_summary",
+        "hukori_tools_search_engine_settings_result_double_column",
+        "hukori_tools_search_engine_settings_row_count_default",
+        "hukori_tools_search_engine_settings_row_count_description",
+        "hukori_tools_search_engine_settings_row_count_title",
+        "hukori_tools_search_engine_settings_search_contacts",
+        "hukori_tools_search_engine_settings_search_dynamic_shortcuts",
+        "hukori_tools_search_engine_settings_search_history",
+        "hukori_tools_search_engine_settings_search_settings",
+        "hukori_tools_search_engine_settings_show_clipboard_content",
+        "hukori_tools_search_engine_settings_show_labels",
+        "hukori_tools_search_engine_settings_startup_description",
+        "hukori_tools_search_engine_settings_startup_title",
+        "hukori_tools_search_engine_settings_title",
+        "hukori_tools_search_engine_settings_transfer_description",
+        "hukori_tools_search_engine_settings_transfer_title",
+        "hukori_tools_search_engine_tab_direct_link",
+        "hukori_tools_search_engine_tab_extern_jump",
+        "hukori_tools_search_engine_tab_jump_activity",
+        "hukori_tools_search_engine_tab_share_image_to_app",
+        "hukori_tools_search_engine_tab_share_to_app"
+      ],
+      "source": "app/src/main/res/values/strings.xml",
+      "sourceSha256": "41c42c483ae9aaeb7e574baa632a02df4bde71ebeeef6d91a2913bc64ddd1680"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_styles_link_settings.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_LinkSettingsDropdown",
+            "hukori_tools_LinkSettingsHeading",
+            "hukori_tools_LinkSettingsIconButton",
+            "hukori_tools_LinkSettingsInput"
+          ],
+          "resultSha256": "2857aa0edd360737d5445dbb60a388b40142ec929f0e1107b8ba6825ae9d888c",
+          "sourceSha256": "41246f3f450355193e2b4307586c2a1ea118533ee1b04fb2cff91a87f8ef5c23"
+        }
+      ],
+      "importSha256": "2857aa0edd360737d5445dbb60a388b40142ec929f0e1107b8ba6825ae9d888c",
+      "selectedEntries": [
+        "hukori_tools_LinkSettingsDropdown",
+        "hukori_tools_LinkSettingsHeading",
+        "hukori_tools_LinkSettingsIconButton",
+        "hukori_tools_LinkSettingsInput"
+      ],
+      "source": "app/src/main/res/values/styles_link_settings.xml",
+      "sourceSha256": "41246f3f450355193e2b4307586c2a1ea118533ee1b04fb2cff91a87f8ef5c23"
+    },
+    "screen-tools-ui/src/main/res/values/hukori_tools_themes.xml": {
+      "appendImports": [
+        {
+          "addedEntries": [
+            "hukori_tools_ThemeOverlay.BottomSheetDialog.Scrollable",
+            "hukori_tools_Widget.Catalog.BottomSheet.Modal.Scrollable"
+          ],
+          "resultSha256": "ae6cf2584b24c747e5210c8245fc65c90b16fc6272fd8bc4a4541a5cbc149147",
+          "sourceSha256": "8ee2adb889000c95d52acb690f81f71792c1703d0a0967fbe5b1dba79566e600"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_Base.Theme.GestureEVO",
+            "hukori_tools_Theme.GestureEVO"
+          ],
+          "resultSha256": "24fbb9dc08743b6205d4aa15d0824a71a301f5faa5f0ca30108379e3d129f5c8",
+          "sourceSha256": "8ee2adb889000c95d52acb690f81f71792c1703d0a0967fbe5b1dba79566e600"
+        },
+        {
+          "addedEntries": [
+            "hukori_tools_ShapeAppearance.App.TopRounded",
+            "hukori_tools_Theme.participleItem",
+            "hukori_tools_Theme.participleItemBg"
+          ],
+          "resultSha256": "3deae44273e1b6de805d00a832eb920af4604aa7bec183bb426af7b556fa9973",
+          "sourceSha256": "8ee2adb889000c95d52acb690f81f71792c1703d0a0967fbe5b1dba79566e600"
+        }
+      ],
+      "importSha256": "ae6cf2584b24c747e5210c8245fc65c90b16fc6272fd8bc4a4541a5cbc149147",
+      "selectedEntries": [
+        "hukori_tools_Base.Theme.GestureEVO",
+        "hukori_tools_ShapeAppearance.App.TopRounded",
+        "hukori_tools_Theme.GestureEVO",
+        "hukori_tools_Theme.participleItem",
+        "hukori_tools_Theme.participleItemBg",
+        "hukori_tools_ThemeOverlay.BottomSheetDialog.Scrollable",
+        "hukori_tools_Widget.Catalog.BottomSheet.Modal.Scrollable"
+      ],
+      "source": "app/src/main/res/values/themes.xml",
+      "sourceSha256": "8ee2adb889000c95d52acb690f81f71792c1703d0a0967fbe5b1dba79566e600"
+    }
+  },
+  "license": "GPL-3.0-only",
+  "upstream": "https://github.com/LumiAgg/GestureEVO"
+}

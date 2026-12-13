@@ -1,0 +1,9 @@
+<!-- Hukori blue fallback palette for Android 10-11 (pre-Dynamic Colors). -->
+<resources>
+    <color name="hukori_screenshot_primary">#3482FF</color>
+    <color name="hukori_screenshot_secondarycontainer">#DCEAFF</color>
+    <color name="hukori_screenshot_surfacecontainerhigh">#EDF2FA</color>
+    <color name="hukori_screenshot_surfacecontainerhighest">#E3EAF6</color>
+    <color name="hukori_screenshot_onsurfacevariant">#424B5A</color>
+    <color name="hukori_screenshot_outline">#727C8E</color>
+</resources>

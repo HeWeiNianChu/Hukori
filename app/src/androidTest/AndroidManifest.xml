@@ -1,0 +1,54 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AGP applies DSL instrumentation overrides to the first declaration. -->
+    <instrumentation android:name="${hukoriMatrixRunner}"
+        android:targetPackage="${hukoriUiTargetPackage}" android:targetProcesses="${hukoriUiTargetPackage}"
+        android:functionalTest="false" android:handleProfiling="false" />
+    <instrumentation android:name="com.hewei.hukori.validation.HukoriUiSmokeInstrumentation"
+        android:targetPackage="${hukoriUiTargetPackage}" android:targetProcesses="${hukoriUiTargetPackage}"
+        android:functionalTest="false" android:handleProfiling="false" />
+    <instrumentation android:name="com.hewei.hukori.validation.ApplicationSetBenchmarkInstrumentation"
+        android:targetPackage="${hukoriUiTargetPackage}" android:targetProcesses="${hukoriUiTargetPackage}"
+        android:functionalTest="false" android:handleProfiling="false" />
+    <queries>
+        <package android:name="com.hewei.hukori" />
+        <package android:name="com.hewei.hukori.capabilitybatchhewei.editorcheck" />
+        <package android:name="com.hewei.hukori.network.editorcheck" />
+    </queries>
+    <application android:label="Hukori HeWei 附件验收">
+        <receiver android:name="com.hewei.hukori.validation.CapabilityBroadcastTargetReceiver"
+            android:exported="true" android:process=":broadcast_fixture" />
+        <!-- Declared for a separately authorized QS check; installation does not add this tile. -->
+        <service android:name="com.hewei.hukori.validation.CapabilityOwnedTileService"
+            android:label="应弦自有验收磁贴" android:icon="@android:drawable/ic_menu_info_details"
+            android:exported="true" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:process=":capability_tile">
+            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
+        </service>
+        <provider android:name="com.hewei.hukori.validation.NetworkStorageProvider"
+            android:authorities="${applicationId}.network.documents"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS"
+            android:process=":network_storage_fixture" />
+        <provider android:name="com.hewei.hukori.validation.NetworkStorageProvider$Control"
+            android:authorities="${applicationId}.network.fixture"
+            android:exported="true" android:process=":network_storage_fixture" />
+        <provider android:name="com.hewei.hukori.validation.CapabilityBlockingShareProvider"
+            android:authorities="${applicationId}.blocking-share" android:exported="true"
+            android:process=":capability_source" />
+        <activity android:name="com.hewei.hukori.validation.CapabilityShareReceiverActivity"
+            android:label="Hukori HeWei 附件验收" android:exported="true" android:process=":capability_share" android:launchMode="singleTask">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/x-hukori-capability-hewei-check" />
+            </intent-filter>
+        </activity>
+        <service android:name="com.hewei.hukori.validation.HukoriLayoutIme"
+            android:label="应弦布局测试键盘" android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/hukori_layout_ime" />
+        </service>
+    </application>
+</manifest>

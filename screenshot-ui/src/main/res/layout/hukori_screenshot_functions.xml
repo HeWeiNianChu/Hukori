@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.cardview.widget.CardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/HukoriScreenshotPanel"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_margin="6dp"
+    app:cardCornerRadius="16dp">
+
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/functionLL"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <androidx.appcompat.widget.LinearLayoutCompat
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <androidx.constraintlayout.utils.widget.ImageFilterView
+                android:id="@+id/cancelSelect"
+                android:contentDescription="@string/hukori_screenshot_cancel"
+                style="@style/HukoriScreenshotItem"
+                android:layout_width="78dp"
+                android:layout_height="48dp"
+                android:layout_margin="6dp"
+                android:foreground="?attr/selectableItemBackground"
+                app:round="16dp"
+                android:padding="12dp"
+                android:src="@drawable/hukori_screenshot_ic_baseline_cancel_24"
+                android:tint="@color/hukori_screenshot_grey8" />
+
+            <androidx.constraintlayout.utils.widget.ImageFilterView
+                android:id="@+id/checkSelect"
+                android:contentDescription="@string/hukori_screenshot_confirm"
+                style="@style/HukoriScreenshotItem"
+                android:layout_width="78dp"
+                android:layout_height="48dp"
+                android:layout_margin="6dp"
+                android:foreground="?attr/selectableItemBackground"
+                app:round="16dp"
+                android:padding="12dp"
+                android:src="@drawable/hukori_screenshot_baseline_check_24"
+                android:tint="@color/hukori_screenshot_grey8" />
+
+        </androidx.appcompat.widget.LinearLayoutCompat>
+
+    </androidx.appcompat.widget.LinearLayoutCompat>
+</androidx.cardview.widget.CardView>

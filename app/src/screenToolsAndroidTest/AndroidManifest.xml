@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AGP applies DSL instrumentation overrides to the first declaration. -->
+    <instrumentation android:name="${hukoriMatrixRunner}"
+        android:targetPackage="${hukoriUiTargetPackage}" android:targetProcesses="${hukoriUiTargetPackage}"
+        android:functionalTest="false" android:handleProfiling="false" />
+    <instrumentation android:name="com.hewei.hukori.validation.HukoriUiSmokeInstrumentation"
+        android:targetPackage="${hukoriUiTargetPackage}" android:targetProcesses="${hukoriUiTargetPackage}"
+        android:functionalTest="false" android:handleProfiling="false" />
+    <application>
+        <service android:name="com.hewei.hukori.validation.HukoriLayoutIme"
+            android:label="应弦布局测试键盘" android:exported="true"
+            android:permission="android.permission.BIND_INPUT_METHOD">
+            <intent-filter><action android:name="android.view.InputMethod" /></intent-filter>
+            <meta-data android:name="android.view.im" android:resource="@xml/hukori_layout_ime" />
+        </service>
+    </application>
+</manifest>

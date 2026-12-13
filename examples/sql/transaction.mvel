@@ -1,0 +1,2 @@
+// batch 在内部保存点中原子提交；成功或异常都会关闭本次会话。
+hukori.getSql().batch(hukori.params.get('dbPath'), 'UPDATE items SET name=? WHERE id=?', [['新名称',hukori.getSql().int64('9007199254740993')]], ['access':'readWrite']).get('changes')

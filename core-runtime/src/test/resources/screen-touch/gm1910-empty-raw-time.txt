@@ -1,0 +1,19 @@
+Input Reader State:
+  Device 7:
+    Sources: KEYBOARD
+  Device 6:
+    Sources: KEYBOARD
+  Device 2:
+    Sources: KEYBOARD
+  Device 5:
+    Sources: KEYBOARD
+  Device 4:
+    Sources: KEYBOARD
+  Device 3:
+    Sources: KEYBOARD | TOUCHSCREEN
+    Viewport: displayId=0
+    Last Raw Touch:
+      When: -9223372036854775808
+      When: 0
+    Sources: KEYBOARD | DPAD
+    Viewport: displayId=0

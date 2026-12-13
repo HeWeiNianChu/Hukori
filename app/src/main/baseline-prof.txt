@@ -1,0 +1,32 @@
+# App-owned application picker and search paths. H/P only: these are post-startup
+# interactions. Keep this list bounded; do not precompile the whole application.
+# R8 rewrites the named classes and their generated lambdas into the packaged
+# profile. Review the decoded Release profile and the fixed Pixel measurements.
+HPLcom/hewei/hukori/ui/ApplicationActionPickerPageKt**->**(**)**
+HPLcom/hewei/hukori/ui/ApplicationSetFieldsKt**->**(**)**
+HPLcom/hewei/hukori/ui/ApplicationSetManagementPagesKt**->**(**)**
+HPLcom/hewei/hukori/ui/ApplicationPickerPagesKt**->**(**)**
+HPLcom/hewei/hukori/ui/ApplicationPickerPages;->**(**)**
+HPLcom/hewei/hukori/ui/PageComponentsKt**->**(**)**
+HPLcom/hewei/hukori/ui/AppSearchBarKt**->**(**)**
+HPLcom/hewei/hukori/ui/AppIconKt**->**(**)**
+HPLcom/hewei/hukori/ui/AppIconCache**->**(**)**
+HPLcom/hewei/hukori/ui/ApplicationListComponentsKt**->**(**)**
+HPLcom/hewei/hukori/ui/ApplicationPickerPageKt**->**(**)**
+HPLcom/hewei/hukori/ui/ActionSearchLists**->**(**)**
+HPLcom/hewei/hukori/ui/design/HukoriSearchBarKt**->**(**)**
+HPLcom/hewei/hukori/ui/design/HukoriTextFieldKt**->**(**)**
+HPLcom/hewei/hukori/ui/design/HukoriMenusKt**->**(**)**
+HPLcom/hewei/hukori/ui/design/PageInsetsKt**->**(**)**
+HPLcom/hewei/hukori/ui/design/TopLayerKt**->**(**)**
+HPLcom/hewei/hukori/ui/HukoriAppKt**->**(**)**
+HPLcom/hewei/hukori/ui/ReferenceInputKt**->**(**)**
+HPLcom/hewei/hukori/ui/InputEditHistory**->**(**)**
+HPLcom/hewei/hukori/data/InstalledApplicationCatalog**->**(**)**
+HPLcom/hewei/hukori/data/EditDraftStore**->**(**)**
+HPLcom/hewei/hukori/data/CommandEditSession**->**(**)**
+HPLcom/hewei/hukori/data/NodeEditSession**->**(**)**
+HPLcom/hewei/hukori/model/SystemControls**->**(**)**
+HPLcom/hewei/hukori/model/ApplicationPackageTargets**->**(**)**
+HPLcom/hewei/hukori/model/ApplicationActions**->**(**)**
+HPLcom/hewei/hukori/store/SearchIndex**->**(**)**

@@ -1,0 +1,34 @@
+syntax = "proto3";
+package hukori.store.v1;
+option java_package = "com.hewei.hukori.store.proto";
+option java_outer_classname = "StoreProto";
+// IDs and enum numbers are permanent. JSON is only a legacy import/export format.
+message Value { string scalar = 1; repeated string items = 2; bool has_items = 3; int32 type = 4; bool is_set = 5; bool secret = 6; bytes dictionary_json = 7; }
+message Node { string id = 1; int32 language = 2; string source = 3; bool enabled = 4; bool invert = 5; int64 timeout_ms = 6; int32 thread = 7; int32 shell_channel = 8; bool single_shot = 9; string output_key = 10; bool continue_on_error = 11; bool root = 12; ComponentRef component = 13; string provider = 14; bytes configuration_json = 15; string note = 16; map<string, string> context_key_overrides = 17; }
+message Hook { string package_name = 1; string process_name = 2; string class_name = 3; string method_name = 4; repeated string parameter_types = 5; string return_type = 6; int32 phase = 7; string match_string = 8; int32 mode = 9; repeated HookExpression expressions = 10; sint32 priority = 11; optional int64 callback_budget_ms = 12; }
+message HookExpression { string expression_mvel = 1; string context_key = 2; }
+message Rule { uint32 schema = 1; Card card = 2; map<string, Value> locals = 3; map<string, string> parameters = 4; Hook hook = 5; int32 condition_mode = 6; repeated Node conditions = 7; repeated Node actions = 8; repeated Trigger triggers = 9; bool triggers_defined = 10; optional bool automatic = 11; map<string, Value> command_parameters = 12; }
+message Card { string id = 1; string name = 2; string description = 3; string icon = 4; string color = 5; string group = 6; bool pinned = 7; int64 order = 8; int64 updated_at = 9; bool enabled = 10; bool command = 11; string summary = 12; string method = 13; int32 action_count = 14; int64 created_at = 15; }
+message Entry { string domain = 1; string key = 2; bytes value = 3; bool secret = 4; bool chunked = 5; }
+message Collection { string id = 1; string name = 2; string description = 3; string color = 4; bool command = 5; int64 order = 6; }
+message Query { int32 kind = 1; string group = 2; bool filter_group = 3; bool pinned_only = 4; string text = 5; int32 sort = 6; int32 limit = 7; bytes cursor = 8; bool enabled_only = 9; bool reverse = 10; }
+message Cursor { uint64 generation = 1; bytes query_hash = 2; bytes last_key = 3; }
+message Page { uint64 generation = 1; repeated Card cards = 2; bytes next_cursor = 3; uint64 total = 4; }
+message Mutation { uint64 expected_generation = 1; repeated Rule upserts = 2; repeated string deletes = 3; repeated Entry puts = 4; repeated Entry removes = 5; string request_id = 6; }
+message Commit { string id = 1; uint64 generation = 2; bool durable = 3; repeated string affected_ids = 4; }
+message Request { uint32 version = 1; string operation = 2; int32 user_id = 3; Query query = 4; string id = 5; Mutation mutation = 6; string domain = 7; string key = 8; bytes payload = 9; int64 offset = 10; uint64 generation = 11; string upload_id = 12; }
+message Response { uint32 version = 1; string error = 2; string message = 3; uint64 generation = 4; Page page = 5; Commit commit = 6; bytes payload = 7; int64 total_bytes = 8; repeated Entry entries = 9; string upload_id = 10; bool read_only = 11; string engine = 12; ReadIndex read_index = 13; bytes read_token = 14; uint32 library_version = 15; }
+message Secret { uint32 version = 1; bytes nonce = 2; bytes ciphertext = 3; }
+message Backup { uint32 version = 1; repeated Kv pairs = 2; }
+message Kv { bytes key = 1; bytes value = 2; }
+message Batch { repeated Kv puts = 1; repeated bytes deletes = 2; }
+message Owner { string id = 1; uint64 revision = 2; Hook spec = 3; string provider = 4; string command_id = 5; bool sms_normal = 6; bool sms_blocked = 7; bool screenshot_requested = 8; bool screenshot_saved = 9; }
+message HookPlan { uint64 revision = 1; int32 user_id = 2; repeated Owner owners = 3; string next = 4; }
+message Scalar { string type = 1; string value = 2; bool is_null = 3; }
+message Event { string rule_id = 1; uint64 revision = 2; int32 user_id = 3; string package_name = 4; string process_name = 5; string method = 6; int32 phase = 7; repeated Scalar args = 8; Scalar result = 9; string failure = 10; map<string,string> context = 11; bytes trigger_event = 12; string occurrence_id = 13; int64 captured_nanos = 14; uint64 native_plan_revision = 15; }
+message Events { repeated Event events = 1; }
+
+message ReadIndex { string state = 1; uint64 source_revision = 2; uint64 indexed_revision = 3; uint32 pending_rules = 4; string detail = 5; }
+
+message ComponentRef { string id = 1; uint32 version = 2; map<string,string> arguments_json = 3; }
+message Trigger { string id = 1; bool enabled = 2; bytes configuration_json = 3; ComponentRef component = 4; string note = 5; string tag = 6; map<string, string> context_key_overrides = 7; }

@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="hukori_tools_import_selection_confirm">导入</string>
+    <string name="hukori_tools_import_selection_empty">暂无可导入的内容</string>
+    <string name="hukori_tools_import_selection_select_all">全选</string>
+</resources>

@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="com.hewei.hukori.validation.NetworkBackgroundFixture" android:permission="android.permission.DUMP" android:exported="true" android:excludeFromRecents="true" />
+        <service android:name="com.hewei.hukori.validation.NetworkRecoveryFixture" android:process=":network" android:exported="false" />
+        <service android:name="com.hewei.hukori.validation.InputPeerFixtureOne" android:exported="false" android:process=":input_fixture_one" />
+        <service android:name="com.hewei.hukori.validation.InputPeerFixtureTwo" android:exported="false" android:process=":input_fixture_two" />
+        <service android:name="com.hewei.hukori.validation.VariablePeerTestService" android:process=":variablecheck" android:exported="false" />
+    </application>
+</manifest>

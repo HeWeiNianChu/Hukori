@@ -1,0 +1,1 @@
+shortx.getSql().query(hukori.params.get('dbPath'), 'SELECT name,type FROM sqlite_schema ORDER BY name', [], ['profile':'sqlcipher1', 'key':hukori.params.get('dbKey')]).toJson()

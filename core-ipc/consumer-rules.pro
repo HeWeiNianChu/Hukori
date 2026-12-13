@@ -1,0 +1,2 @@
+-keep class com.hewei.hukori.ipc.IHukoriRuntime$Stub { *; }
+-keep class com.hewei.hukori.ipc.IHukoriRuntime$Stub$Proxy { *; }

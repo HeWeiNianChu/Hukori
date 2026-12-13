@@ -1,0 +1,1 @@
+-keep public class com.hewei.hukori.hook.InjectedHookHelper { public *; }

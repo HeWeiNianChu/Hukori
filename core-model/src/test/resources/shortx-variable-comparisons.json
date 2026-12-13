@@ -1,0 +1,5338 @@
+[
+  {
+    "id": "EvaluateLocalVar.smoke",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.GreaterThan",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.GreaterThan.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.GreaterThanOrEQ",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.GreaterThanOrEQ.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.LessThan",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.LessThan.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.LessThanOrEQ",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.LessThanOrEQ.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.EqualTo",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.EqualTo.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.Contains",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.Contains.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.DoesNotContain",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.DoesNotContain.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.NotSet",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "NotSet",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.NotSet.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "NotSet",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.HasBeenSet",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.HasBeenSet.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsEmpty",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsEmpty.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsNotEmpty",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsNotEmpty.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsExists",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsExists",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsExists.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsExists",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsNotExists",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "Alpha Beta",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.IsNotExists.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "Alpha Beta",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.NotSet",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.NotSet.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.HasBeenSet",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.HasBeenSet.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsEmpty",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsEmpty.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsNotEmpty",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsNotEmpty.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsExists",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsExists.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsNotExists",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.IsNotExists.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.EqualTo",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.EqualTo.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.Contains",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.Contains.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.DoesNotContain",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.unset.DoesNotContain.invert",
+    "type": "StringVar",
+    "value": "Alpha Beta",
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.NotSet",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.NotSet.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.HasBeenSet",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.HasBeenSet.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsEmpty",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsEmpty.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsNotEmpty",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsNotEmpty.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsExists",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsExists.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsNotExists",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.IsNotExists.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.EqualTo",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.EqualTo.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.Contains",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.Contains.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.DoesNotContain",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringVar.empty_scalar.DoesNotContain.invert",
+    "type": "StringVar",
+    "value": "",
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.GreaterThan",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.GreaterThan.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.GreaterThanOrEQ",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.GreaterThanOrEQ.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.LessThan",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.LessThan.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.LessThanOrEQ",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.LessThanOrEQ.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.EqualTo",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "10",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.EqualTo.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "10",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.Contains",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.Contains.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.DoesNotContain",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.DoesNotContain.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.NotSet",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "10",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.NotSet.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "10",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.HasBeenSet",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "10",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.HasBeenSet.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "10",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsEmpty",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "10",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsEmpty.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "10",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsNotEmpty",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "10",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsNotEmpty.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "10",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsExists",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "10",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsExists.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "10",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsNotExists",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "10",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.IsNotExists.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "10",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.NotSet",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.NotSet.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.HasBeenSet",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.HasBeenSet.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsEmpty",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsEmpty.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsNotEmpty",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsNotEmpty.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsExists",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsExists.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsNotExists",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.IsNotExists.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.EqualTo",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.EqualTo.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.Contains",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.Contains.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.DoesNotContain",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.unset.DoesNotContain.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.NotSet",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.NotSet.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.HasBeenSet",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.HasBeenSet.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsEmpty",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsEmpty.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsNotEmpty",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsNotEmpty.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsExists",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsExists.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsNotExists",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.IsNotExists.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.EqualTo",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.EqualTo.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.Contains",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.Contains.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.DoesNotContain",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64Var.zero_scalar.DoesNotContain.invert",
+    "type": "Int64Var",
+    "value": 0,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.GreaterThan",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.GreaterThan.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.GreaterThanOrEQ",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.GreaterThanOrEQ.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.LessThan",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.LessThan.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.LessThanOrEQ",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.LessThanOrEQ.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.EqualTo",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "true",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.EqualTo.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "true",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.Contains",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.Contains.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.DoesNotContain",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.DoesNotContain.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.NotSet",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "true",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.NotSet.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "true",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.HasBeenSet",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "true",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.HasBeenSet.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "true",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsEmpty",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "true",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsEmpty.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "true",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsNotEmpty",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "true",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsNotEmpty.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "true",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsExists",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "true",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsExists.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "true",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsNotExists",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "true",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.IsNotExists.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "true",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.NotSet",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.NotSet.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.HasBeenSet",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.HasBeenSet.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsEmpty",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsEmpty.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsNotEmpty",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsNotEmpty.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsExists",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsExists.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsNotExists",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.IsNotExists.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.EqualTo",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.EqualTo.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.Contains",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.Contains.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.DoesNotContain",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.unset.DoesNotContain.invert",
+    "type": "BoolVar",
+    "value": true,
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.NotSet",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.NotSet.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.HasBeenSet",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.HasBeenSet.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsEmpty",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsEmpty.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsNotEmpty",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsNotEmpty.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsExists",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsExists.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsNotExists",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.IsNotExists.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.EqualTo",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.EqualTo.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.Contains",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.Contains.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.DoesNotContain",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolVar.false_scalar.DoesNotContain.invert",
+    "type": "BoolVar",
+    "value": false,
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.GreaterThan",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.GreaterThan.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.GreaterThanOrEQ",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.GreaterThanOrEQ.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.LessThan",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.LessThan.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.LessThanOrEQ",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.LessThanOrEQ.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.EqualTo",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.EqualTo.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.Contains",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.Contains.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.DoesNotContain",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.DoesNotContain.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.NotSet",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.NotSet.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.HasBeenSet",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.HasBeenSet.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsEmpty",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsEmpty.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsNotEmpty",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsNotEmpty.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsExists",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsExists.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsNotExists",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "Alpha\nBeta",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.IsNotExists.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "Alpha\nBeta",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.NotSet",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.NotSet.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.HasBeenSet",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.HasBeenSet.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsEmpty",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsEmpty.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsNotEmpty",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsNotEmpty.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsExists",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsExists.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsNotExists",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.IsNotExists.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.EqualTo",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.EqualTo.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.Contains",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.Contains.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.DoesNotContain",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.unset.DoesNotContain.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.NotSet",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.NotSet.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.HasBeenSet",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.HasBeenSet.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsEmpty",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsEmpty.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsNotEmpty",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsNotEmpty.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsExists",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsExists.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsNotExists",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.IsNotExists.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.EqualTo",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.EqualTo.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.Contains",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.Contains.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.DoesNotContain",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.StringListVar.empty_list.DoesNotContain.invert",
+    "type": "StringListVar",
+    "value": [],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.GreaterThan",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.GreaterThan.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.GreaterThanOrEQ",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.GreaterThanOrEQ.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.LessThan",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.LessThan.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.LessThanOrEQ",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.LessThanOrEQ.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.EqualTo",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.EqualTo.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.Contains",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.Contains.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.DoesNotContain",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.DoesNotContain.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.NotSet",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.NotSet.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.HasBeenSet",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.HasBeenSet.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsEmpty",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsEmpty.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsNotEmpty",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsNotEmpty.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsExists",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsExists.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsNotExists",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "10\n20",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.IsNotExists.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "10\n20",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.NotSet",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.NotSet.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.HasBeenSet",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.HasBeenSet.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsEmpty",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsEmpty.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsNotEmpty",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsNotEmpty.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsExists",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsExists.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsNotExists",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.IsNotExists.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.EqualTo",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.EqualTo.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.Contains",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.Contains.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.DoesNotContain",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.unset.DoesNotContain.invert",
+    "type": "Int64ListVar",
+    "value": [
+      10,
+      20
+    ],
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.NotSet",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.NotSet.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.HasBeenSet",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.HasBeenSet.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsEmpty",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsEmpty.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsNotEmpty",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsNotEmpty.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsExists",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsExists.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsNotExists",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.IsNotExists.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.EqualTo",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.EqualTo.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.Contains",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.Contains.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.DoesNotContain",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.Int64ListVar.empty_list.DoesNotContain.invert",
+    "type": "Int64ListVar",
+    "value": [],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.GreaterThan",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.GreaterThan.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.GreaterThanOrEQ",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.GreaterThanOrEQ.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "GreaterThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.LessThan",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.LessThan.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "LessThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.LessThanOrEQ",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.LessThanOrEQ.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "LessThanOrEQ",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.EqualTo",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.EqualTo.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.Contains",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.Contains.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.DoesNotContain",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.DoesNotContain.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.NotSet",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.NotSet.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.HasBeenSet",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.HasBeenSet.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsEmpty",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsEmpty.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsNotEmpty",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsNotEmpty.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsExists",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsExists.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsNotExists",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "true\nfalse",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.IsNotExists.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "true\nfalse",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.NotSet",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.NotSet.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.HasBeenSet",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.HasBeenSet.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsEmpty",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsEmpty.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsNotEmpty",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsNotEmpty.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsExists",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsExists.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsNotExists",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.IsNotExists.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.EqualTo",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.EqualTo.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.Contains",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.Contains.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.DoesNotContain",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.unset.DoesNotContain.invert",
+    "type": "BoolListVar",
+    "value": [
+      true,
+      false
+    ],
+    "present": false,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.NotSet",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.NotSet.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "NotSet",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.HasBeenSet",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.HasBeenSet.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "HasBeenSet",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsEmpty",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsEmpty.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsNotEmpty",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsNotEmpty.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotEmpty",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsExists",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsExists.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsExists",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsNotExists",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.IsNotExists.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.EqualTo",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.EqualTo.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.Contains",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.Contains.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.DoesNotContain",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.BoolListVar.empty_list.DoesNotContain.invert",
+    "type": "BoolListVar",
+    "value": [],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.whitespace_int",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": " 5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.whitespace_int.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": " 5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.decimal_int",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5.0",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.decimal_int.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5.0",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.overflow_int",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "9223372036854775808",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.overflow_int.invert",
+    "type": "Int64Var",
+    "value": 10,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "9223372036854775808",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.numeric_string_no_ordering",
+    "type": "StringVar",
+    "value": "10",
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.numeric_string_no_ordering.invert",
+    "type": "StringVar",
+    "value": "10",
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "5",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.contains_casefold",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "Contains",
+    "rhs": "ALPHA",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.contains_casefold.invert",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "Contains",
+    "rhs": "ALPHA",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.does_not_contain_casefold",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.does_not_contain_casefold.invert",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_contains_all",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": " Beta\r\n Alpha ",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_contains_all.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": " Beta\r\n Alpha ",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_contains_case_sensitive",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "alpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_contains_case_sensitive.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "alpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_order",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Beta\nAlpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_order.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Beta\nAlpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_duplicate_rhs",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha\nAlpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_duplicate_rhs.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "Alpha\nAlpha",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_equal_duplicate_rhs",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha\nAlpha",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_equal_duplicate_rhs.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha\nAlpha",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_none_of_partial",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha\nGamma",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_none_of_partial.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Alpha\nGamma",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_none_of_absent",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Gamma\nDelta",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_none_of_absent.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha",
+      "Beta"
+    ],
+    "present": true,
+    "op": "DoesNotContain",
+    "rhs": "Gamma\nDelta",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_blank_rhs",
+    "type": "StringListVar",
+    "value": [
+      ""
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_blank_rhs.invert",
+    "type": "StringListVar",
+    "value": [
+      ""
+    ],
+    "present": true,
+    "op": "Contains",
+    "rhs": "",
+    "invert": true,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_trailing_line",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha\n",
+    "invert": false,
+    "expected": false,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.list_trailing_line.invert",
+    "type": "StringListVar",
+    "value": [
+      "Alpha"
+    ],
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha\n",
+    "invert": true,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.name_case_sensitive",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "Value"
+  },
+  {
+    "id": "EvaluateLocalVar.name_not_expanded",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "IsNotExists",
+    "rhs": "",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "{name}"
+  },
+  {
+    "id": "EvaluateLocalVar.max_int_comparison",
+    "type": "Int64Var",
+    "value": 9223372036854775807,
+    "present": true,
+    "op": "GreaterThan",
+    "rhs": "9223372036854775806",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.min_int_comparison",
+    "type": "Int64Var",
+    "value": -9223372036854775808,
+    "present": true,
+    "op": "LessThan",
+    "rhs": "-9223372036854775807",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  },
+  {
+    "id": "EvaluateLocalVar.custom_no_output",
+    "type": "StringVar",
+    "value": "Alpha",
+    "present": true,
+    "op": "EqualTo",
+    "rhs": "Alpha",
+    "invert": false,
+    "expected": true,
+    "storedName": "value",
+    "lookupName": "value"
+  }
+]
