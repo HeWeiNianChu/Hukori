@@ -38,7 +38,7 @@ def setup(product):
 def command(request):
     if request == SMOKE:
         return ['./gradlew', '-p', 'ci/hukori/smoke', 'assembleRelease', '--console=plain']
-    args = ['./gradlew', *request['tasks']]
+    args = ['./gradlew', '--init-script', 'ci/hukori/central.gradle', *request['tasks']]
     args.extend(f'-P{k}={v}' for k, v in sorted(request['properties'].items()))
     return [sys.executable, 'scripts/hukori_build.py', 'run', '--profile', 'gradle', '--',
             *args, '--console=plain', '--profile']

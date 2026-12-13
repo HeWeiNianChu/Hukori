@@ -1,0 +1,17 @@
+// Use the same Central mirror in the included build and in exclusive repositories.
+// Dependency locking, content filters and Gradle checksum verification stay in force.
+def useMirror = { repositories ->
+    repositories.withType(MavenArtifactRepository).configureEach { repo ->
+        if (repo.url.host in ['repo.maven.apache.org', 'repo1.maven.org'] ||
+            (repo.url.host == 'maven.aliyun.com' && repo.url.path == '/repository/public')) {
+            repo.url = URI.create('https://maven-central.storage-download.googleapis.com/maven2/')
+        } else if (repo.url.host == 'maven.aliyun.com' && repo.url.path == '/repository/google') {
+            repo.url = URI.create('https://dl.google.com/dl/android/maven2/')
+        }
+    }
+}
+beforeSettings { settings ->
+    useMirror(settings.pluginManagement.repositories)
+    useMirror(settings.dependencyResolutionManagement.repositories)
+}
+beforeProject { project -> useMirror(project.buildscript.repositories) }
