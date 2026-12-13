@@ -1,0 +1,44 @@
+name: Hukori Android
+run-name: Android · ${{ github.ref_name }} · ${{ github.sha }}
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'HeWeiNianChu/Hukori' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Restore compiler dependencies
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.cargo/registry/cache
+            ~/.cargo/registry/index
+          key: hukori-linux-jdk21-arm64-v1-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'native/lmdb/Cargo.lock', '**/gradle.lockfile', 'ci/hukori/smoke/build.gradle') }}
+      - name: Compile and collect evidence
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
+          export ANDROID_NDK_ROOT="$ANDROID_NDK_HOME"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          python3 ci/hukori/runner.py
+      - name: Store APKs and reports
+        if: "${{ !cancelled() && hashFiles('build/hukori-result/receipt.json') != '' }}"
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: hukori-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/hukori-result/
+          retention-days: 7
+          if-no-files-found: error
