@@ -11,10 +11,45 @@ SUITES = {'state-condition': 'stateui', 'gesture': 'gestureshewei', 'screen-tool
 MODULES = frozenset('app core-files core-ipc core-model core-network core-runtime core-sql core-store '
                     'core-ui dialog-ui discovery engine-adapters hook-xposed screen-tools-ui '
                     'screen-tools-worker screenshot-ui test-target'.split())
+APP = 'com.hewei.hukori'
+EDITORS = {*SUITES.values(), 'controlwait', 'controlwaithewei', 'applicationsetshewei'}
+REVIEWS = ('OwnedBackend', 'Capability', 'Frozen', 'Predictive', 'GestureSystem', 'CapabilityTextSystem',
+           'ApplicationDirectory', 'ApplicationSetBenchmark', 'Editor', 'Signed')
 PROPERTIES = {'hukoriAndroidTestSuite': {'all', *SUITES}, 'hukoriTestBuildType': {'debug', 'release'},
-              'hukoriEditorReviewId': {'com.hewei.hukori.editorcheck',
-                                       *(f'com.hewei.hukori.{part}.editorcheck' for part in SUITES.values())},
-              'hukoriEditorReview': {'true'}, 'hukoriSignedReview': {'true'}}
+              'hukoriEditorReviewId': {APP + '.editorcheck', *(f'{APP}.{part}.editorcheck' for part in EDITORS)},
+              **{f'hukori{name}Review': {'true'} for name in REVIEWS}}
+
+
+def packages(props):
+    """Match defaultConfig overrides in app/build.gradle.kts, in declaration order."""
+    owned = 'hukoriOwnedBackendReview' in props or 'hukoriCapabilityReview' in props
+    package = APP + '.backendtest' if owned else APP
+    if 'hukoriCapabilityReview' in props:
+        package = APP + '.capabilitycheck'
+    if 'hukoriFrozenReview' in props:
+        package = APP + '.frozencheck'
+    if 'hukoriEditorReview' in props:
+        package = props.get('hukoriEditorReviewId', APP + '.editorcheck')
+    elif 'hukoriEditorReviewId' in props:
+        raise ValueError('Editor ID requires an editor review')
+    if 'hukoriPredictiveReview' in props:
+        package = APP + '.predictivecheck'
+    suite = props.get('hukoriAndroidTestSuite', 'all')
+    release = props.get('hukoriTestBuildType') == 'release'
+    if suite != 'all' and (release or package != f'{APP}.{SUITES[suite]}.editorcheck'):
+        raise ValueError('Scoped tests require their Debug editor package')
+    system = {'hukoriGestureSystemReview', 'hukoriCapabilityTextSystemReview', 'hukoriApplicationDirectoryReview'} & props.keys()
+    if system and (len(system) != 1 or owned or not release or package != APP or suite != 'all'):
+        raise ValueError('Select one formal Release instrumentation suite')
+    if 'hukoriApplicationSetBenchmarkReview' in props and (
+            package != APP + '.applicationsetshewei.editorcheck' or not release or suite != 'all' or owned or
+            'hukoriSignedReview' not in props):
+        raise ValueError('The benchmark requires its signed Release editor package')
+    if 'hukoriCapabilityTextSystemReview' in system:
+        return package, APP + '.capabilitytextsystem.test'
+    if 'hukoriApplicationDirectoryReview' in system:
+        return package, APP + '.applicationdirectory.test'
+    return package, package + '.test'
 
 
 def validate(request):
@@ -33,6 +68,30 @@ def validate(request):
             raise ValueError('No reviewed output mapping for this task')
     if not isinstance(props, dict) or any(v not in PROPERTIES.get(k, ()) for k, v in props.items()):
         raise ValueError('Unsupported public build property')
+    package, _ = packages(props)
+    for variant in ('Debug', 'Release'):
+        if (f':app:assemble{variant}AndroidTest' in tasks and
+                variant.lower() != props.get('hukoriTestBuildType', 'debug')):
+            raise ValueError('Instrumentation build type mismatch')
+    debug = {':app:assembleDebug', ':app:assembleDebugAndroidTest'} & set(tasks)
+    if debug and 'hukoriSignedReview' in props:
+        if package == APP:
+            raise ValueError('Ordinary Debug builds cannot use the release certificate')
+        if props.get('hukoriAndroidTestSuite', 'all') != 'all' and len(debug) != 2:
+            raise ValueError('Both signed UI APKs are required')
     if request['mode'] == 'delivery' and (props != DELIVERY['properties'] or not set(DELIVERY['tasks']) <= set(tasks)):
         raise ValueError('Incomplete delivery')
     return request
+
+
+def parts(request):
+    """One job for a scoped build, all three disjoint checks for a delivery."""
+    if request['mode'] != 'delivery':
+        return {'scoped': request['tasks']}
+    validate(request)
+    result = {'unit-tests': [], 'release-apks': [], 'lint-release': []}
+    for task in request['tasks']:
+        name = task.rsplit(':', 1)[1]
+        part = 'release-apks' if name.startswith('assemble') else 'lint-release' if name.startswith('lint') else 'unit-tests'
+        result[part].append(task)
+    return result

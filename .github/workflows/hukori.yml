@@ -2,32 +2,67 @@ name: Hukori Android
 run-name: Android · ${{ github.ref_name }} · ${{ github.sha }}
 on:
   push:
-    branches: ['**']
+    branches: [main, 'build/*']
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build:
+  plan:
     if: github.repository == 'HeWeiNianChu/Hukori' && !github.event.deleted
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      parts: ${{ steps.matrix.outputs.parts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: matrix
+        run: |
+          parts=$(python3 ci/hukori/runner.py --matrix)
+          echo "parts=$parts" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    name: ${{ matrix.part }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.parts) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 1
-      - name: Restore compiler dependencies
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - name: Restore wrapper, modules and Cargo
+        id: dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: |
+          path: &dependencies |
             ~/.gradle/wrapper/dists
             ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-*
             ~/.cargo/registry/cache
             ~/.cargo/registry/index
-          key: hukori-linux-jdk21-arm64-v1-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'native/lmdb/Cargo.lock', '**/gradle.lockfile', 'ci/hukori/smoke/build.gradle') }}
+          key: hukori-deps-linux-jdk21-arm64-v2-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'native/lmdb/Cargo.lock', '**/gradle.lockfile') }}
+          restore-keys: hukori-deps-linux-jdk21-arm64-v2-
+      - name: Restore Gradle build cache and transforms
+        id: outputs
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: &outputs |
+            ~/.gradle/caches/build-cache-1
+            ~/.gradle/caches/*/transforms
+            ~/.gradle/caches/transforms-*
+            !~/.gradle/caches/**/*.lock
+          key: hukori-outputs-linux-jdk21-arm64-v2-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'third_party/miuix/**/*.kt', '**/*.gradle.kts') }}
+          restore-keys: hukori-outputs-linux-jdk21-arm64-v2-
       - name: Compile and collect evidence
+        env:
+          HUKORI_PART: ${{ matrix.part }}
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
@@ -38,7 +73,20 @@ jobs:
         if: "${{ !cancelled() && hashFiles('build/hukori-result/receipt.json') != '' }}"
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: hukori-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: hukori-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.part }}
           path: build/hukori-result/
           retention-days: 7
           if-no-files-found: error
+      # One writer per layer. Gradle caches successful tasks even when a different task fails.
+      - name: Save shared dependencies
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && matrix.part == 'unit-tests' && steps.dependencies.outputs.cache-hit != 'true' && hashFiles('build/reports/profile/*.html') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: *dependencies
+          key: ${{ steps.dependencies.outputs.cache-primary-key }}
+      - name: Save shared Gradle outputs
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && matrix.part == 'unit-tests' && steps.outputs.outputs.cache-hit != 'true' && hashFiles('build/reports/profile/*.html') != '' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: *outputs
+          key: ${{ steps.outputs.outputs.cache-primary-key }}

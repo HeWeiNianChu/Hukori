@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 
-from contract import DELIVERY, validate
+from contract import DELIVERY, parts, validate
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULT = ROOT / 'build/hukori-result'
@@ -42,8 +42,7 @@ def command(request):
         return ['./gradlew', '-p', 'ci/hukori/smoke', 'assembleRelease', '--console=plain']
     args = ['./gradlew', '--init-script', 'ci/hukori/central.gradle', *request['tasks']]
     args.extend(f'-P{k}={v}' for k, v in sorted(request['properties'].items()))
-    return [sys.executable, 'scripts/hukori_build.py', 'run', '--profile', 'gradle', '--',
-            *args, '--console=plain', '--profile', '--no-daemon']
+    return [*args, '--console=plain', '--profile', '--no-daemon']
 
 
 def collect(product, success):
@@ -81,14 +80,23 @@ def main():
         raise ValueError('Build request and source tree do not match')
     if subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() != os.environ['GITHUB_SHA']:
         raise ValueError('Checkout differs from the requested revision')
+    plan = parts(request)
+    if sys.argv[1:] == ['--matrix']:
+        print(json.dumps(list(plan)))
+        return 0
+    part = os.environ['HUKORI_PART']
+    tasks = plan[part]
     RESULT.mkdir(parents=True)
     start = time.monotonic()
     status = 1
     try:
         setup(product)
-        status = subprocess.call(command(request))
+        args = command({**request, 'tasks': tasks})
+        if part == 'unit-tests':
+            args.append('--continue')
+        status = subprocess.call(args)
     finally:
-        receipt = {'schema': 1, 'request': request, 'commit': os.environ['GITHUB_SHA'],
+        receipt = {'schema': 2, 'part': part, 'tasks': tasks, 'request': request, 'commit': os.environ['GITHUB_SHA'],
                    'run': int(os.environ['GITHUB_RUN_ID']), 'attempt': int(os.environ['GITHUB_RUN_ATTEMPT']),
                    'exit_code': status, 'seconds': round(time.monotonic() - start, 2),
                    'files': collect(product, status == 0)}
