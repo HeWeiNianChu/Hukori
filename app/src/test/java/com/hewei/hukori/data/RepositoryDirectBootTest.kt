@@ -156,6 +156,9 @@ class RepositoryDirectBootTest {
             }
             return response.build().toByteArray()
         }
+        override fun registerClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun unregisterClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun openClipboard(id: String, kind: String): android.os.ParcelFileDescriptor = error("not supported in this fixture")
         override fun getTransportVersion()=3
         override fun registerListener(listener:IHukoriStoreListener){
             listenerCalls.incrementAndGet();beforeListener?.invoke()

@@ -276,7 +276,7 @@ private data class NodeAnnotation(val field: String, val initial: String)
         if (CommandClipboard.matching(kind).isNotEmpty()) {
             arrangeItems+=menuItem("从剪贴板历史选择",AppSymbols.RecentTasks) {open(Route.Clipboard(kind,draft.key,adjacent(true)))}
         }
-        arrangeItems+=menuItem("复制",AppSymbols.Copy) {CommandClipboard.copy(fragment);vm.notice.value="已复制到全局剪贴板"}
+        arrangeItems+=menuItem("复制",AppSymbols.Copy) {CommandClipboard.copy(fragment);vm.notice.value="已复制到指令节点剪贴板"}
         if (target.containerId.isEmpty()) {
             arrangeItems+=menuItem("生成副本",AppSymbols.AddCircle) {
                 runCatching { draft.session.transform { it.insertNode(adjacent(true), fragment) } }
@@ -323,7 +323,7 @@ private data class NodeAnnotation(val field: String, val initial: String)
     Row(modifier.fillMaxWidth().testTag("node_row_$id")
         .combinedClickable(enabled=interactive,onClick=::edit,onLongClick={show=true}).padding(horizontal=8.dp,vertical=8.dp),verticalAlignment=Alignment.CenterVertically) {
         Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-            Icon(ruleIcon(icon), null, Modifier.size(24.dp), tint = iconTint)
+            RuleIconGlyph(icon, tint = iconTint, size = 24.dp)
         }
         Column(Modifier.weight(1f).padding(horizontal=8.dp,vertical=6.dp),verticalArrangement=Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -442,9 +442,21 @@ private data class NodeAnnotation(val field: String, val initial: String)
             onDismissRequest = { confirmDiscard = false },
             renderInRootScaffold = false,
         ) {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HukoriDialogButton("放弃修改", { confirmDiscard = false; action.execute { annotation = null } }, Modifier.weight(1f), destructive = true)
-                HukoriDialogButton("继续编辑", { confirmDiscard = false }, Modifier.weight(1f), primary = true)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HukoriDialogButton("继续编辑", { confirmDiscard = false }, Modifier.fillMaxWidth(), primary = true)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HukoriDialogButton("放弃修改", { confirmDiscard = false; action.execute { annotation = null } }, Modifier.weight(1f), destructive = true)
+                    HukoriDialogButton("保存", {
+                        confirmDiscard = false
+                        val text = value
+                        if (text.length <= maximum && action.execute {
+                                change { current ->
+                                    if (request.field == "标签") current.copy(trigger = current.trigger!!.copy(tag = text.trim()))
+                                    else current.copy(node = current.node?.copy(note = text), trigger = current.trigger?.copy(note = text))
+                                }
+                            }) annotation = null
+                    }, Modifier.weight(1f), enabled = value.length <= maximum)
+                }
             }
         }
     }

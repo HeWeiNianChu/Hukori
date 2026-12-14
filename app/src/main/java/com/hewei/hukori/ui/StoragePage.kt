@@ -9,11 +9,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.hewei.hukori.data.GestureImportResources
 import com.hewei.hukori.data.ShareActions
 import com.hewei.hukori.data.StoreConnectionState
+import com.hewei.hukori.data.loadGesturePreview
 import com.hewei.hukori.model.CommandTransfer
+import com.hewei.hukori.model.GesturePackage
+import com.hewei.hukori.model.ImportPreview
 import com.hewei.hukori.ui.design.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.preference.*
@@ -29,8 +36,9 @@ import java.util.Locale
     val index by vm.repo.readIndex.collectAsState()
     val engine by vm.repo.storageEngine.collectAsState()
     val collections by vm.repo.collections.collectAsState()
-    val lastBackupAt by vm.lastBackupAtMs.collectAsState()
+    val lastBackupInfo by vm.lastBackupInfo.collectAsState()
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
     val hybrid = engine == "hybrid-sqlite-lmdb"
     val formatter = remember { SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault()) }
 
@@ -50,32 +58,36 @@ import java.util.Locale
             withContext(Dispatchers.IO) {
                 ruleCount = runCatching { vm.repo.allCards().size }.getOrDefault(0)
                 legacyBackupCount = runCatching { vm.repo.legacyMigrationPreview()?.rules?.size }.getOrNull()
+                val fetchedBackup = runCatching { vm.repo.systemBackupInfo() }.getOrNull()
+                withContext(Dispatchers.Main) { vm.lastBackupInfo.value = fetchedBackup }
             }
         }
     }
 
     var confirm by remember { mutableStateOf("") }
+    var pendingConfirm by remember { mutableStateOf("") }
     var preview by remember { mutableStateOf<com.hewei.hukori.model.RuleSnapshot?>(null) }
     var importing by remember { mutableStateOf(false) }
+    var importPreview by remember { mutableStateOf<ImportPreview?>(null) }
+    var importError by remember { mutableStateOf("") }
+    val importResources = remember(importPreview) { GestureImportResources(importPreview) }
+    DisposableEffect(importResources) { onDispose { importResources.close() } }
+    var importAlive by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) { onDispose { importAlive = false } }
     val pickImportFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null || importing) return@rememberLauncherForActivityResult
+        if (uri == null || importing || !importAlive) return@rememberLauncherForActivityResult
         importing = true
-        vm.work {
+        importError = ""
+        scope.launch {
             try {
-                val loaded = ShareActions.readPreview(context, uri)
-                require(loaded.canImport) { loaded.issues.firstOrNull() ?: "文件内容不可导入" }
-                val materialized = CommandTransfer.materialize(loaded)
-                vm.repo.importRules(
-                    materialized.rules,
-                    materialized.collections,
-                    materialized.components,
-                    materialized.contextMenus,
-                    images = materialized.images,
-                    gestures = materialized.gestures,
-                )
-                vm.postNotice("已从文件导入 ${materialized.rules.size} 条指令")
+                val loaded = loadGesturePreview { ShareActions.readPreview(context, uri) }
+                if (importAlive) importPreview = loaded else GesturePackage.discard(loaded)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (importAlive) importError = failure.message ?: "无法读取备份文件"
             } finally {
-                withContext(Dispatchers.Main) { importing = false }
+                if (importAlive) importing = false
             }
         }
     }
@@ -97,10 +109,11 @@ import java.util.Locale
                 Spacer(Modifier.height(6.dp))
                 MetaText("当前共保存 $ruleCount 条指令 / ${collections.size} 个集合（版本 $generation）")
                 val backupStatus = buildString {
-                    if (lastBackupAt != null) {
-                        append("最近系统备份：${formatter.format(Date(lastBackupAt!!))}")
+                    val info = lastBackupInfo
+                    if (info != null) {
+                        append("最近系统备份：${formatter.format(Date(info.timestampMs))}（${info.ruleCount} 条指令 / ${info.collectionCount} 个集合）")
                     } else {
-                        append("尚未在本次会话内创建系统备份")
+                        append("尚未记录到系统备份")
                     }
                     legacyBackupCount?.let { count ->
                         append(" / 检测到旧配置备份（$count 条规则）")
@@ -120,8 +133,8 @@ import java.util.Locale
                     startAction = { Icon(AppSymbols.Backup, null, Modifier.padding(end = 14.dp).size(26.dp), tint = MiuixTheme.colorScheme.primary) },
                     onClick = {
                         vm.work {
-                            vm.repo.backup()
-                            vm.lastBackupAtMs.value = System.currentTimeMillis()
+                            val info = vm.repo.backup()
+                            withContext(Dispatchers.Main) { vm.lastBackupInfo.value = info }
                             vm.postNotice("系统备份已完成")
                         }
                     },
@@ -143,8 +156,9 @@ import java.util.Locale
                             if (rules.isEmpty() && groups.isEmpty()) {
                                 vm.postNotice("当前没有可导出的指令或集合")
                             } else {
-                                ShareActions.share(context, rules, groups, vm.repo.componentDependencies(rules))
-                                vm.postNotice("已生成包含 ${rules.size} 条指令的导出文件")
+                                if (ShareActions.share(context, rules, groups, vm.repo.componentDependencies(rules))) {
+                                    vm.postNotice("已生成包含 ${rules.size} 条指令的导出文件")
+                                }
                             }
                         }
                     },
@@ -272,7 +286,7 @@ import java.util.Locale
                                     when (request) {
                                         "clear" -> {
                                             vm.repo.clearSystemData()
-                                            vm.lastBackupAtMs.value = null
+                                            withContext(Dispatchers.Main) { vm.lastBackupInfo.value = null }
                                             vm.postNotice("已删除应弦系统数据")
                                         }
                                         "restore" -> {
@@ -296,7 +310,19 @@ import java.util.Locale
     }
 
     RetainedPopup(preview) { old, show, finished ->
-        FormDialog(scrollHeader = true, show = show, title = "旧数据预览", onDismissRequest = { preview = null }, onDismissFinished = finished) {
+        FormDialog(
+            scrollHeader = true,
+            show = show,
+            title = "旧数据预览",
+            onDismissRequest = { preview = null },
+            onDismissFinished = {
+                finished()
+                if (pendingConfirm.isNotEmpty()) {
+                    confirm = pendingConfirm
+                    pendingConfirm = ""
+                }
+            },
+        ) {
             FormDialogBody(actions = { HukoriDialogButton("关闭", { preview = null }, Modifier.fillMaxWidth()) }) {
                 Text("${old.rules.size} 条规则 / ${old.globals.size} 个全局变量", fontWeight = FontWeight.Medium)
                 old.rules.take(10).forEach { Text(it.name, style = MiuixTheme.textStyles.body2) }
@@ -312,15 +338,104 @@ import java.util.Locale
                     }, Modifier.weight(1f), colors = ButtonDefaults.textButtonColorsPrimary())
                     TextButton("导出旧规则", {
                         vm.work {
-                            ShareActions.share(vm.getApplication(), old.rules)
-                            vm.postNotice("已导出旧配置规则")
+                            if (ShareActions.share(vm.getApplication(), old.rules)) {
+                                vm.postNotice("已导出旧配置规则")
+                            }
                         }
                     }, Modifier.weight(1f))
                 }
                 TextButton("替换规则库…", {
+                    pendingConfirm = "replace"
                     preview = null
-                    confirm = "replace"
                 }, Modifier.fillMaxWidth())
+            }
+        }
+    }
+
+    val importDialogShown = importing || importPreview != null || importError.isNotEmpty()
+    val importAction = rememberPopupAction(importDialogShown)
+    FormOverlayDialog(
+        scrollHeader = true,
+        show = importDialogShown,
+        title = "导入便携备份",
+        onDismissRequest = { if (!importing) importAction.execute { importPreview = null; importError = "" } },
+        onDismissFinished = importAction::finish,
+    ) {
+        val (reading, shownPreview, shownError) = rememberPopupSnapshot(
+            importDialogShown,
+            Triple(importing, importPreview, importError),
+        )
+        FormDialogBody(actions = {
+            shownPreview?.let { ready ->
+                HukoriDialogButton(
+                    text = "导入",
+                    onClick = {
+                        if (importAlive && importPreview === ready && !importing) importAction.execute {
+                            val lease = importResources.acquire()
+                            importing = true
+                            vm.work {
+                                try {
+                                    val materialized = CommandTransfer.materialize(ready)
+                                    vm.repo.importRules(
+                                        materialized.rules,
+                                        materialized.collections,
+                                        materialized.components,
+                                        materialized.contextMenus,
+                                        images = materialized.images,
+                                        gestures = materialized.gestures,
+                                    )
+                                    withContext(Dispatchers.Main) {
+                                        if (importAlive && importPreview === ready) {
+                                            importPreview = null
+                                            importError = ""
+                                        }
+                                    }
+                                    vm.postNotice("已从文件导入 ${materialized.rules.size} 条指令")
+                                } catch (cancelled: CancellationException) {
+                                    throw cancelled
+                                } catch (failure: Exception) {
+                                    withContext(Dispatchers.Main) {
+                                        if (importAlive && importPreview === ready) {
+                                            importError = failure.message ?: "导入失败，请重试"
+                                            importAction.finish()
+                                        }
+                                    }
+                                } finally {
+                                    lease.close()
+                                    withContext(NonCancellable + Dispatchers.Main) {
+                                        if (importAlive) importing = false
+                                    }
+                                }
+                            }.invokeOnCompletion { lease.close() }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = ready.canImport && !importAction.pending && !importing,
+                    primary = true,
+                )
+            }
+            if (!reading) {
+                HukoriDialogButton(
+                    text = "关闭",
+                    onClick = { importAction.execute { importPreview = null; importError = "" } },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }) {
+            if (reading) LoadingPlaceholder()
+            if (shownError.isNotEmpty()) HintText(shownError, true)
+            shownPreview?.let { ready ->
+                Text("${ready.title} / ${ready.rules.size} 条指令", fontWeight = FontWeight.Medium)
+                ready.rules.take(10).forEach { Text(it.name, style = MiuixTheme.textStyles.body2) }
+                if (ready.rules.size > 10) MetaText("…其余 ${ready.rules.size - 10} 条指令")
+                ready.issues.forEach { HintText(it, true) }
+                HukoriReveal(ready.gestures.isNotEmpty(), scene = HukoriDisclosureScene.DependentField) {
+                    HintText("携带 ${ready.gestures.size} 个手势；同 ID 同内容复用，冲突内容保留为新 ID，并重映射静态引用。")
+                }
+                HukoriReveal(ready.dynamicGestures.isNotEmpty(), scene = HukoriDisclosureScene.ValidationMessage) {
+                    HintText("动态手势依赖需核对，表达式不会被执行或改写：\n" + ready.dynamicGestures.joinToString("\n"), true)
+                }
+                if (ready.canImport) HintText("导入后自动指令保持停用；所有内容保存为新副本。")
             }
         }
     }

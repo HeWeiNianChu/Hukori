@@ -6,6 +6,13 @@ import kotlinx.coroutines.asContextElement
 
 class DeadlineExceeded : RuntimeException("执行超时")
 class RunToken @JvmOverloads constructor(val jsAccelerationEnabled: Boolean = false, internal val executionResources: ExecutionResources = ExecutionResources()) {
+    companion object {
+        /** An independently owned operation, bound to the already authorized execution scope. */
+        fun forScope(scope: Long): RunToken {
+            require(scope >= 0) { "执行域无效" }
+            return RunToken().apply { executionScope = scope }
+        }
+    }
     fun ownUntilExecutionEnds(resource: AutoCloseable) = executionResources.own(resource)
     fun retainUntilExecutionEnds(key: Any, create: () -> AutoCloseable) = executionResources.retain(key, this, create)
     internal var commandOwner: String = ""

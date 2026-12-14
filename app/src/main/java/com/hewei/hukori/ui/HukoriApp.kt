@@ -86,6 +86,8 @@ import top.yukonga.miuix.kmp.theme.*
     @Serializable data object Engines : Route
     @Serializable data object Downloads : Route
     @Serializable data class DownloadTask(val taskId:String) : Route
+    @Serializable data object GlobalClipboard : Route
+    @Serializable data object GlobalClipboardSettings : Route
     @Serializable data object Storage : Route
     @Serializable data class Clipboard(val kind: CapabilityKind? = null, val draftKey: String = "", val target: InsertionTarget? = null) : Route
     @Serializable data class ActionOrder(val draftKey: String) : Route
@@ -181,6 +183,8 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
     val appearance by vm.repo.appearance.collectAsState()
     val owner = LocalLifecycleOwner.current
     LaunchedEffect(owner) { owner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+        withFrameNanos { }
+        vm.repo.releaseStartupWorkGate()
         val observation = vm.executions.observe()
         try { kotlinx.coroutines.awaitCancellation() } finally { observation.close() }
     } }
@@ -211,7 +215,10 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
             stack.add(route)
         }
         fun removeRoute(route: Route) {
-            if(stack.size > 1 && stack.lastOrNull() == route) stack.removeLastOrNull()
+            if (stack.size > 1 && stack.lastOrNull() == route) {
+                lastPushedRoute = null
+                stack.removeLastOrNull()
+            }
         }
         fun finishNodeRoute(route: Route) {
             if(stack.lastOrNull() != route) return
@@ -225,7 +232,7 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
                         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { edit.discard() }
                     }
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (error: Exception) { if (isActive) vm.notice.value = error.message ?: "无法关闭配置草稿" }
+                catch (error: Exception) { if (isActive) vm.postNotice(error.message ?: "无法关闭配置草稿") }
             }
         }
         fun openRoute(route: Route) {
@@ -275,20 +282,21 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
                         }
                     }
                 } catch(cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch(e: Exception) { if(isActive && stack.lastOrNull() == origin) vm.notice.value = e.message ?: "无法打开配置" }
+                catch(e: Exception) { if(isActive && stack.lastOrNull() == origin) vm.postNotice(e.message ?: "无法打开配置") }
                 finally { if(openingNode == route) openingNode = null }
             }
         }
 
         fun pop() {
             if (leaving || stack.size <= 1) return
+            lastPushedRoute = null
             val route = stack.lastOrNull()
             when(route) {
                 is Route.ApplicationSetManager -> {
                     navigationScope.launch {
                         runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.repo.discardApplicationSetManagementDraft(route.draftKey) } }
                             .onSuccess { removeRoute(route) }
-                            .onFailure { vm.notice.value = it.message ?: "无法关闭应用集草稿" }
+                            .onFailure { vm.postNotice(it.message ?: "无法关闭应用集草稿") }
                     }
                     return
                 }
@@ -296,7 +304,7 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
                     navigationScope.launch {
                         runCatching { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { vm.repo.discardApplicationSetMemberDraft(route.draftKey,route.setId) } }
                             .onSuccess { removeRoute(route) }
-                            .onFailure { vm.notice.value = it.message ?: "无法关闭应用集条目" }
+                            .onFailure { vm.postNotice(it.message ?: "无法关闭应用集条目") }
                     }
                     return
                 }
@@ -308,8 +316,20 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
                 else -> null
             }
             if(nodeEdit != null) {
-                if(nodeEdit.modified) nodeEdit.confirmExit.value = true
-                else navigationScope.launch { nodeEdit.discard(); if(stack.lastOrNull() == route) stack.removeLastOrNull() }
+                val autoCommitCollection = route is Route.NodeCollection && route.itemId.isBlank()
+                if(nodeEdit.modified && !autoCommitCollection) nodeEdit.confirmExit.value = true
+                else navigationScope.launch {
+                    try {
+                        if (nodeEdit.modified && autoCommitCollection) {
+                            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { nodeEdit.confirm() }
+                        } else {
+                            nodeEdit.discard()
+                        }
+                        if(stack.lastOrNull() == route) stack.removeLastOrNull()
+                    } catch (error: Exception) {
+                        vm.postNotice(error.message ?: "请检查配置")
+                    }
+                }
                 return
             }
             val session = (route as? Route.ScriptEditor)?.let(sessions::get)
@@ -328,7 +348,7 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
                     }
                     if(stack.lastOrNull()==route) stack.removeLastOrNull()
                 } catch(cancelled: kotlinx.coroutines.CancellationException) {throw cancelled}
-                catch(error: Exception) {vm.notice.value=error.message ?: "退出失败，修改仍保留"}
+                catch(error: Exception) {vm.postNotice(error.message ?: "退出失败，修改仍保留")}
                 finally {leaving=false}
             }
         }
@@ -363,7 +383,7 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
                     stack.add(Route.ApplicationPicker(key, preparedDraftKey = draft.key))
                     unpresented = null
                 } catch (error: Exception) {
-                    vm.notice.value = error.message ?: "无法打开应用选择"
+                    vm.postNotice(error.message ?: "无法打开应用选择")
                 } finally {
                     unpresented?.let { draft ->
                         navigationScope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
@@ -393,7 +413,7 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
         NavigationInteractionHost(stack.lastOrNull()) {
         NavDisplay(backStack = stack, onBack = ::pop, transition = transition, effects = NavDisplayEffects(cornerClipRadius = rememberNavSystemCornerRadius(), dimAmount = .15f, blockInputDuringTransition = false, backdropColor = MiuixTheme.colorScheme.background)) {
             visibleEntry<Route.Capabilities> { route -> CapabilityCatalogPage(vm,route,::pop,::openRoute) }
-            visibleEntry<Route.CapabilityEditor> { route -> CapabilityEditorPage(vm,route,::pop) { stack.add(it) } }
+            visibleEntry<Route.CapabilityEditor> { route -> CapabilityEditorPage(vm,route,::pop) { pushRoute(it) } }
             visibleEntry<Route.CapabilityInstance> { route ->
                 var edit by remember(route) { mutableStateOf(vm.repo.edits.nodeEdit(route.draftKey)) }
                 LaunchedEffect(route) {
@@ -423,23 +443,25 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
             visibleEntry<Route.ShortcutSettings> { ShortcutSettingsPage { stack.removeLastOrNull() } }
             visibleEntry<Route.NodeRunSettings> { LaunchedEffect(Unit) { retireLegacyRoutes(stack) } }
             visibleEntry<Route.ScriptEditor> { route ->
-                ScriptEditorRoute(vm.repo, route, ::pop, saved = { if(route.expressionIndex >= 0) removeRoute(route) else finishNodeRoute(route) }) { request -> stack.add(Route.ExecutionResult(request)) }
+                ScriptEditorRoute(vm.repo, route, ::pop, saved = { if(route.expressionIndex >= 0) removeRoute(route) else finishNodeRoute(route) }) { request -> pushRoute(Route.ExecutionResult(request)) }
             }
             visibleEntry<Route.ExecutionResult> { route ->
-                ExecutionResultPage(vm.repo, route, ::pop) { step ->
+                ExecutionResultPage(vm.repo, route, ::pop, notify = vm::postNotice) { step ->
                     val editorRoute = stack.filterIsInstance<Route.ScriptEditor>().lastOrNull()
                     val session = editorRoute?.let(sessions::get)
                     if (session != null) navigationScope.launch {
                         session.showRuntimeError(step)?.let { target -> session.navigationTarget.value = target; pop() }
-                    } else vm.notice.value = "请从原编辑器的运行结果定位错误"
+                    } else vm.postNotice("请从原编辑器的运行结果定位错误")
                 }
             }
-            visibleEntry<Route.Theme> { ThemeSettingsScreen(appearance, { stack.removeLastOrNull() }, vm.repo::setAppearance, preview = vm.repo::previewAppearance) }
+            visibleEntry<Route.Theme> { ThemeSettingsScreen(appearance, { stack.removeLastOrNull() }, vm.repo::setAppearance, preview = vm.repo::previewAppearance, commandTabIcon = controlIcon("material:Bolt")) }
             visibleEntry<Route.Logs> { route -> LogPage(vm, route.ruleId, { stack.removeLastOrNull() }, route.actionsOnly, openEditor = ::pushRoute) { pushRoute(Route.ExecutionResult("", it, route.actionsOnly)) } }
             visibleEntry<Route.Engines> { EnginePage(vm) { stack.removeLastOrNull() } }
             visibleEntry<Route.Downloads> { DownloadManagerPage(vm,::pop,::openRoute) }
             visibleEntry<Route.DownloadTask> { route -> DownloadManagerPage(vm,::pop,::openRoute,route.taskId) }
             visibleEntry<Route.Storage> { StoragePage(vm) { stack.removeLastOrNull() } }
+            visibleEntry<Route.GlobalClipboard> { GlobalClipboardPage(vm, ::pop, ::openRoute) }
+            visibleEntry<Route.GlobalClipboardSettings> { GlobalClipboardSettingsPage(vm, ::pop) }
             visibleEntry<Route.Clipboard> { route -> CommandClipboardPage(vm,route,::pop) }
             visibleEntry<Route.FlowOrder> { route -> FlowOrderPage(vm,route,{removeRoute(route)},::openRoute) }
             visibleEntry<Route.DialogOrder> { route -> DialogOrderPage(vm,route,{removeRoute(route)},::openRoute) }
@@ -476,62 +498,107 @@ internal fun isSameLogicalRoute(current: NavKey?, next: Route): Boolean {
 @Composable internal fun MainPages(vm: HukoriViewModel, open: (Route) -> Unit) {
     val appearance by vm.repo.appearance.collectAsState()
     val pager = rememberHukoriMainPagerState(4)
-    val directPage = remember(vm) { CommandGridMemory() }
-    val automaticPage = remember(vm) { CommandGridMemory() }
+    val reselectSignals = remember { mutableStateListOf(0, 0, 0, 0) }
+    fun selectTab(index: Int, animate: Boolean = true) {
+        if (index == pager.selectedIndex) {
+            if (index in reselectSignals.indices) reselectSignals[index] = reselectSignals[index] + 1
+        } else {
+            pager.selectPage(index, animate = animate)
+        }
+    }
+    val directPage = remember(vm) {
+        CommandGridMemory().apply {
+            val prefs = vm.repo.directLayout.value
+            val sig = com.hewei.hukori.data.StartupSnapshotStore.homeSignature(prefs, true)
+            vm.repo.cachedHome(true, sig)?.let { seed ->
+                rules.value = seed.rules
+                homeRules.value = seed.rules
+                total.longValue = seed.total
+                homeTotal.longValue = seed.total
+                counts.value = seed.counts
+                seededSignature = sig
+            }
+        }
+    }
+    val automaticPage = remember(vm) {
+        CommandGridMemory().apply {
+            val prefs = vm.repo.autoLayout.value
+            val sig = com.hewei.hukori.data.StartupSnapshotStore.homeSignature(prefs, false)
+            vm.repo.cachedHome(false, sig)?.let { seed ->
+                rules.value = seed.rules
+                homeRules.value = seed.rules
+                total.longValue = seed.total
+                homeTotal.longValue = seed.total
+                counts.value = seed.counts
+                seededSignature = sig
+            }
+        }
+    }
+    var prepareAdjacent by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        prepareAdjacent = true
+    }
     var searching by remember { mutableStateOf(false) }
     val backdrop = rememberHukoriBackdrop()
     val density = LocalDensity.current
     val ime = WindowInsets.ime.getBottom(density) > 0
     val bottom = WindowInsets.navigationBars.union(WindowInsets.captionBar).asPaddingValues().calculateBottomPadding() + 12.dp
-    val items = listOf(
-        HukoriNavigationItem("一键指令", controlIcon("material:Bolt")),
-        HukoriNavigationItem("自动指令", AppSymbols.ControlCenter),
-        HukoriNavigationItem("创意工坊", AppSymbols.CloudFill),
-        HukoriNavigationItem("设置", AppSymbols.AppSettings),
-    )
-    val rail = rememberGlassNavigationRailState(appearance.navigationRailExpanded)
-    LaunchedEffect(appearance.navigationRailExpanded) { rail.expanded = appearance.navigationRailExpanded }
-    LaunchedEffect(rail) {
-        snapshotFlow { rail.expanded }.drop(1).collect { expanded ->
-            if (vm.repo.appearance.value.navigationRailExpanded != expanded)
-                vm.repo.setAppearance { it.copy(navigationRailExpanded = expanded) }
-        }
+    val items = remember {
+        listOf(
+            HukoriNavigationItem("一键指令", controlIcon("material:Bolt")),
+            HukoriNavigationItem("自动指令", AppSymbols.ControlCenter),
+            HukoriNavigationItem("创意工坊", AppSymbols.CloudFill),
+            HukoriNavigationItem("设置", AppSymbols.AppSettings),
+        )
     }
+    val wide = rememberIsWideScreen()
+    val glassRail = wide && appearance.usesGlass
+    val rail = if (glassRail) {
+        rememberGlassNavigationRailState(appearance.navigationRailExpanded).also { state ->
+            LaunchedEffect(appearance.navigationRailExpanded) { state.expanded = appearance.navigationRailExpanded }
+            LaunchedEffect(state) {
+                snapshotFlow { state.expanded }.drop(1).collect { expanded ->
+                    if (vm.repo.appearance.value.navigationRailExpanded != expanded)
+                        vm.repo.setAppearance { it.copy(navigationRailExpanded = expanded) }
+                }
+            }
+        }
+    } else null
     Box(Modifier.fillMaxSize()) {
-        val wide = rememberIsWideScreen()
-        val glassRail = wide && appearance.usesGlass
         val floating = !wide && appearance.bottomBar.style != BottomBarStyle.STANDARD
         Row(Modifier.fillMaxSize()) {
-            if(wide && !glassRail) HukoriNavigationRail(items, pager.selectedIndex, { pager.selectPage(it, animate = !appearance.navigationRailExpanded) }, appearance.navigationRailExpanded, { vm.repo.setAppearance { p -> p.copy(navigationRailExpanded = it) } })
-            Scaffold(modifier = Modifier.weight(1f).then(if (glassRail) Modifier.layout { measurable, constraints ->
+            if(wide && !glassRail) HukoriNavigationRail(items, pager.selectedIndex, { selectTab(it, animate = !appearance.navigationRailExpanded) }, appearance.navigationRailExpanded, { vm.repo.setAppearance { p -> p.copy(navigationRailExpanded = it) } }, onReselect = { selectTab(it) })
+            Scaffold(modifier = Modifier.weight(1f).then(if (glassRail && rail != null) Modifier.layout { measurable, constraints ->
                 val inset = ((GlassNavigationRailDefaults.Margin + GlassNavigationRailDefaults.ExpandedWidth).toPx() * rail.progress)
                     .roundToInt().coerceIn(0, constraints.maxWidth)
                 val child = measurable.measure(constraints.offset(horizontal = -inset))
                 layout(constraints.maxWidth, child.height) { child.placeRelative(inset, 0) }
             } else Modifier), containerColor = MiuixTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets(0),
-                bottomBar = { if(!wide && !floating && !searching) HukoriBottomBar(items, pager.selectedIndex, { pager.selectPage(it) }, appearance.bottomBar, backdrop, Modifier.noticeObstruction()) }) { padding ->
+                bottomBar = { if(!wide && !floating && !searching) HukoriBottomBar(items, pager.selectedIndex, { selectTab(it) }, appearance.bottomBar, backdrop, Modifier.noticeObstruction(), onReselect = { selectTab(it) }) }) { padding ->
                 Box(Modifier.fillMaxSize()) {
                     val capture = if(Build.VERSION.SDK_INT >= 33 && !ime && appearance.samplesBackdrop) backdrop?.captureModifier ?: Modifier else Modifier
                     CompositionLocalProvider(LocalFloatingBarInset provides if(floating) bottom + 82.dp else if(wide) pageBottomInset + 16.dp else padding.calculateBottomPadding() + 16.dp, LocalBarBackdrop provides backdrop, LocalSearchVisibility provides { searching = it },
-                        LocalRailTitleAlpha provides { if (glassRail && !searching) rail.progress else 1f }) {
-                        HukoriRetainedTabs(pager, -1, Unit, Modifier.fillMaxSize(), capture = capture) { index ->
+                        LocalRailTitleAlpha provides { if (glassRail && rail != null && !searching) rail.progress else 1f }) {
+                        HukoriRetainedTabs(pager, -1, Unit, Modifier.fillMaxSize(), capture = capture, prepareAdjacent = prepareAdjacent) { index ->
                             CompositionLocalProvider(LocalPageActive provides (pager.selectedIndex == index)) { when(index) {
-                                0 -> CommandGrid(vm, true, open, directPage, onSwitchTab = { pager.selectPage(it) })
-                                1 -> CommandGrid(vm, false, open, automaticPage, onSwitchTab = { pager.selectPage(it) })
+                                0 -> CommandGrid(vm, true, open, directPage, onSwitchTab = { pager.selectPage(it) }, reselectSignal = reselectSignals[0])
+                                1 -> CommandGrid(vm, false, open, automaticPage, onSwitchTab = { pager.selectPage(it) }, reselectSignal = reselectSignals[1])
                                 2 -> WorkshopPage()
-                                else -> SettingsPage(vm, open)
+                                else -> SettingsPage(vm, open, reselectSignal = reselectSignals[3])
                             } }
                         }
                     }
-                    if(floating && !ime && !searching) HukoriBottomBar(items, pager.selectedIndex, { pager.selectPage(it) }, appearance.bottomBar, backdrop,
-                        Modifier.align(Alignment.BottomCenter).noticeObstruction().windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)).padding(bottom = bottom))
+                    if(floating && !ime && !searching) HukoriBottomBar(items, pager.selectedIndex, { selectTab(it) }, appearance.bottomBar, backdrop,
+                        Modifier.align(Alignment.BottomCenter).noticeObstruction().windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)).padding(bottom = bottom),
+                        onReselect = { selectTab(it) })
                 }
             }
         }
-        if (glassRail && !searching) GlassNavigationRail(
+        if (glassRail && rail != null && !searching) GlassNavigationRail(
             items = items.map { GlassNavigationItem(it.icon, it.label, contentDescription = it.label) },
-            selectedIndex = pager.selectedIndex, onSelect = { pager.selectPage(it, animate = !rail.expanded) },
+            selectedIndex = pager.selectedIndex, onSelect = { selectTab(it, animate = !rail.expanded) },
             backdrop = glassBackdrop(backdrop), state = rail,
             stroke = glassStroke(GlassNavigationRailDefaults.stroke()),
             modifier = Modifier.fillMaxSize(),

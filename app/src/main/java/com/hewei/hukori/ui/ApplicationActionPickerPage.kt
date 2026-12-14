@@ -11,6 +11,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.hewei.hukori.data.NodeEditSession
@@ -23,10 +25,14 @@ import kotlinx.serialization.json.*
 import top.yukonga.miuix.kmp.basic.Card
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
+import top.yukonga.miuix.kmp.basic.MiuixScrollBehavior
+import top.yukonga.miuix.kmp.basic.ScrollBehavior
 import top.yukonga.miuix.kmp.preference.CheckboxLocation
 import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 private fun isExcludingAppAction(provider: String, values: Map<String, JsonElement>): Boolean =
     provider == ApplicationActions.CLEAR_BACKGROUND ||
@@ -270,7 +276,9 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
             labels = listOf("应用", "应用集"),
             selected = pages.selectedIndex,
             onSelect = { if (accepts()) pages.selectPage(it) },
-            modifier = Modifier.padding(horizontal = 12.dp),
+            height = 46.dp,
+            enlargedLabels = true,
+            modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp),
             tagPrefix = "app_action_picker_tabs",
         )
     }
@@ -349,10 +357,14 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
     }
     var currentVisibleEntries by remember { mutableStateOf<List<com.hewei.hukori.data.ApplicationCatalogEntry>>(emptyList()) }
     var manualDraft by remember { mutableStateOf("") }
+    val topBarScroll = MiuixScrollBehavior()
+    LaunchedEffect(pages.selectedIndex, activity) {
+        topBarScroll.state.overscrollOffset = 0f
+    }
     ApplicationActionPickerSearch(
         title = if (activity) "选择应用 / Activity" else if (excluding) "排除应用" else "选择应用",
         sessionKey = edit.key, profileKey = profile.selected?.key?.encoded, pages = pages,
-        activity = activity, rejectedConfirmations = rejectedConfirmations, accepts = ::accepts, back = ::leave, actions = {
+        activity = activity, rejectedConfirmations = rejectedConfirmations, topBarScroll = topBarScroll, accepts = ::accepts, back = ::leave, actions = {
             if (activity || pages.selectedIndex == 0) {
                 ApplicationFilterMenu(
                     showSystemApps = showSystemApps,
@@ -431,6 +443,7 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
         }, tabs = tabs) { padding, searching, needle, applicationList, applicationSetsList ->
         // The pager does not need the query. Only its leaf list observes changing
         // filter text and list ownership, so typing does not invalidate the pager.
+        val refreshTopPadding = if (searching) 0.dp else padding.calculateTopPadding()
         val pickerList: @Composable (Boolean, Modifier, PaddingValues) -> Unit = { showSets, listModifier, listPadding ->
             val currentNeedle = needle()
             val rawPageEntries = if (showSets) emptyList() else
@@ -454,10 +467,12 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
                 if (selected.isEmpty()) 0
                 else pageEntries.count { profile.selectedKey(it.application.packageName, selected) in selected }
             }
-            val hiddenSystemSelected = remember(catalog.entries, showSystemApps, showSelectedOnly, selected, profile) {
+            val hiddenSystemSelected = remember(catalog.entries, showSystemApps, showSelectedOnly, selected, profile, currentNeedle) {
                 if (showSystemApps || showSelectedOnly || selected.isEmpty()) 0
                 else catalog.entries.count {
-                    it.application.isSystem && profile.selectedKey(it.application.packageName, selected) in selected
+                    it.application.isSystem &&
+                        profile.selectedKey(it.application.packageName, selected) in selected &&
+                        (currentNeedle.isEmpty() || it.searchKey.contains(currentNeedle))
                 }
             }
             val pageSetChoices = remember(setChoices, selectedSetIds, setSummaries, currentNeedle, showSets) {
@@ -465,10 +480,17 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
                     id in selectedSetIds || SearchIndex.fold("$name $id ${setSummaries[id].orEmpty()}").contains(currentNeedle)
                 }
             }
+            val onOverscroll: (Float) -> Unit = remember(topBarScroll.state, showSets, activity, pages) {
+                { offset ->
+                    if (activity || (pages.selectedIndex == 1) == showSets) {
+                        topBarScroll.state.overscrollOffset = offset
+                    }
+                }
+            }
             ApplicationRefreshContainer(
                 isRefreshing = refreshing,
                 onRefresh = {
-                    if (!refreshing) {
+                    if (accepts() && !refreshing) {
                         refreshing = true
                         scope.launch {
                             try {
@@ -479,10 +501,17 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
                         }
                     }
                 },
+                topPadding = refreshTopPadding,
             ) {
-                LazyColumn(modifier = listModifier,
+                LazyColumn(
+                    modifier = listModifier
+                        .scrollEndHaptic()
+                        .overScrollVertical(onOffsetChanged = onOverscroll)
+                        .nestedScroll(topBarScroll.nestedScrollConnection),
                     state = if (showSets) applicationSetsList() else applicationList(),
-                    contentPadding = listPadding) {
+                    overscrollEffect = null,
+                    contentPadding = listPadding,
+                ) {
                     // A rejected confirmation must remain visible above the potentially long directory.
                     item("error") {
                         HukoriReveal(error.isNotEmpty() || directoryError.isNotEmpty(),
@@ -551,7 +580,7 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
                         if (apps != null) {
                             item("count") {
                                 ApplicationListCountHeader(
-                                    selectedCount = visibleSelected + hiddenSystemSelected,
+                                    selectedCount = visibleSelected,
                                     totalCount = pageEntries.size,
                                     hiddenSystemSelectedCount = hiddenSystemSelected,
                                 )
@@ -569,18 +598,26 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
                 }
             }
         }
+        val layoutDirection = LocalLayoutDirection.current
+        val pageContentPadding = remember(padding, layoutDirection, activity) {
+            PaddingValues(
+                start = padding.calculateStartPadding(layoutDirection) + 12.dp,
+                end = padding.calculateEndPadding(layoutDirection) + 12.dp,
+                top = padding.calculateTopPadding() + if (activity) 12.dp else 4.dp,
+                bottom = padding.calculateBottomPadding() + 12.dp,
+            )
+        }
         if(activity) {
-            pickerList(false, Modifier.fillMaxSize().padding(if(searching) PaddingValues(0.dp) else padding)
-                .consumeWindowInsets(padding).imePadding(),
-                if(searching) searchResultPadding(padding) else PaddingValues(12.dp))
+            pickerList(false, Modifier.fillMaxSize().consumeWindowInsets(padding).imePadding(),
+                if(searching) searchResultPadding(padding) else pageContentPadding)
         } else Column(Modifier.fillMaxSize().padding(if(searching) padding else PaddingValues(0.dp))) {
             if(searching) tabs()
             HorizontalPager(state=pages.layout(searching), flingBehavior=rememberApplicationPickerFlingBehavior(pages.layout(searching)),
-                modifier=Modifier.weight(1f).padding(if(searching) PaddingValues(0.dp) else padding).consumeWindowInsets(padding),
+                modifier=Modifier.weight(1f).consumeWindowInsets(padding),
                 userScrollEnabled=active&&!closing&&!applied&&LocalHukoriContentActive.current,overscrollEffect=null,key={it}) { page ->
                 pickerList(page == 1,
                     Modifier.fillMaxSize().imePadding().testTag(if (apps == null) "application_list_loading" else "application_list_ready"),
-                    PaddingValues(12.dp))
+                    if(searching) PaddingValues(12.dp) else pageContentPadding)
             }
         }
         if (!activity) {
@@ -618,8 +655,8 @@ internal fun applicationActionPickerDraft(fragment: NodeFragment, template: Scri
                             reference = true,
                             referenceKey = "application-picker:$key:manual",
                             referenceHistory = packageHistory,
-                            referenceActive = { active && manualDialogOpen },
-                        ) { manualDraft = it }
+                            referenceActive = { accepts() && manualDialogOpen },
+                        ) { if (accepts() && manualDialogOpen) manualDraft = it }
                     }
                 }
             }
@@ -639,6 +676,7 @@ private fun ApplicationActionPickerSearch(
     pages: ApplicationPickerPages,
     activity: Boolean,
     rejectedConfirmations: Int,
+    topBarScroll: ScrollBehavior,
     accepts: () -> Boolean,
     back: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
@@ -650,6 +688,12 @@ private fun ApplicationActionPickerSearch(
     val needle = remember(query) { derivedStateOf { SearchIndex.fold(query.value) } }
     val searchLists = rememberActionSearchLists(profileKey)
     val searchSetsLists = rememberActionSearchLists(profileKey)
+    val contentScrolled by remember(pages, activity, searchLists, searchSetsLists) {
+        derivedStateOf {
+            val list = if (pages.selectedIndex == 1 && !activity) searchSetsLists.list else searchLists.list
+            list.canScrollBackward
+        }
+    }
     if (rejectedConfirmations > 0) {
         LaunchedEffect(rejectedConfirmations) {
             val list = if (pages.selectedIndex == 1 && !activity) searchSetsLists.list else searchLists.list
@@ -672,6 +716,9 @@ private fun ApplicationActionPickerSearch(
         },
         searchLabel = "搜索应用或包名",
         stationary = true,
+        scrollBehavior = topBarScroll,
+        isContentScrolled = contentScrolled,
+        contentOwnsScrollConnection = true,
         searchScrollOffset = {
             val lists = if (pages.selectedIndex == 1 && !activity) searchSetsLists else searchLists
             val list = lists.forQuery(needle.value)

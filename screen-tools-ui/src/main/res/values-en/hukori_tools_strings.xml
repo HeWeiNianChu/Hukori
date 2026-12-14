@@ -97,7 +97,7 @@
     <string name="hukori_tools_pin_pool_share_no_recent_app">Current app not recognized</string>
     <string name="hukori_tools_pin_pool_share_paste">Paste</string>
     <string name="hukori_tools_pin_pool_text_not_found">No text content found</string>
-    <string name="hukori_tools_accessibility_blacklist_summary">In listed apps, EVO blocks simulated taps, swipes, automatic text input, accessibility content reading, and long-press drag. Screenshots and screenshot text recognition remain available.</string>
+    <string name="hukori_tools_accessibility_blacklist_summary">In listed apps, Hukori blocks simulated taps, swipes, automatic text input, accessibility content reading, and long-press drag. Screenshots and screenshot text recognition remain available.</string>
     <string name="hukori_tools_accessibility_blacklist_title">Accessibility blocklist</string>
     <string name="hukori_tools_external_drop_conversion_desc">Hover over Convert for about half a second to render text as an image or extract image text with local OCR. Keep holding to drag to the updated search engines or other tools. Leave and re-enter to restore the original content. Available for global long-press drags only; hidden during system drags.</string>
     <string name="hukori_tools_external_drop_conversion_title">Drag text/image conversion</string>
@@ -158,13 +158,13 @@
     <string name="hukori_tools_inspire_settings_notification_blacklist">In which apps to hide notification icons?</string>
     <string name="hukori_tools_inspire_settings_notification_blacklist_summary">Choose app contexts where notification icons should stay hidden</string>
     <string name="hukori_tools_inspire_settings_notification_desc">Set notification listening permissions or manage black/white lists</string>
-    <string name="hukori_tools_inspire_settings_notification_display_time">Icon display time</string>
-    <string name="hukori_tools_inspire_settings_notification_display_time_summary">Set how long notification icons stay visible, where 0 means do not auto-dismiss</string>
+    <string name="hukori_tools_inspire_settings_notification_display_time">Image notification duration</string>
+    <string name="hukori_tools_inspire_settings_notification_display_time_summary">Set seconds before image notifications auto-close (1–3600 s)</string>
     <string name="hukori_tools_inspire_settings_notification_icon">Show notification icon in bottom right corner</string>
     <string name="hukori_tools_inspire_settings_notification_permission">Check Permissions</string>
     <string name="hukori_tools_inspire_settings_notification_permission_summary">Open the system notification listener settings to check or grant access</string>
-    <string name="hukori_tools_inspire_settings_notification_settings_description">Manage notification icons, allowed apps and display duration</string>
-    <string name="hukori_tools_inspire_settings_notification_settings_title">Notification Icon Settings</string>
+    <string name="hukori_tools_inspire_settings_notification_settings_description">Manage image notification display duration and notification access</string>
+    <string name="hukori_tools_inspire_settings_notification_settings_title">Image Notification Settings</string>
     <string name="hukori_tools_inspire_settings_notification_whitelist">Which apps\' notifications to show icons for?</string>
     <string name="hukori_tools_inspire_settings_notification_whitelist_summary">Choose apps that are allowed to show notification icons in the corner</string>
     <string name="hukori_tools_inspire_settings_ocr_priority">Prioritize OCR Recognition</string>
@@ -192,8 +192,8 @@
     <string name="hukori_tools_inspire_settings_search_app_title">Search Method</string>
     <string name="hukori_tools_inspire_settings_selection_vibrate">Vibrate when Entering Selection</string>
     <string name="hukori_tools_inspire_settings_selection_vibrate_desc">Trigger vibration feedback when opening screen content and entering selection</string>
-    <string name="hukori_tools_inspire_settings_share_settings_description">Configure default sharing, drag-and-drop tools, search engines and overlay layout</string>
-    <string name="hukori_tools_inspire_settings_share_settings_title">Sharing &amp; Drag and Drop</string>
+    <string name="hukori_tools_inspire_settings_share_settings_description">Choose where the drag-and-drop and Pin send panels appear</string>
+    <string name="hukori_tools_inspire_settings_share_settings_title">Drag Overlay Position</string>
     <string name="hukori_tools_inspire_settings_show_engine">Show Search Engine</string>
     <string name="hukori_tools_inspire_settings_show_engine_desc">Show search engine icon on tokenization page</string>
     <string name="hukori_tools_inspire_settings_show_pointer_trail">Show Pointer Trail</string>
@@ -252,7 +252,7 @@
     <string name="hukori_tools_link_settings_behavior_title">Dispatch behavior</string>
     <string name="hukori_tools_link_settings_drag_hint">Drag the handle to reorder; hold a rule to select. First match wins.</string>
     <string name="hukori_tools_link_settings_extracts_summary">Regexes that find links inside text</string>
-    <string name="hukori_tools_link_settings_radar_enabled_desc">Highlight the nearest link and show an open-with capsule; tap the pointer or release to dispatch via rules</string>
+    <string name="hukori_tools_link_settings_radar_enabled_desc">Highlight links during screen selection and tap to dispatch via rules</string>
     <string name="hukori_tools_link_settings_radar_enabled_title">Enable link radar</string>
     <string name="hukori_tools_link_settings_search_hint">Search name, domain or app</string>
     <string name="hukori_tools_link_settings_small_window_desc">Open rule targets in a Hukori freeform window; turn off to open fullscreen</string>

@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.defaultMinSize
@@ -42,17 +41,22 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.computedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterHorizontally
 import androidx.compose.ui.Modifier
@@ -220,7 +224,19 @@ internal fun IosLiquidGlassNavigationBar(
     val tabContentColor = MiuixTheme.colorScheme.onSurface
     val surfaceContainer = MiuixTheme.colorScheme.surfaceContainer
     val optics = settings.effectiveIosGlass
-    val animatorsEnabled = remember { runCatching { android.animation.ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var animatorsEnabled by remember {
+        mutableStateOf(runCatching { android.animation.ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                animatorsEnabled = runCatching { android.animation.ValueAnimator.areAnimatorsEnabled() }.getOrDefault(true)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     val lowContrastFloor = optics.blurRadiusDp < 6 && optics.opacityPercent < 40
     val effectiveBlurDp = if (lowContrastFloor) maxOf(optics.blurRadiusDp, 8) else optics.blurRadiusDp
     val effectiveAlpha = if (lowContrastFloor) maxOf(optics.opacityPercent / 100f, 0.45f) else (optics.opacityPercent / 100f).coerceIn(0.25f, 1f)
@@ -274,10 +290,8 @@ internal fun IosLiquidGlassNavigationBar(
             onDragStarted = { position -> updateValue(indexAt(position.x).toFloat()) },
             onDragStopped = {
                 val targetIndex = targetValue.roundToInt().coerceIn(0, tabsCount - 1)
-                if (currentIndex != targetIndex) {
-                    currentIndex = targetIndex
-                    onItemClickUpdated(targetIndex)
-                }
+                currentIndex = targetIndex
+                onItemClickUpdated(targetIndex)
                 updateValue(targetIndex.toFloat())
                 animationScope.launch {
                     offsetAnimation.animateTo(0f, spring(1f, 300f, 0.5f))
@@ -312,10 +326,8 @@ internal fun IosLiquidGlassNavigationBar(
 
     fun activateTab(index: Int) {
         if (index !in 0 until tabsCount) return
-        if (currentIndex != index) {
-            currentIndex = index
-            onItemClickUpdated(index)
-        }
+        currentIndex = index
+        onItemClickUpdated(index)
         dampedDrag.animateToValue(index.toFloat())
     }
 
@@ -531,6 +543,14 @@ internal fun IosLiquidGlassNavigationBar(
                                             .graphicsLayer {
                                                 val progressOffset = dampedDrag.value * tabWidthPx
                                                 translationX = if (isLtr) progressOffset else -progressOffset
+                                                if (animatorsEnabled && isBlurActive && combinedBackdrop != null) {
+                                                    scaleX = dampedDrag.scaleX
+                                                    scaleY = dampedDrag.scaleY
+                                                    val v = dampedDrag.velocity / 10f
+                                                    scaleX /= 1f - (v * 0.75f).coerceIn(-0.2f, 0.2f)
+                                                    scaleY *= 1f - (v * 0.25f).coerceIn(-0.2f, 0.2f)
+                                                    alpha = 1f - 0.65f * dampedDrag.pressProgress
+                                                }
                                             }
                                             .background(selectedPillFill, pillShape)
                                             .height(indicatorHeight)

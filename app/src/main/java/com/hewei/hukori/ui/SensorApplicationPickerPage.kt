@@ -167,15 +167,17 @@ import top.yukonga.miuix.kmp.preference.RadioButtonPreference
                     }
                     val hiddenSystemSelected = if (showSystemApps || showSelectedOnly || selected.isBlank()) 0
                     else catalog.entries.count { entry ->
-                        entry.application.isSystem && run {
-                            val pkg = entry.application.packageName
-                            val target = if (scoped) profile.selectedKey(pkg, listOf(selected)) else pkg
-                            selected == target
-                        }
+                        entry.application.isSystem &&
+                            (needle.isEmpty() || entry.searchKey.contains(needle)) &&
+                            run {
+                                val pkg = entry.application.packageName
+                                val target = if (scoped) profile.selectedKey(pkg, listOf(selected)) else pkg
+                                selected == target
+                            }
                     }
                     item("count") {
                         ApplicationListCountHeader(
-                            selectedCount = visibleSelected + hiddenSystemSelected,
+                            selectedCount = visibleSelected,
                             totalCount = shown.size,
                             hiddenSystemSelectedCount = hiddenSystemSelected,
                         )

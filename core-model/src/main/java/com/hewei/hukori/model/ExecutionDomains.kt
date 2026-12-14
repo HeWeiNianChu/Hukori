@@ -54,13 +54,14 @@ object ExecutionDomains {
         val strategy = if (s.execution == FlowExecution.PARALLEL) "并发 / 等待完成" else "顺序"
         if (kind(node) == CapabilityKind.ACTION) "$strategy / ${s.actions.size} 个动作"
         else "$strategy / ${if(s.condition.mode == ConditionMode.ALL) "全部满足" else "任一满足"} / ${FlowCapabilities.conditions(s.condition).size} 个条件"
-    }.getOrDefault("配置执行域")
+    }.getOrDefault(if (kind(node) == CapabilityKind.ACTION) "配置动作组" else "配置条件组")
     val definitions by lazy { providers.map { provider ->
         val kind = if(provider == ACTION) CapabilityKind.ACTION else CapabilityKind.CONDITION
-        CapabilityDefinition(id = "builtin.${kind.name.lowercase()}.$provider", kind = kind, name = "执行域", category = "流程控制",
-            description = "域内统一顺序或并发执行，并发等待全部完成；内层执行域可独立设置",
-            parameters=listOf(ParameterField("spec","执行域配置",defaultValue=JsonNull)),
-            keywords = listOf("执行域", "并发", "异步", "同步", "顺序"), icon = "material:AccountTree",
+        val label = if (kind == CapabilityKind.ACTION) "动作组" else "条件组"
+        CapabilityDefinition(id = "builtin.${kind.name.lowercase()}.$provider", kind = kind, name = label, category = "流程控制",
+            description = "组内统一顺序或并发执行，并发等待全部完成；内层分组可独立设置",
+            parameters=listOf(ParameterField("spec","${label}配置",defaultValue=JsonNull)),
+            keywords = listOf(label, "执行域", "并发", "异步", "同步", "顺序"), icon = "material:AccountTree",
             script = ScriptNode(provider = provider, configuration = config(if(kind==CapabilityKind.ACTION)
                 ExecutionDomainSpec(actions=listOf(ScriptNode(language=Language.MVEL,source="null")))
                 else ExecutionDomainSpec(condition=FlowCondition(children=listOf(FlowCondition(node=ScriptNode(language=Language.MVEL,source="false"))))))), createdAt = 0)

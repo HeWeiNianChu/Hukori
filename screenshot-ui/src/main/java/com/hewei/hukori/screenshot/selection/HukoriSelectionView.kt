@@ -99,7 +99,7 @@ class HukoriSelectionView : ConstraintLayout {
         screenshotFab = FloatingActionButton(context).apply {
             isSoundEffectsEnabled=false
             id = generateViewId()
-            setImageResource(R.drawable.hukori_screenshot_baseline_save_24)
+            setImageResource(R.drawable.hukori_screenshot_ic_fullscreen_24)
             contentDescription = "截取屏幕；长按保存全屏"
             backgroundTintList = ColorStateList.valueOf(palette.primaryColor)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
@@ -155,7 +155,7 @@ class HukoriSelectionView : ConstraintLayout {
 
         fluidRippleView = HukoriFluidRippleView(context).apply {
             id = generateViewId()
-            elevation = 24f.dp2px
+            elevation = dp2px(24f)
         }
         addView(
             fluidRippleView,
@@ -170,7 +170,7 @@ class HukoriSelectionView : ConstraintLayout {
         // Dashed selection rectangle paint
         dragSelectPaint.apply {
             style = Paint.Style.STROKE
-            strokeWidth = DRAG_SELECT_PAINT_WIDTH_HALF * 2
+            strokeWidth = dragSelectPaintWidthHalf * 2
             val effects: PathEffect = DashPathEffect(floatArrayOf(10f, 20f), 0f)
             pathEffect = effects
             isAntiAlias = true
@@ -231,16 +231,16 @@ class HukoriSelectionView : ConstraintLayout {
         super.onDraw(canvas)
 
         if (isDrawingPath) {
-            hintPill?.visibility = GONE
+            val halfStroke = dragSelectPaintWidthHalf
             dragSelectShrunkRect.apply {
                 left =
-                    minOf(dragSelectRect.left, dragSelectRect.right) - DRAG_SELECT_PAINT_WIDTH_HALF
+                    minOf(dragSelectRect.left, dragSelectRect.right) - halfStroke
                 top =
-                    minOf(dragSelectRect.top, dragSelectRect.bottom) - DRAG_SELECT_PAINT_WIDTH_HALF
+                    minOf(dragSelectRect.top, dragSelectRect.bottom) - halfStroke
                 right =
-                    maxOf(dragSelectRect.left, dragSelectRect.right) + DRAG_SELECT_PAINT_WIDTH_HALF
+                    maxOf(dragSelectRect.left, dragSelectRect.right) + halfStroke
                 bottom =
-                    maxOf(dragSelectRect.top, dragSelectRect.bottom) + DRAG_SELECT_PAINT_WIDTH_HALF
+                    maxOf(dragSelectRect.top, dragSelectRect.bottom) + halfStroke
             }
             // Subtle outer dim scrim around selection
             val w = width.toFloat(); val h = height.toFloat()
@@ -307,11 +307,11 @@ class HukoriSelectionView : ConstraintLayout {
             MeasureSpec.makeMeasureSpec(screenHeight, MeasureSpec.AT_MOST)
         )
         val itemWidth = functionItemBinding?.root?.measuredWidth?.toFloat()?.takeIf { it > 0 }
-            ?: 160f.dp2px
+            ?: dp2px(160f)
         val itemHeight = functionItemBinding?.root?.measuredHeight?.toFloat()?.takeIf { it > 0 }
-            ?: 80f.dp2px
+            ?: dp2px(80f)
 
-        val gap = 10f.dp2px
+        val gap = dp2px(10f)
         val belowY = dragSelectRect.bottom + gap
         val aboveY = dragSelectRect.top - gap - itemHeight
         val fitsBelow = belowY + itemHeight <= screenHeight - gap
@@ -321,7 +321,7 @@ class HukoriSelectionView : ConstraintLayout {
         val xPos = (if (placeInsideScreen) {
             (screenWidth - itemWidth) / 2f
         } else {
-            dragSelectRect.right - itemWidth + 20f.dp2px
+            dragSelectRect.right - itemWidth + dp2px(20f)
         }).coerceIn(0f, max(0f, screenWidth - itemWidth))
         val yPos = (if (placeInsideScreen) {
             screenHeight * FALLBACK_PANEL_CENTER_Y_RATIO - itemHeight / 2f
@@ -462,10 +462,6 @@ class HukoriSelectionView : ConstraintLayout {
     @SuppressLint("ClickableViewAccessibility")
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
         if (!interactionEnabled || released) return true
-        // Ignore accidental secondary pointers instead of cancelling the whole capture session.
-        if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN && event.pointerCount >= 2) {
-            return true
-        }
         if (touchHandler.isEdgeBacking) {
             return touchHandler.handleTouchEvent(event)
         }
@@ -503,7 +499,7 @@ class HukoriSelectionView : ConstraintLayout {
 
     private fun detectEdge(x: Float, y: Float): Edge {
         if (dragSelectRect.isEmpty) return Edge.NONE
-        val edgeDetectionThreshold = maxOf(20f.dp2px, EDGE_BACK_ZONE_DP.dp2px)
+        val edgeDetectionThreshold = maxOf(dp2px(20f), dp2px(EDGE_BACK_ZONE_DP))
         val inVerticalRange = y >= (dragSelectRect.top - edgeDetectionThreshold) &&
                 y <= (dragSelectRect.bottom + edgeDetectionThreshold)
         val inHorizontalRange = x >= (dragSelectRect.left - edgeDetectionThreshold) &&
@@ -565,6 +561,7 @@ class HukoriSelectionView : ConstraintLayout {
         isDrawingPath = false
         isAdjustingEdge = false
         dragSelectRect.setEmpty()
+        hintPill?.visibility = VISIBLE
         if (::fluidRippleView.isInitialized) fluidRippleView.stopImmediate()
         removeFunctionItem()
         invalidate()
@@ -579,6 +576,7 @@ class HukoriSelectionView : ConstraintLayout {
         touchHandler.reset()
         dragSelectRect.set(fullScreenRect)
         isDrawingPath = true
+        hintPill?.visibility = GONE
         showScreenShotFab(INVISIBLE)
         inspireViewCallBack.onSelectionStarted()
         inspireViewCallBack.onDragMove(Rect(fullScreenRect))
@@ -607,6 +605,7 @@ class HukoriSelectionView : ConstraintLayout {
     fun reSelect() {
         needDoubleCheck = true
         isDrawingPath = true
+        hintPill?.visibility = GONE
         showFunctionItem()
         invalidate()
         showScreenShotFab(VISIBLE)
@@ -630,6 +629,7 @@ class HukoriSelectionView : ConstraintLayout {
         private var downX = 0f
         private var downY = 0f
         private var touchCancel = false
+        private var activePointerId = MotionEvent.INVALID_POINTER_ID
         var isEdgeBacking = false
             private set
         private var edgeBackSide: EdgeSide? = null
@@ -640,11 +640,12 @@ class HukoriSelectionView : ConstraintLayout {
             isAdjustingEdge = false
             selectedEdge = Edge.NONE
             touchCancel = true
+            activePointerId = MotionEvent.INVALID_POINTER_ID
             stopEdgeBack(immediate = true)
         }
 
         private fun isInsideRect(x: Float, y: Float): Boolean {
-            val padding = maxOf(20f.dp2px, EDGE_BACK_ZONE_DP.dp2px).toInt()
+            val padding = maxOf(dp2px(20f), dp2px(EDGE_BACK_ZONE_DP)).toInt()
             val innerRect = Rect(
                 dragSelectRect.left + padding,
                 dragSelectRect.top + padding,
@@ -681,28 +682,51 @@ class HukoriSelectionView : ConstraintLayout {
             when (event.action and MotionEvent.ACTION_MASK) {
                 MotionEvent.ACTION_DOWN -> {
                     touchCancel = false
-                    val inSelection = isTouchInSelectionArea(event.x, event.y)
-                    if (!inSelection && tryStartEdgeBack(event)) return true
-                    startSelection(event.x,event.y)
+                    activePointerId = event.getPointerId(0)
+                    val x = event.x
+                    val y = event.y
+                    val inSelection = isTouchInSelectionArea(x, y)
+                    if (!inSelection && tryStartEdgeBack(x, y)) return true
+                    startSelection(x, y)
                 }
 
                 MotionEvent.ACTION_POINTER_DOWN -> {
-                    // Ignore accidental secondary finger touches without cancelling selection.
+                    // Ignore secondary fingers while keeping activePointerId pinned to finger 0.
                 }
 
                 MotionEvent.ACTION_MOVE -> {
+                    val idx = if (activePointerId != MotionEvent.INVALID_POINTER_ID) event.findPointerIndex(activePointerId) else -1
+                    if (idx < 0) return true
+                    val x = event.getX(idx)
+                    val y = event.getY(idx)
                     if (isEdgeBacking) {
-                        fluidRippleView.updatePosition(event.x, event.y)
+                        fluidRippleView.updatePosition(x, y)
                         return true
                     }
                     if (!touchCancel) {
-                        handleMove(event)
+                        handleMove(x, y)
+                    }
+                }
+
+                MotionEvent.ACTION_POINTER_UP -> {
+                    val idx = event.actionIndex
+                    if (event.getPointerId(idx) == activePointerId) {
+                        val x = event.getX(idx)
+                        activePointerId = MotionEvent.INVALID_POINTER_ID
+                        if (isEdgeBacking) {
+                            finishEdgeBack(x)
+                        } else if (!touchCancel) {
+                            handleUp()
+                        }
                     }
                 }
 
                 MotionEvent.ACTION_UP -> {
+                    val idx = if (activePointerId != MotionEvent.INVALID_POINTER_ID) event.findPointerIndex(activePointerId) else -1
+                    activePointerId = MotionEvent.INVALID_POINTER_ID
+                    if (idx < 0) return true
                     if (isEdgeBacking) {
-                        finishEdgeBack(event)
+                        finishEdgeBack(event.getX(idx))
                         return true
                     }
                     if (!touchCancel) {
@@ -711,6 +735,7 @@ class HukoriSelectionView : ConstraintLayout {
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
+                    activePointerId = MotionEvent.INVALID_POINTER_ID
                     if (isEdgeBacking) {
                         stopEdgeBack(immediate = false)
                         return true
@@ -729,7 +754,7 @@ class HukoriSelectionView : ConstraintLayout {
         }
 
         private fun detectBackEdge(x: Float): EdgeSide? {
-            val zone = EDGE_BACK_ZONE_DP.dp2px
+            val zone = dp2px(EDGE_BACK_ZONE_DP)
             val viewWidth = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
             return when {
                 x <= zone -> EdgeSide.LEFT
@@ -738,21 +763,21 @@ class HukoriSelectionView : ConstraintLayout {
             }
         }
 
-        private fun tryStartEdgeBack(event: MotionEvent): Boolean {
+        private fun tryStartEdgeBack(x: Float, y: Float): Boolean {
             if (!edgeBackEnabled) return false
-            val side = detectBackEdge(event.x) ?: return false
+            val side = detectBackEdge(x) ?: return false
             isEdgeBacking = true
             edgeBackSide = side
-            edgeBackDownX = event.x
+            edgeBackDownX = x
             fluidRippleView.applyAppearance()
-            fluidRippleView.startFluidRipple(side, event.x, event.y)
+            fluidRippleView.startFluidRipple(side, x, y)
             return true
         }
 
-        private fun finishEdgeBack(event: MotionEvent) {
+        private fun finishEdgeBack(x: Float) {
             val inward = when (edgeBackSide) {
-                EdgeSide.LEFT -> event.x - edgeBackDownX
-                EdgeSide.RIGHT -> edgeBackDownX - event.x
+                EdgeSide.LEFT -> x - edgeBackDownX
+                EdgeSide.RIGHT -> edgeBackDownX - x
                 else -> 0f
             }
             val committed = inward >= fluidRippleView.commitDistancePx
@@ -780,6 +805,7 @@ class HukoriSelectionView : ConstraintLayout {
 
         private fun startSelection(x: Float, y: Float) {
             isDrawingPath = true
+            hintPill?.visibility = GONE
             if (needDoubleCheck && !dragSelectRect.isEmpty) {
                 selectedEdge = detectEdge(x, y)
                 isAdjustingEdge = selectedEdge != Edge.NONE
@@ -802,11 +828,11 @@ class HukoriSelectionView : ConstraintLayout {
             showScreenShotFab(INVISIBLE)
         }
 
-        private fun handleMove(event: MotionEvent) {
+        private fun handleMove(x: Float, y: Float) {
             when {
-                isMovingRect -> moveEntireRect(event)
-                isAdjustingEdge -> adjustEdge(event.x, event.y)
-                else -> createNewRect(event)
+                isMovingRect -> moveEntireRect(x, y)
+                isAdjustingEdge -> adjustEdge(x, y)
+                else -> createNewRect(x, y)
             }
             if (needDoubleCheck) {
                 inspireViewCallBack.onDragMove(Rect(dragSelectRect))
@@ -814,9 +840,9 @@ class HukoriSelectionView : ConstraintLayout {
             invalidate()
         }
 
-        private fun moveEntireRect(event: MotionEvent) {
-            val dx = event.x - moveStartX
-            val dy = event.y - moveStartY
+        private fun moveEntireRect(x: Float, y: Float) {
+            val dx = x - moveStartX
+            val dy = y - moveStartY
 
             var newLeft = (originalRect.left + dx).toInt()
             var newTop = (originalRect.top + dy).toInt()
@@ -843,9 +869,9 @@ class HukoriSelectionView : ConstraintLayout {
             dragSelectRect.set(newLeft, newTop, newRight, newBottom)
         }
 
-        private fun createNewRect(event: MotionEvent) {
-            val dragSelectX = event.x.coerceIn(0f, width.toFloat())
-            val dragSelectY = event.y.coerceIn(0f, height.toFloat())
+        private fun createNewRect(x: Float, y: Float) {
+            val dragSelectX = x.coerceIn(0f, width.toFloat())
+            val dragSelectY = y.coerceIn(0f, height.toFloat())
 
             dragSelectRect.set(
                 min(downX, dragSelectX).toInt(),
@@ -881,19 +907,20 @@ class HukoriSelectionView : ConstraintLayout {
 
     }
 
+    private val dragSelectPaintWidthHalf: Float get() = dp2px(3f) / 2f
+    private val dragSelectClickThreshold: Float get() = dp2px(20f)
+
     fun rectTooSmallWidth(rect: Rect): Boolean {
-        return rect.width() < DRAG_SELECT_CLICK_THRESHOLD
+        return rect.width() < dragSelectClickThreshold
     }
 
     fun rectTooSmallHeight(rect: Rect): Boolean {
-        return rect.height() < DRAG_SELECT_CLICK_THRESHOLD
+        return rect.height() < dragSelectClickThreshold
     }
 
     companion object {
         private const val FALLBACK_PANEL_CENTER_Y_RATIO = 0.65f
         private const val EDGE_BACK_ZONE_DP = 24f
-        val DRAG_SELECT_PAINT_WIDTH_HALF: Float = 3f.dp2px / 2
-        val DRAG_SELECT_CLICK_THRESHOLD: Float = 20f.dp2px
     }
 }
 

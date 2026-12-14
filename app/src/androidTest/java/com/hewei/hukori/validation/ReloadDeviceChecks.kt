@@ -102,6 +102,9 @@ object ReloadDeviceChecks {
                 override fun openGesture(id:String):ParcelFileDescriptor=error("owned retired generation")
                 override fun commitGesture(mutation:ParcelFileDescriptor):ByteArray=error("owned retired generation")
                 override fun request(bytes:ByteArray):ByteArray=error("owned retired generation")
+                override fun registerClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun unregisterClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun openClipboard(id: String, kind: String): android.os.ParcelFileDescriptor = error("not supported in this fixture")
                 override fun getTransportVersion():Int=2
                 override fun openRule(bytes:ByteArray):ParcelFileDescriptor=error("owned retired generation")
                 override fun registerListener(listener:IHukoriStoreListener){}
@@ -114,6 +117,9 @@ object ReloadDeviceChecks {
                 override fun openGesture(id:String)=next.openGesture(id)
                 override fun commitGesture(mutation:ParcelFileDescriptor)=next.commitGesture(mutation)
                 override fun request(bytes:ByteArray)=next.request(bytes)
+                override fun registerClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun unregisterClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun openClipboard(id: String, kind: String): android.os.ParcelFileDescriptor = error("not supported in this fixture")
                 override fun getTransportVersion()=next.transportVersion
                 override fun openRule(bytes:ByteArray)=next.openRule(bytes)
                 override fun registerListener(listener:IHukoriStoreListener){next.registerListener(listener);ready.countDown()}

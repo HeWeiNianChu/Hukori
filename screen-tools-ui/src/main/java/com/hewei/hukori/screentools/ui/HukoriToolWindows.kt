@@ -2,6 +2,7 @@ package com.hewei.hukori.screentools.ui
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.PixelFormat
 import android.os.Build
@@ -14,6 +15,7 @@ import androidx.appcompat.view.ContextThemeWrapper
 import com.hewei.hukori.ipc.HukoriSurfaceCommit
 import com.hewei.hukori.ipc.HukoriWindowCapture
 import com.hewei.hukori.ipc.HukoriWindowLease
+import com.hewei.hukori.model.AppearancePreferences
 import com.hewei.hukori.screentools.R
 import com.hewei.hukori.screentools.lifecycle.HukoriCleanup
 import kotlinx.coroutines.NonCancellable
@@ -31,10 +33,37 @@ class HukoriToolWindows(
     private val surfaceIo: Executor,
     private val failed: (Throwable) -> Unit,
     private val changed: () -> Unit,
+    private val appearance: AppearancePreferences = AppearancePreferences(),
 ) : AutoCloseable {
-    val context: Context = ContextThemeWrapper(object : ContextWrapper(lease.context) {
-        override fun getResources() = lease.resources.resources
-        override fun getAssets() = lease.resources.assets
+    private var lastBaseConfig: Configuration? = null
+    private var themedResources: Context? = null
+    private fun resolvedResourcesContext(): Context {
+        val nightOverride = when (appearance.themeMode) {
+            "LIGHT", "MONET_LIGHT" -> Configuration.UI_MODE_NIGHT_NO
+            "DARK", "MONET_DARK" -> Configuration.UI_MODE_NIGHT_YES
+            else -> null
+        }
+        val scale = appearance.scalePercent.coerceIn(80, 110) / 100f
+        if (nightOverride == null && scale == 1f) return lease.resources
+        val current = lease.resources.resources.configuration
+        if (lastBaseConfig != current || themedResources == null) {
+            val copy = Configuration(current).apply {
+                if (nightOverride != null) {
+                    uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightOverride
+                }
+                if (scale != 1f) {
+                    fontScale = (if (fontScale > 0f) fontScale else 1f) * scale
+                }
+            }
+            themedResources = lease.resources.createConfigurationContext(copy)
+            lastBaseConfig = Configuration(current)
+        }
+        return requireNotNull(themedResources)
+    }
+    val context: Context = ContextThemeWrapper(object : ContextWrapper(lease.context), HukoriAppearanceContext {
+        override val appearance: AppearancePreferences get() = this@HukoriToolWindows.appearance
+        override fun getResources() = resolvedResourcesContext().resources
+        override fun getAssets() = resolvedResourcesContext().assets
         override fun getClassLoader() = HukoriToolWindows::class.java.classLoader!!
         override fun getTheme() = resources.newTheme().apply { applyStyle(R.style.hukori_tools_Theme_GestureEVO, true) }
     }, R.style.hukori_tools_Theme_GestureEVO)

@@ -1,9 +1,17 @@
 package com.hewei.hukori.ui.design
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
@@ -18,6 +26,9 @@ import top.yukonga.miuix.kmp.basic.TopAppBar
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 val LocalPlatformDensity = staticCompositionLocalOf<Density?> { null }
+val LocalInTopAppBar = compositionLocalOf { false }
+val LocalInTopAppBarBottomContent = compositionLocalOf { false }
+val LocalTopBarContentScrolled = compositionLocalOf { false }
 
 /** Navigation and headers use physical window dp, independently of the app scale. */
 @Composable
@@ -41,10 +52,39 @@ fun AdaptiveTopAppBar(
     bottomContent: @Composable () -> Unit = {},
     fixedTitle: Boolean = false,
 ) {
+    val spacedActions: @Composable RowScope.() -> Unit = {
+        CompositionLocalProvider(LocalInTopAppBar provides true) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                actions()
+            }
+        }
+    }
+    val topBarNavigationIcon: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalInTopAppBar provides true) {
+            navigationIcon()
+        }
+    }
+    val currentScrolled by rememberUpdatedState(isContentScrolled)
+    val resolvedScrolled by remember(scrollBehavior) {
+        derivedStateOf {
+            val base = currentScrolled ?: (scrollBehavior?.state?.let { it.contentOffset < -1f } ?: false)
+            base || (scrollBehavior?.state?.overscrollOffset ?: 0f) < -1f
+        }
+    }
+    val topBarBottomContent: @Composable () -> Unit = {
+        CompositionLocalProvider(
+            LocalInTopAppBarBottomContent provides true,
+            LocalTopBarContentScrolled provides resolvedScrolled,
+        ) {
+            bottomContent()
+        }
+    }
     if (LocalAppearance.current.usesGlass) {
         val surfaceColor = MiuixTheme.colorScheme.surface
         val bandBrush = remember(surfaceColor) { top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults.bandBrush(surfaceColor) }
-        val resolvedScrolled = isContentScrolled ?: scrollBehavior?.state?.let { it.contentOffset < -1f || it.overscrollOffset < -1f } ?: false
         top.yukonga.miuix.kmp.glass.GlassTopAppBar(
             title = title, subtitle = subtitle, modifier = modifier,
             contentModifier = contentModifier,
@@ -55,13 +95,13 @@ fun AdaptiveTopAppBar(
             stroke = glassStroke(top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults.buttonStroke()),
             progressiveBlur = glassEffectsActive() && LocalAppearance.current.topBarBlurStyle == com.hewei.hukori.model.TopBarBlurStyle.PROGRESSIVE,
             titleBlurRadius = if (glassEffectsActive()) top.yukonga.miuix.kmp.glass.GlassTopAppBarDefaults.TitleBlurRadius else 0.dp,
-            scrollBehavior = scrollBehavior, navigationIcon = navigationIcon, actions = actions,
-            bottomContent = bottomContent, titleAlpha = LocalRailTitleAlpha.current,
+            scrollBehavior = scrollBehavior, navigationIcon = topBarNavigationIcon, actions = spacedActions,
+            bottomContent = topBarBottomContent, titleAlpha = LocalRailTitleAlpha.current,
         )
     } else {
         TopAppBar(title = title, modifier = modifier.then(contentModifier), color = color, subtitle = subtitle,
             expandable = !fixedTitle && !rememberIsWideScreen(),
-            scrollBehavior = scrollBehavior, navigationIcon = navigationIcon, actions = actions, bottomContent = bottomContent)
+            scrollBehavior = scrollBehavior, navigationIcon = topBarNavigationIcon, actions = spacedActions, bottomContent = topBarBottomContent)
     }
 }
 

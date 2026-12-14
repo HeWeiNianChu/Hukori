@@ -11,7 +11,8 @@ internal object ApplicationPackageTargetRuntime {
             if (plan.provider in SystemControls.conditions) throw CapabilityUnavailable("应用目标不可用：${failure.message}", failure)
             throw failure
         }
-        val excluding = plan.provider == ApplicationActions.CLEAR_BACKGROUND
+        val excluding = plan.provider == ApplicationActions.CLEAR_BACKGROUND ||
+            (plan.provider == DeviceAppControls.REMOVE_TASKS && plan.text("scope") == "ALL")
         val key = when {
             excluding -> "excludedPackages"
             plan.provider in ApplicationActions.targeted -> "packages"
@@ -27,12 +28,14 @@ internal object ApplicationPackageTargetRuntime {
             if (ownerUser != null) {
                 val scoped = data.scopedApplicationTargets(ownerUser, explicit, ids, plan.provider, ::checkActive)
                 if (scoped != null) {
-                    require(excluding || scoped.groups.isNotEmpty()) { "所选应用集没有可用目标" }
-                    return plan.copy(content = scoped)
+                    val ownerOnly = plan.provider == DeviceAppControls.REMOVE_TASKS && plan.text("scope") == "ALL"
+                    val groups = if (ownerOnly) mapOf(ownerUser to scoped.groups[ownerUser].orEmpty()) else scoped.groups
+                    require(excluding || groups.isNotEmpty()) { "所选应用集没有可用目标" }
+                    return plan.copy(content = scoped.copy(groups = groups))
                 }
             }
             require(explicit.none { '@' in it } && ids.none { '@' in it }) { "执行环境不支持带用户的目标" }
-            if (excluding || plan.provider in ApplicationActions.targeted) return plan
+            if (plan.provider == ApplicationActions.CLEAR_BACKGROUND || plan.provider in ApplicationActions.targeted) return plan
             val targets = LinkedHashSet<String>()
             plan.text(key).lineSequence().map(String::trim).filter(String::isNotEmpty).forEach { targets += it }
             data.applicationSetPackages(ids, ::checkActive).forEach {
@@ -41,7 +44,7 @@ internal object ApplicationPackageTargetRuntime {
                 targets += it
                 require(targets.size <= ApplicationSetCapabilities.MAX_INSTALLED_APPLICATIONS) { "应用与应用集成员超过8192个" }
             }
-            require(targets.isNotEmpty()) { "所选应用集没有可用目标" }
+            require(excluding || targets.isNotEmpty()) { "所选应用集没有可用目标" }
             checkActive()
             return plan.copy(content = ResolvedApplicationPackages(targets.toList()))
         } catch(failure: IllegalArgumentException) {
@@ -56,8 +59,14 @@ internal object ApplicationPackageTargetRuntime {
             ApplicationServices.STOP_SERVICE, ApplicationServices.SERVICE_RUNNING, ApplicationServices.ACTIVITY_VISIBLE -> "components"
             ApplicationServices.KILL -> "processes"
             ApplicationActions.FINISH_ACTIVITY -> "packageName"
-            in DeviceAppControls.batchActions, in DeviceAppControls.packageConditions ->
-                requireNotNull(DeviceAppControls.targetField(plan.provider, plan.text("scope") == "ALL"))
+            in DeviceAppControls.packageConditions ->
+                requireNotNull(DeviceAppControls.targetField(plan.provider, false))
+            in DeviceAppControls.batchActions -> {
+                val excluding = plan.provider == DeviceAppControls.REMOVE_TASKS && plan.text("scope") == "ALL"
+                val setKey = if (excluding) "excludedApplicationSetIds" else ApplicationPackageTargets.SET_IDS
+                if (plan.text(setKey).isNotBlank()) return null
+                requireNotNull(DeviceAppControls.targetField(plan.provider, excluding))
+            }
             else -> return null
         }
         val raw = plan.text(key)

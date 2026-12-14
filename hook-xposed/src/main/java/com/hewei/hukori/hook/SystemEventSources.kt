@@ -16,7 +16,8 @@ internal class SystemEventSources(private val process: String, private val loade
     private val screens: ScreenEventSources?, private val emit: (TriggerEvent, Long) -> Unit, private val problem: (String, String?) -> Unit,
     private val waitStates: WaitStateBus? = null, private val acceptsApplicationUser: (Int, String) -> Boolean = { id, _ -> id == user() },
     private val installBroadcast: ((Method, String, BroadcastHookCallback.Observer) -> AutoCloseable)? = null,
-    private val callbackGate: com.hewei.hukori.ipc.GenerationGate = com.hewei.hukori.ipc.GenerationGate()): AutoCloseable {
+    private val callbackGate: com.hewei.hukori.ipc.GenerationGate = com.hewei.hukori.ipc.GenerationGate(),
+    private val clipboardHistory: SystemClipboardHistoryService? = null): AutoCloseable {
     companion object {
         fun requiredSources(providers: Set<String>, highBroadcast: Boolean): Set<String> =
             (providers - Providers.HOOK - Providers.BROADCAST).flatMap { when (it) {
@@ -59,7 +60,7 @@ internal class SystemEventSources(private val process: String, private val loade
     private fun newStates() = SystemStateSources(context, loader, user, { interests().revision },
         { id, values, capturedNanos, revision, sourceUser -> publish(id, sourceUser, values, capturedNanos = capturedNanos, revision = revision) }, problem)
     private fun newDevices() = DeviceEventSources(loader, user, { interests().revision },
-        { id, sourceUser, values, truncated, nanos, revision -> publish(id, sourceUser, values, truncated, nanos, revision) }, problem, waitStates)
+        { id, sourceUser, values, truncated, nanos, revision -> publish(id, sourceUser, values, truncated, nanos, revision) }, problem, waitStates, clipboardHistory)
     private fun newApplications() = ApplicationEventSources(loader, context, user, { interests().revision },
         { id, sourceUser, values, truncated, nanos, revision -> publish(id, sourceUser, values, truncated, nanos, revision) }, problem, acceptsApplicationUser)
     private val privacy = PrivacyEventSources(loader, user, { interests().revision },
@@ -95,7 +96,7 @@ internal class SystemEventSources(private val process: String, private val loade
             catch (failure: Throwable) {
                 ids.forEach { problem(it, "来源准备失败：${failure.message ?: failure.javaClass.simpleName}") }; false
             }
-        val sourceProviders = providers
+        val sourceProviders = if (clipboardHistory?.capturing() == true) providers + DeviceTriggers.CLIPBOARD else providers
         val applicationsPrepared = prepare(providers.intersect(ApplicationTriggers.ids)) {
             if (applications.needsReset || applications.needsRestart(sourceProviders - ApplicationTriggers.PRIVACY)) {
                 handles.keys.filter { it in ApplicationTriggers.ids && it != ApplicationTriggers.PRIVACY }.toList().forEach(::retire)

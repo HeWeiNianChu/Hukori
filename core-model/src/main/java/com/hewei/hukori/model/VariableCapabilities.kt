@@ -10,7 +10,7 @@ object VariableCapabilities {
     fun definition(provider:String):CapabilityDefinition? = definitions.firstOrNull { it.script?.provider == provider }
         ?: if(provider.startsWith("variable.local.") && provider in providers) {
             definitions.first { it.script?.provider == provider.replace("variable.local.", "variable.global.") }.let {
-                it.copy(id="builtin.$provider", name=it.name.replace("全局变量", "局部变量"), description="仅在本次执行内可用，保留 ShortX 局部变量语义", script=it.script!!.copy(provider=provider))
+                it.copy(id="builtin.$provider", name=it.name.replace("全局变量", "局部变量"), description="仅在本次执行期间有效的临时变量", script=it.script!!.copy(provider=provider))
             }
         } else null
     /** Validate an instance at confirmation; catalog templates may intentionally have no name. */
@@ -58,7 +58,7 @@ object VariableCapabilities {
                 }
                 val verb=when(op){"create"->"新建";"set"->"写入";"update"->"修改";"clear"->"清空";"delete"->"删除";"read"->"读取";"names"->"获取全部名称 / ";"describe"->"查询状态 / ";else->"比较"}
                 add(CapabilityDefinition(id="builtin.$provider",kind=if(op=="compare")CapabilityKind.CONDITION else CapabilityKind.ACTION,
-                    name=verb+scope,description=if(local)"仅操作当前指令长期保存的参数" else "操作当前用户所有指令共享的变量",category=scope,
+                    name=verb+scope,description=if(local)"仅在当前指令内长期保存和复用的参数" else "在所有指令之间共享的全局变量",category=scope,
                     keywords=listOf("变量","参数","对象","实例","比较","GreaterThan"),icon=InputReferences.icon(op),parameters=fields,
                     outputs=if(op=="compare")"Boolean" else "result：实际值或操作结果，可自定义上下文键",script=ScriptNode(provider=provider),createdAt=0))
             }

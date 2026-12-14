@@ -1,6 +1,9 @@
 package com.hewei.hukori
 import android.app.Application
+import android.content.Context
+import android.os.Build
 import com.hewei.hukori.data.Repository
+import com.hewei.hukori.data.StartupSnapshotStore
 class HukoriApplication : Application() {
     internal lateinit var predictiveBack: PredictiveBackState
         private set
@@ -11,11 +14,19 @@ class HukoriApplication : Application() {
             this,
             connectFramework = packageName == "com.hewei.hukori",
             ownedEngine = if (owned) getSharedPreferences("owned-benchmark", 0).getString("engine", "sqlite-relational") else null,
+            deferBackgroundWorkUntilFirstFrame = packageName == "com.hewei.hukori",
         )
+    }
+    override fun attachBaseContext(base: Context) {
+        super.attachBaseContext(base)
+        if (Build.VERSION.SDK_INT >= 28 && getProcessName() == base.packageName && base.packageName == "com.hewei.hukori") {
+            StartupSnapshotStore.preloadAsync(base)
+        }
     }
     override fun onCreate() {
         super.onCreate()
-        if ((if (android.os.Build.VERSION.SDK_INT >= 28) getProcessName() else java.io.File("/proc/self/cmdline").readText().substringBefore('\u0000')) == packageName) {
+        if ((if (Build.VERSION.SDK_INT >= 28) getProcessName() else java.io.File("/proc/self/cmdline").readText().substringBefore('\u0000')) == packageName) {
+            if (packageName == "com.hewei.hukori") StartupSnapshotStore.preloadAsync(this)
             predictiveBack = restorePredictiveBack()
             repository
             registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {

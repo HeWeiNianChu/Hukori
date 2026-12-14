@@ -25,6 +25,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -70,6 +71,7 @@ fun ThemeSettingsScreen(
     update: ((AppearancePreferences) -> AppearancePreferences) -> Unit,
     error: String? = null,
     preview: ((AppearancePreferences) -> AppearancePreferences) -> Unit = update,
+    commandTabIcon: ImageVector = AppSymbols.Play,
 ) {
     val mode = parseThemeModeOrDefault(settings.themeMode)
     val systemDark = isSystemInDarkTheme()
@@ -286,11 +288,11 @@ fun ThemeSettingsScreen(
                                     }
                                 }
                             })
-                            if (isDark) {
+                            if (isDark || isSystem) {
                                 add(CardItem("pure_black") {
                                     ThemeToggle(
                                         title = "纯黑背景",
-                                        summary = "深色模式下使用纯黑背景",
+                                        summary = if (isDark) "深色模式下使用纯黑背景" else "深色模式下使用纯黑背景（跟随系统深色时生效）",
                                         checked = settings.pureBlack,
                                         tag = "theme_pure_black",
                                     ) { value ->
@@ -307,6 +309,7 @@ fun ThemeSettingsScreen(
                             settings = settings,
                             wide = wide,
                             previewTag = "theme_bottom_preview",
+                            commandTabIcon = commandTabIcon,
                             modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 12.dp),
                         )
                     }
@@ -576,6 +579,7 @@ private fun BottomBarPreviewSection(
     settings: AppearancePreferences,
     wide: Boolean,
     previewTag: String,
+    commandTabIcon: ImageVector = AppSymbols.Play,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -601,7 +605,7 @@ private fun BottomBarPreviewSection(
                 Box(Modifier.align(Alignment.BottomCenter).consumeWindowInsets(WindowInsets.navigationBars)) {
                     HukoriBottomBar(
                         listOf(
-                            HukoriNavigationItem("一键指令", AppSymbols.Play),
+                            HukoriNavigationItem("一键指令", commandTabIcon),
                             HukoriNavigationItem("自动指令", AppSymbols.ControlCenter),
                             HukoriNavigationItem("创意工坊", AppSymbols.CloudFill),
                             HukoriNavigationItem("设置", AppSymbols.AppSettings),

@@ -3,7 +3,7 @@ package com.hewei.hukori.hook
 import com.hewei.hukori.runtime.CapabilityUnavailable
 import java.lang.invoke.MethodHandle
 
-/** Exact AOSP layouts: 8 (caller user), 10/12 (user), 13 (attribution), 15 (device). */
+/** Exact AOSP layouts selected by signature: caller user, explicit user, attribution, device. */
 internal class ClipboardMethodContract(private val target: HukoriCallTarget, private val clip: Class<*>,
     private val packageName: String, private val user: Int, private val callerUser: Int) {
     private fun route(name: String, result: Class<*>, vararg prefix: Class<*>): MethodHandle {
@@ -15,5 +15,6 @@ internal class ClipboardMethodContract(private val target: HukoriCallTarget, pri
     }
     // Reading must not require a write method and vice versa.
     val read by lazy { route("getPrimaryClip", clip) }
+    val clear by lazy { route("clearPrimaryClip", Void.TYPE) }
     val write by lazy { route("setPrimaryClip", Void.TYPE, clip) }
 }

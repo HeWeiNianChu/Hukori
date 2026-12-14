@@ -4,6 +4,9 @@ import com.hewei.hukori.model.*
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
 
+/** No input was submitted because an editable, guarded target could not be acquired. */
+class InputTargetUnavailable(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
+
 fun interface InputTargetGuard { fun isReady(token: RunToken): Boolean }
 
 /**
@@ -58,13 +61,16 @@ class InputTargetSnapshots(private val clock: () -> Long = System::nanoTime) : A
             }
             // An event received while checking focus supersedes the copied node.
             if (synchronized(this) { latest != null }) {
-                if (clock() >= matchingUntil) throw java.util.concurrent.TimeoutException("输入目标持续变化，未提交操作")
+                if (clock() >= matchingUntil) throw InputTargetUnavailable("输入目标持续变化，未提交操作")
                 continue
             }
-            if (spec.waitMs == 0L) error("没有匹配的输入目标或目标 Activity")
+            if (spec.waitMs == 0L) throw InputTargetUnavailable("没有匹配的输入目标或目标 Activity")
             // A new event may have arrived during the identity check. Its signal
             // is already complete, so it cannot be lost between checking and waiting.
-            token.awaitCompletion(signal, (until - clock()).coerceAtLeast(0))
+            try { token.awaitCompletion(signal, (until - clock()).coerceAtLeast(0)) }
+            catch (timeout: java.util.concurrent.TimeoutException) {
+                throw InputTargetUnavailable("没有匹配的输入目标或目标 Activity", timeout)
+            }
         }
     }
     override fun close() {

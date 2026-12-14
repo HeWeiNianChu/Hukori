@@ -362,34 +362,72 @@ internal fun nodePresentation(fragment: NodeFragment, definition: CapabilityDefi
     val saveError = error.takeUnless { it.isNotEmpty() && (it == stateConditionValidationMessage(fragment, definition) || it == systemStateValidationMessage(fragment, definition)) }.orEmpty()
     val scope = rememberCoroutineScope()
     val recovery by edit.child.recovery.collectAsState()
-    val ask by edit.confirmExit.collectAsState()
     val editorActions = rememberNodeEditorActions(edit, enabled = visible, onFinished = closed, onError = { error = it })
     val busy = editorActions.busy
-    val cancelSheet: () -> Unit = { editorActions.leave() }
+    val cancelSheet: () -> Unit = { editorActions.finish(false) }
     val saveSheet: () -> Unit = { editorActions.finish(true) }
     // Replay the actual guarded callbacks without invoking disposed Compose semantics.
     callbackObserver?.let { observer -> SideEffect { observer(cancelSheet, saveSheet) } }
+    val running by vm.executions.running.collectAsState()
+    val records by vm.executions.records.collectAsState()
+    var lastTestAt by remember(edit.key) { mutableLongStateOf(0L) }
+    var dismissedTestId by remember(edit.key) { mutableStateOf("") }
+    val testRuleId = observed.id
+    val isTesting = running[testRuleId] != null
+    val testableNode = fragment.node?.takeIf { edit.kind in setOf(CapabilityKind.CONDITION, CapabilityKind.ACTION) }
+    val testRecord = remember(records, testRuleId, lastTestAt, dismissedTestId) {
+        if (lastTestAt <= 0L) null
+        else records.firstOrNull {
+            it.ruleId == testRuleId && it.startedAt >= lastTestAt - 2000L && it.status != RunStatus.RUNNING && it.id != dismissedTestId
+        }
+    }
     RecoveryDialog(recovery != null && visible, { if(editorActions.acceptsInput) scope.launch { edit.restoreRecovery() } }, { if(editorActions.acceptsInput) scope.launch { edit.child.declineRecovery() } }, recovery = recovery)
     FormDialog(scrollHeader=true, handoffInput = childOwnsInput && !visible, show = visible && !edit.closed, modifier=modifier.testTag("node_configuration_dialog"), title = nodeTitle(edit.value, vm), onDismissRequest = cancelSheet, onDismissFinished = onDismissFinished) {
         NodeInputScope(vm,edit) {
         FormDialogBody(modifier=Modifier.testTag("node_configuration_sheet"), actions={
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                com.hewei.hukori.ui.design.HukoriDialogButton("取消", cancelSheet, Modifier.weight(1f).testTag("node_config_cancel"), enabled = !busy, minHeight = 48.dp)
-                com.hewei.hukori.ui.design.HukoriDialogButton("确定", saveSheet, Modifier.weight(1f).testTag("node_config_save"), enabled = !busy, primary = true, minHeight = 48.dp)
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (testableNode != null) {
+                    com.hewei.hukori.ui.design.HukoriDialogButton(
+                        text = if (isTesting) "停止试运行" else if (edit.kind == CapabilityKind.CONDITION) "测试条件" else "试运行",
+                        onClick = {
+                            if (isTesting) {
+                                vm.executions.cancelRule(testRuleId)
+                            } else {
+                                dismissedTestId = ""
+                                lastTestAt = System.currentTimeMillis()
+                                val snap = observed.copy(name = observed.name.ifBlank { "未命名测试指令" })
+                                    .singleNodeSnapshot(edit.kind, testableNode)
+                                vm.executions.run(snap, actionsOnly = edit.kind == CapabilityKind.ACTION)
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().testTag("node_sheet_test_run"),
+                        enabled = !busy,
+                    )
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    com.hewei.hukori.ui.design.HukoriDialogButton("取消", cancelSheet, Modifier.weight(1f).testTag("node_config_cancel"), enabled = !busy, minHeight = 48.dp)
+                    com.hewei.hukori.ui.design.HukoriDialogButton("确定", saveSheet, Modifier.weight(1f).testTag("node_config_save"), enabled = !busy, primary = true, minHeight = 48.dp)
+                }
             }
         }) {
+            if (testRecord != null) {
+                val label = when (testRecord.status) {
+                    RunStatus.SUCCESS -> if (edit.kind == CapabilityKind.CONDITION) "条件通过（真）" else "试运行成功"
+                    RunStatus.NOT_MATCHED -> "条件未满足（假）"
+                    RunStatus.CANCELLED -> "已停止试运行"
+                    RunStatus.TIMED_OUT -> "试运行超时"
+                    RunStatus.UNAVAILABLE -> "运行环境不可用"
+                    else -> "试运行失败"
+                }
+                val detail = testRecord.error?.takeIf(String::isNotBlank)
+                    ?: testRecord.runtimeDurationNs?.let { "${it / 1_000_000L} ms" }.orEmpty()
+                HintText(if (detail.isNotBlank()) "$label：$detail" else label, error = testRecord.status != RunStatus.SUCCESS)
+            }
             NodeConfigurationContent(vm, edit, acceptsInput = { editorActions.acceptsInput })
             com.hewei.hukori.ui.design.HukoriReveal(saveError.isNotEmpty(), scene = HukoriDisclosureScene.ValidationMessage){HintText(saveError,true)}
         }
         }
     }
-    DiscardNodeDialog(
-        show = ask && visible && !edit.closed,
-        keep = { edit.confirmExit.value = false },
-        discard = { editorActions.finish(false) },
-        save = { edit.confirmExit.value = false; saveSheet() },
-        window = true,
-    )
 }
 }
 
@@ -405,14 +443,22 @@ internal fun nodeTitle(fragment:NodeFragment,vm:HukoriViewModel):String =
     val recovery by edit.child.recovery.collectAsState()
     val scope = rememberCoroutineScope()
     var error by remember { mutableStateOf("") }
+    var hookValidationError by remember(edit.key) { mutableStateOf("") }
     val editorActions = rememberNodeEditorActions(edit, onFinished = { if (it) saved() else back() }, onError = { error = it })
     val busy = editorActions.busy
     fun leave() = editorActions.leave()
-    fun save() = editorActions.finish(true)
+    fun save() {
+        if (hookValidationError.isNotEmpty()) {
+            error = hookValidationError
+            return
+        }
+        editorActions.finish(true)
+    }
     LiveEditBackHandler(edit.child.working, { edit.modified }, busy = busy, onBack = ::leave)
     val running by vm.executions.running.collectAsState()
     val records by vm.executions.records.collectAsState()
     var lastTestAt by remember(edit.key) { mutableLongStateOf(0L) }
+    var lastTestActionsOnly by remember(edit.key) { mutableStateOf(edit.kind == CapabilityKind.ACTION) }
     var dismissedTestId by remember(edit.key) { mutableStateOf("") }
     val testRuleId = observed.id
     val isTesting = running[testRuleId] != null
@@ -422,19 +468,24 @@ internal fun nodeTitle(fragment:NodeFragment,vm:HukoriViewModel):String =
             it.ruleId == testRuleId && it.startedAt >= lastTestAt - 2000L && it.status != RunStatus.RUNNING && it.id != dismissedTestId
         }
     }
-    val actions: @Composable RowScope.() -> Unit = {
+    fun startNodeTestRun(snap: RuleDefinition, actionsOnly: Boolean) {
+        dismissedTestId = ""
+        lastTestAt = System.currentTimeMillis()
+        lastTestActionsOnly = actionsOnly
+        vm.executions.run(snap.copy(name = snap.name.ifBlank { "未命名测试指令" }), actionsOnly = actionsOnly)
+    }
+    val testAction: @Composable RowScope.() -> Unit = {
         val testableNode = fragment.node
         if (testableNode != null && edit.kind in setOf(CapabilityKind.CONDITION, CapabilityKind.ACTION)) {
             com.hewei.hukori.ui.design.TopBarIconButton(
                 onClick = {
+                    if (!editorActions.acceptsInput) return@TopBarIconButton
                     if (isTesting) {
                         vm.executions.cancelRule(testRuleId)
                     } else {
-                        dismissedTestId = ""
-                        lastTestAt = System.currentTimeMillis()
                         val snap = observed.copy(name = observed.name.ifBlank { "未命名测试指令" })
                             .singleNodeSnapshot(edit.kind, testableNode)
-                        vm.executions.run(snap, actionsOnly = edit.kind == CapabilityKind.ACTION)
+                        startNodeTestRun(snap, edit.kind == CapabilityKind.ACTION)
                     }
                 },
                 icon = if (isTesting) controlIcon("material:Stop") else com.hewei.hukori.ui.design.AppSymbols.Play,
@@ -443,6 +494,33 @@ internal fun nodeTitle(fragment:NodeFragment,vm:HukoriViewModel):String =
                 modifier = Modifier.testTag("node_config_test_run"),
             )
         }
+    }
+    val testBanner: @Composable () -> Unit = {
+        if (testRecord != null) {
+            val label = when (testRecord.status) {
+                RunStatus.SUCCESS -> if (!lastTestActionsOnly) "条件通过（真）" else "试运行成功"
+                RunStatus.NOT_MATCHED -> "条件未满足（假）"
+                RunStatus.CANCELLED -> "已停止试运行"
+                RunStatus.TIMED_OUT -> "试运行超时"
+                RunStatus.UNAVAILABLE -> "运行环境不可用"
+                else -> "试运行失败"
+            }
+            val detail = testRecord.error?.takeIf(String::isNotBlank)
+                ?: testRecord.runtimeDurationNs?.let { "${it / 1_000_000L} ms" }.orEmpty()
+            Card(Modifier.fillMaxWidth().testTag("node_test_result_banner")) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(label, style = top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.main, color = if (testRecord.status == RunStatus.SUCCESS) top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.error)
+                        if (detail.isNotBlank()) Text(detail, style = top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.footnote1, color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    }
+                    TextButton("查看日志", { open(Route.Logs(testRuleId, actionsOnly = lastTestActionsOnly)) })
+                    EditorIcon("Close", "关闭结果") { dismissedTestId = testRecord.id }
+                }
+            }
+        }
+    }
+    val actions: @Composable RowScope.() -> Unit = {
+        testAction()
         com.hewei.hukori.ui.design.TopBarIconButton(onClick = ::save, icon = com.hewei.hukori.ui.design.AppSymbols.Ok, contentDescription = "保存", modifier = Modifier.testTag("node_config_save"), enabled = !busy)
     }
     val overlay: @Composable () -> Unit = {
@@ -450,39 +528,18 @@ internal fun nodeTitle(fragment:NodeFragment,vm:HukoriViewModel):String =
             com.hewei.hukori.ui.design.HukoriDialogButton("继续编辑", { error = "" }, Modifier.fillMaxWidth(), primary = true)
         }
         RecoveryDialog(recovery != null, { scope.launch { edit.restoreRecovery() } }, { scope.launch { edit.child.declineRecovery() } }, recovery = recovery)
-        DiscardNodeDialog(ask && LocalEntryActive.current, { edit.confirmExit.value = false }, discard = { editorActions.finish(false) }, save = { edit.confirmExit.value = false; save() })
+        DiscardNodeDialog(ask && LocalEntryActive.current, { edit.confirmExit.value = false }, discard = { editorActions.finish(false) })
     }
     CompositionLocalProvider(LocalNodeNavigate provides open) { NodeInputScope(vm,edit) {
     if(hookEditorSpec(fragment) != null) {
-        HookEditorPage(vm, edit.key, ::leave, edit.id, actions = actions, overlay = overlay, acceptsInput = { editorActions.acceptsInput }, open = open)
+        HookEditorPage(vm, edit.key, ::leave, edit.id, actions = actions, overlay = overlay, acceptsInput = { editorActions.acceptsInput }, onValidationError = { hookValidationError = it }, open = open)
     } else if(fragment.node?.let { ExecutionDomains.providerOf(it) in ExecutionDomains.providers } == true) {
-        ExecutionDomainWorkspace(vm,edit,requireNotNull(fragment.node),back=::leave,save=::save,busy=busy,open=open,overlay=overlay)
+        ExecutionDomainWorkspace(vm, edit, requireNotNull(fragment.node), back = ::leave, save = ::save, busy = busy, open = open, overlay = overlay, extraActions = testAction, testBanner = if (testRecord != null) testBanner else null, onTestRun = ::startNodeTestRun)
     } else if(fragment.node?.component == null && fragment.node?.provider in FlowCapabilities.providers) {
-        FlowWorkspace(vm,edit,requireNotNull(fragment.node),branchId,"",::leave,::save,busy,open,overlay, acceptsInput = { editorActions.acceptsInput })
+        FlowWorkspace(vm, edit, requireNotNull(fragment.node), branchId, "", ::leave, ::save, busy, open, overlay, acceptsInput = { editorActions.acceptsInput }, extraActions = testAction, testBanner = if (testRecord != null) testBanner else null, onTestRun = ::startNodeTestRun)
     } else PageList(nodeTitle(edit.value, vm), ::leave, actions = actions, overlay = overlay) {
         if (testRecord != null) {
-            item(key = "node_test_result_banner") {
-                val label = when (testRecord.status) {
-                    RunStatus.SUCCESS -> if (edit.kind == CapabilityKind.CONDITION) "条件通过（真）" else "试运行成功"
-                    RunStatus.NOT_MATCHED -> "条件未满足（假）"
-                    RunStatus.CANCELLED -> "已停止试运行"
-                    RunStatus.TIMED_OUT -> "试运行超时"
-                    RunStatus.UNAVAILABLE -> "运行环境不可用"
-                    else -> "试运行失败"
-                }
-                val detail = testRecord.error?.takeIf(String::isNotBlank)
-                    ?: testRecord.runtimeDurationNs?.let { "${it / 1_000_000L} ms" }.orEmpty()
-                Card(Modifier.fillMaxWidth().testTag("node_test_result_banner")) {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(label, style = top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.main, color = if (testRecord.status == RunStatus.SUCCESS) top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.primary else top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.error)
-                            if (detail.isNotBlank()) Text(detail, style = top.yukonga.miuix.kmp.theme.MiuixTheme.textStyles.footnote1, color = top.yukonga.miuix.kmp.theme.MiuixTheme.colorScheme.onSurfaceVariantSummary)
-                        }
-                        TextButton("查看日志", { open(Route.Logs(testRuleId, actionsOnly = edit.kind == CapabilityKind.ACTION)) })
-                        EditorIcon("Close", "关闭结果") { dismissedTestId = testRecord.id }
-                    }
-                }
-            }
+            item(key = "node_test_result_banner") { testBanner() }
         }
         val pinnedDefinition = fragment.component?.let { BuiltinCapabilities.find(it.id, it.version) }
         val nativeFieldForm = nativeFieldEditorSpec(fragment, pinnedDefinition) != null

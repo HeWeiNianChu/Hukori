@@ -51,5 +51,27 @@
         <service android:name=".data.AppShellService" android:exported="false" android:directBootAware="true" />
         <activity android:name=".ui.ScriptEditorActivity" android:theme="@style/Theme.Hukori" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <service android:name="com.hewei.hukori.discovery.DiscoveryService" android:process=":discovery" android:exported="false" />
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:ignore="MissingClass"
+            tools:node="merge">
+            <!-- OkHttp runs in :network and initializes explicitly in HukoriNetworkEndpoint. -->
+            <meta-data
+                android:name="okhttp3.internal.platform.PlatformInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+            <!-- Pure Compose UI with system emoji fonts; avoids startup FontProvider IPC. -->
+            <meta-data
+                android:name="androidx.emoji2.text.EmojiCompatInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+            <!-- No ProcessLifecycleOwner consumers in the app or bundled UI modules. -->
+            <meta-data
+                android:name="androidx.lifecycle.ProcessLifecycleInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 </manifest>

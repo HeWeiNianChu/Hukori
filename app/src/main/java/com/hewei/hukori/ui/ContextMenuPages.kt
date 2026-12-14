@@ -33,8 +33,13 @@ import java.util.UUID
     var busy by remember { mutableStateOf(false) }
     var addingApp by rememberSaveable { mutableStateOf(false) }
     var appPackage by rememberSaveable { mutableStateOf("") }
+    var editingEntryId by rememberSaveable { mutableStateOf<String?>(null) }
+    var editingEntryTitle by rememberSaveable { mutableStateOf("") }
+    var editingEntryIsNew by rememberSaveable { mutableStateOf(false) }
     val appAction = com.hewei.hukori.ui.design.rememberPopupAction(addingApp && active)
     val currentAppAction by rememberUpdatedState(appAction)
+    val entryAction = com.hewei.hukori.ui.design.rememberPopupAction(editingEntryId != null && active)
+    val currentEntryAction by rememberUpdatedState(entryAction)
     fun exit() {
         if(busy || !alive || !active || edit.closed || recovery!=null)return
         if(edit.current!=edit.baseline)discard=true
@@ -80,12 +85,33 @@ import java.util.UUID
                 },Modifier.weight(1f))
             }}){EditorField("应用包名",appPackage){appPackage=it}}
         }
+        FormOverlayDialog(show=editingEntryId!=null && active,title=if(editingEntryIsNew)"新增自定义菜单" else "编辑自定义菜单",onDismissRequest={editingEntryId=null},scrollHeader=true) {
+            FormDialogBody(actions={Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                com.hewei.hukori.ui.design.HukoriDialogButton("取消",{editingEntryId=null},Modifier.weight(1f))
+                com.hewei.hukori.ui.design.HukoriDialogButton("确定",{
+                    val id = editingEntryId
+                    if (id != null && active && alive && currentEntryAction === entryAction) entryAction.execute {
+                        val trimmed = editingEntryTitle.trim()
+                        if (trimmed.isBlank()) {
+                            entryAction.finish()
+                            error = "请输入菜单名称"
+                        } else {
+                            val current = edit.current
+                            val entry = ContextMenuEntry(id, trimmed)
+                            change(current.copy(entries = if (current.entries.any { it.id == id }) current.entries.map { if (it.id == id) entry else it } else current.entries + entry))
+                            editingEntryId = null
+                        }
+                    }
+                },Modifier.weight(1f),primary=true)
+            }}) { EditorField("显示名称",editingEntryTitle){if(it.length<=80)editingEntryTitle=it} }
+        }
         FormOverlayDialog(show=error!=null && active,title="上下文菜单",summary=error,onDismissRequest={error=null}) { TextButton("确定",{error=null},Modifier.fillMaxWidth()) }
     }
     val undo = com.hewei.hukori.ui.design.LocalHukoriUndo.current
     when(route.section) {
         "entries" -> CollectionListPage("自定义菜单","自定义菜单",value.entries.map { ManagedRow(it.id,it.title,"选中文本菜单") },::exit,::save,
-            {child("entry",UUID.randomUUID().toString())},!busy && value.entries.size<64,{}, {child("entry",it)},
+            {editingEntryId=UUID.randomUUID().toString();editingEntryTitle="";editingEntryIsNew=true},!busy && value.entries.size<64,{},
+            {id->value.entries.find{it.id==id}?.let{editingEntryId=it.id;editingEntryTitle=it.title;editingEntryIsNew=false}},
             { id->value.entries.find { it.id==id }?.let { change(value.copy(entries=value.entries+it.copy(id=UUID.randomUUID().toString()))) } },
             {id->
                 val snapshot=value

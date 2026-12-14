@@ -47,7 +47,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
                 preview = { store.preview(store.preferences.value.copy(textSize = it)) }) { store.update(store.preferences.value.copy(textSize = it)) }
             IntegerSliderPreference("缩进宽度", prefs.tabWidth, 2..8, "", "editor_tab_width",
                 preview = { store.preview(store.preferences.value.copy(tabWidth = it)) }) { store.update(store.preferences.value.copy(tabWidth = it)) }
-            FormSwitchPreference(title = "使用制表符", summary = "关闭时使用空格缩进", checked = prefs.useTabs, onCheckedChange = { store.update(prefs.copy(useTabs = it)) })
+            FormSwitchPreference(title = "使用制表符", summary = "关闭时使用空格缩进", checked = prefs.useTabs, onCheckedChange = { store.update(store.preferences.value.copy(useTabs = it)) })
             BasicComponent(title = "恢复文字与缩进默认设置", onClick = { reset = "文字与缩进" })
         } }
         sectionTitle("预览")
@@ -58,11 +58,11 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
         } }
         sectionTitle("显示")
         item { FormPreferences {
-            FormSwitchPreference(title = "行号", checked = prefs.lineNumbers, onCheckedChange = { store.update(prefs.copy(lineNumbers = it)) })
-            FormSwitchPreference(title = "自动换行", checked = prefs.wordwrap, onCheckedChange = { store.update(prefs.copy(wordwrap = it)) })
-            FormSwitchPreference(title = "显示空白字符", checked = prefs.whitespace, onCheckedChange = { store.update(prefs.copy(whitespace = it)) })
-            FormSwitchPreference(title = "粘性滚动", summary = "滚动时保留当前代码块的起始行", checked = prefs.stickyScroll, onCheckedChange = { store.update(prefs.copy(stickyScroll = it)) })
-            FormSwitchPreference(title = "代码缩略图", checked = prefs.minimap, onCheckedChange = { store.update(prefs.copy(minimap = it)) })
+            FormSwitchPreference(title = "行号", checked = prefs.lineNumbers, onCheckedChange = { store.update(store.preferences.value.copy(lineNumbers = it)) })
+            FormSwitchPreference(title = "自动换行", checked = prefs.wordwrap, onCheckedChange = { store.update(store.preferences.value.copy(wordwrap = it)) })
+            FormSwitchPreference(title = "显示空白字符", checked = prefs.whitespace, onCheckedChange = { store.update(store.preferences.value.copy(whitespace = it)) })
+            FormSwitchPreference(title = "粘性滚动", summary = "滚动时保留当前代码块的起始行", checked = prefs.stickyScroll, onCheckedChange = { store.update(store.preferences.value.copy(stickyScroll = it)) })
+            FormSwitchPreference(title = "代码缩略图", checked = prefs.minimap, onCheckedChange = { store.update(store.preferences.value.copy(minimap = it)) })
             BasicComponent(title = "恢复显示默认设置", onClick = { reset = "显示" })
         } }
         sectionTitle("快捷面板")
@@ -126,9 +126,9 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
         sectionTitle("布局与显示")
         item { FormPreferences {
             FormSwitchPreference(title = "显示快捷操作", checked = layout.showActions, modifier = Modifier.testTag("shortcut_show_actions"),
-                onCheckedChange = { store.updateLayout(layout.copy(showActions = it)) })
+                onCheckedChange = { store.updateLayout(store.layout.value.copy(showActions = it)) })
             FormSwitchPreference(title = "显示快捷字符", checked = layout.showCharacters, modifier = Modifier.testTag("shortcut_show_characters"),
-                onCheckedChange = { store.updateLayout(layout.copy(showCharacters = it)) })
+                onCheckedChange = { store.updateLayout(store.layout.value.copy(showCharacters = it)) })
             BasicComponent(title = "恢复默认布局", onClick = { resetting = true })
         } }
         item { HintText("点击操作可隐藏或恢复；点击字符可编辑、隐藏或删除。长按拖动排序，浅色项目表示已隐藏。") }

@@ -42,6 +42,9 @@ class RepositoryDiscoveryTest {
         }
         override fun request(request: ByteArray): ByteArray = P.Response.newBuilder()
             .setVersion(1).setLibraryVersion(3).setEngine("pending").build().toByteArray()
+        override fun registerClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun unregisterClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun openClipboard(id: String, kind: String): android.os.ParcelFileDescriptor = error("not supported in this fixture")
         override fun getTransportVersion() = 3
         override fun registerListener(listener: IHukoriStoreListener) = Unit
         override fun unregisterListener(listener: IHukoriStoreListener) = Unit

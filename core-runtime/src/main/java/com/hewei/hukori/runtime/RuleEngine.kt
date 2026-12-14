@@ -38,6 +38,14 @@ class RuleEngine(private val environment: String, private val context: Any? = nu
         requireNotNull(textWorker) { "输入目标正则隔离服务不可用" }
             .executeRaw(user, InputTargetMatchProtocol.PROVIDER, raw, token)
     }
+    private val clipboardRegex = ClipboardRegexMatching { user, raw, token ->
+        requireNotNull(textWorker) { "剪贴板正则隔离服务不可用" }
+            .executeRaw(user, InputTargetMatchProtocol.PROVIDER, raw, token)
+    }
+    fun matchClipboardTexts(plan: SystemControlPlan, texts: List<String>, token: RunToken): Set<Int> {
+        host.checkScope(token.executionScope)
+        return clipboardRegex.match(plan, texts, token).also { host.checkScope(token.executionScope) }
+    }
     /** Shares this engine's bounded regex pool and real retirement gate with text actions. */
     fun selectInputTarget(snapshot: ScreenSnapshot, spec: InputActionSpec, token: RunToken): ScreenNode? {
         host.checkScope(token.executionScope)

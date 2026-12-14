@@ -7,6 +7,20 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class NodePresentationTest {
+    @Test fun clipboardCatalogUsesComplexPagesAndCompactActionSheets() {
+        assertEquals(13, GlobalClipboardCapabilities.definitions.size)
+        assertEquals(setOf(GlobalClipboardCapabilities.ADD, GlobalClipboardCapabilities.READ,
+            GlobalClipboardCapabilities.EDIT, GlobalClipboardCapabilities.DELETE, GlobalClipboardCapabilities.ITEM_MATCH,
+            GlobalClipboardCapabilities.CONTAINS, GlobalClipboardCapabilities.SOURCE_MATCH), GlobalClipboardCapabilities.pages)
+        GlobalClipboardCapabilities.definitions.forEach { definition ->
+            val expected = if (definition.script!!.provider in GlobalClipboardCapabilities.pages)
+                NodePresentation.PAGE else NodePresentation.SHEET
+            assertEquals(expected, nodePresentation(NodeFragment(definition.kind, node = definition.script), null))
+            assertEquals(expected, nodePresentation(NodeFragment(definition.kind,
+                node = ScriptNode(component = CapabilityRef(definition.id, definition.version))), definition))
+        }
+    }
+
     @Test fun pinnedFlowAndScriptReferencesExposeNativeEditorsWithoutLosingInstanceOptions() {
         val definitions = FlowCapabilities.definitions + BuiltinCapabilities.definitions.filter {
             it.id in listOf(CapabilityKind.ACTION, CapabilityKind.CONDITION).flatMap { kind ->
@@ -313,8 +327,8 @@ class NodePresentationTest {
         // Application sets add 3 multiline pages + 1 iteration page, and 5 short sheets.
         // KeyTriggers.SINGLE and KeyChordAction were promoted from SHEET to PAGE (+2 PAGE, -2 SHEET).
         assertEquals(mapOf(NodePresentation.CODE to 6,
-            NodePresentation.PAGE to 97 + ScreenToolActions.providers.size + ExecutionDomains.definitions.size + HukoriNetworkActions.providers.size + servicePages.intersect(services).size + 4 + 1,
-            NodePresentation.SHEET to 185 + ApplicationCapabilities.definitions.size + serviceSheets.intersect(services).size + 5 + 13), counts)
+            NodePresentation.PAGE to 97 + ScreenToolActions.providers.size + ExecutionDomains.definitions.size + HukoriNetworkActions.providers.size + servicePages.intersect(services).size + 4 + 1 + GlobalClipboardCapabilities.pages.size,
+            NodePresentation.SHEET to 185 + ApplicationCapabilities.definitions.size + serviceSheets.intersect(services).size + 5 + 13 + GlobalClipboardCapabilities.definitions.size - GlobalClipboardCapabilities.pages.size), counts)
     }
     @Test fun applicationSetFormsMatchActualContentForNativeAndComponentEntries() {
         val pages=setOf(ApplicationSetCapabilities.CREATE,ApplicationSetCapabilities.ADD,ApplicationSetCapabilities.REMOVE)
@@ -374,8 +388,8 @@ class NodePresentationTest {
         // AppInfo remains a separate page; twelve entries of this batch belong to SystemControls; the two editors belong to InputActions.
         // Text processing/regex (four entries) and sharing use pages; the other seven use sheets.
         assertTrue(AppInfoAction.PROVIDER in SystemControls.pages)
-        assertEquals(54 + 12 + 14 + ApplicationCapabilities.definitions.size + SensorCapabilities.definitions.size + DeviceInteractions.definitions.size + StateConditions.definitions.size + ApplicationActions.definitions.size + SystemStateCapabilities.definitions.size + ApplicationServices.definitions.size,SystemControls.definitions.size)
-        assertEquals(15 + 5 + 1 + DeviceInteractions.pages.size + ApplicationActions.pages.size + ApplicationServices.pages.size,SystemControls.pages.size)
+        assertEquals(54 + 12 + 14 + ApplicationCapabilities.definitions.size + SensorCapabilities.definitions.size + DeviceInteractions.definitions.size + StateConditions.definitions.size + ApplicationActions.definitions.size + SystemStateCapabilities.definitions.size + ApplicationServices.definitions.size + GlobalClipboardCapabilities.definitions.size,SystemControls.definitions.size)
+        assertEquals(15 + 5 + 1 + DeviceInteractions.pages.size + ApplicationActions.pages.size + ApplicationServices.pages.size + GlobalClipboardCapabilities.pages.size,SystemControls.pages.size)
         assertEquals(setOf(DeviceAppControls.REMOVE_TASKS), DeviceAppControls.providers.intersect(SystemControls.pages))
         SystemControls.definitions.forEach { d ->
             val expected=if(d.script!!.provider in SystemControls.pages)NodePresentation.PAGE else NodePresentation.SHEET

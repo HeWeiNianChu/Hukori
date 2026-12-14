@@ -3,6 +3,8 @@ package com.hewei.hukori.ui
 import com.hewei.hukori.ui.design.HukoriDisclosureScene
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.ui.Alignment
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,7 +14,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.hewei.hukori.model.*
@@ -24,6 +28,8 @@ import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.preference.CheckboxLocation
 import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+import top.yukonga.miuix.kmp.utils.overScrollVertical
+import top.yukonga.miuix.kmp.utils.scrollEndHaptic
 
 internal val LocalNodeEditKey = staticCompositionLocalOf { "" }
 internal val LocalOpenApplicationPicker = staticCompositionLocalOf<(String) -> Unit> { {} }
@@ -238,7 +244,18 @@ internal fun canPrepareApplicationActionPicker(vm: HukoriViewModel, edit: com.he
     val browseSetsList = rememberApplicationListState("", profile.selected?.key?.encoded)
     val searchList = rememberApplicationListState(needle, profile.selected?.key?.encoded)
     val searchSetsList = rememberApplicationListState(needle, profile.selected?.key?.encoded)
-    SearchPage("监听应用", query, { if (accepts()) query = it }, searchLabel = "搜索应用或应用集", stationary = true, showSearchBar = mode == "SELECT", searchScrollOffset = {
+    val topBarScroll = MiuixScrollBehavior()
+    LaunchedEffect(mode, pages.selectedIndex) {
+        topBarScroll.state.overscrollOffset = 0f
+    }
+    val contentScrolled by remember(mode, pages, browseList, browseSetsList) {
+        derivedStateOf {
+            if (mode != "SELECT") false
+            else (if (pages.selectedIndex == 1) browseSetsList else browseList).canScrollBackward
+        }
+    }
+    SearchPage("监听应用", query, { if (accepts()) query = it }, searchLabel = "搜索应用或应用集", stationary = true, showSearchBar = mode == "SELECT",
+        scrollBehavior = topBarScroll, isContentScrolled = contentScrolled, contentOwnsScrollConnection = true, searchScrollOffset = {
         val list = if (pages.selectedIndex == 0) searchList else searchSetsList
         if (list.firstVisibleItemIndex > 0) Float.MAX_VALUE else list.firstVisibleItemScrollOffset.toFloat()
     }, back = ::leave, actions = {
@@ -304,21 +321,39 @@ internal fun canPrepareApplicationActionPicker(vm: HukoriViewModel, edit: com.he
                 labels = listOf("应用", "应用集"),
                 selected = pages.selectedIndex,
                 onSelect = { page -> if (accepts()) pages.selectPage(page) },
-                modifier = Modifier.padding(horizontal = 12.dp),
+                height = 46.dp,
+                enlargedLabels = true,
+                modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp),
                 tagPrefix = "trigger_app_picker_tabs",
             )
         }
     }) { padding, searching ->
-        Column(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
-            FormPreferences(Modifier.padding(horizontal = 12.dp)) {
-                CapabilityChoice("筛选方式", mode, listOf("SELECT", "MATCH"), valueLabel = { if (it == "SELECT") "选择应用" else "包名匹配" }) { if (accepts()) mode = it }
-            }
+        val layoutDirection = LocalLayoutDirection.current
+        val pageContentPadding = remember(padding, layoutDirection) {
+            PaddingValues(
+                start = padding.calculateStartPadding(layoutDirection) + 12.dp,
+                end = padding.calculateEndPadding(layoutDirection) + 12.dp,
+                top = padding.calculateTopPadding() + 4.dp,
+                bottom = padding.calculateBottomPadding() + 12.dp,
+            )
+        }
+        Column(Modifier.fillMaxSize().consumeWindowInsets(padding).imePadding()) {
             HukoriReveal(mode == "MATCH", scene = HukoriDisclosureScene.DependentField) {
-                FormFields(Modifier.padding(12.dp)) {
-                    TriggerMatchField(TriggerTextMatching.withMatch(selectionSpec, "packageName", match), TriggerTextField("packageName", "应用包名")) { update(it) }
+                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
+                    FormPreferences(Modifier.padding(horizontal = 12.dp)) {
+                        CapabilityChoice("筛选方式", mode, listOf("SELECT", "MATCH"), valueLabel = { if (it == "SELECT") "选择应用" else "包名匹配" }) { if (accepts()) mode = it }
+                    }
+                    FormFields(Modifier.padding(12.dp)) {
+                        TriggerMatchField(TriggerTextMatching.withMatch(selectionSpec, "packageName", match), TriggerTextField("packageName", "应用包名")) { update(it) }
+                    }
                 }
             }
             fun LazyListScope.pickerRows(page: Int) {
+                    item("mode") {
+                        FormPreferences(Modifier.formItemGap(12.dp)) {
+                            CapabilityChoice("筛选方式", mode, listOf("SELECT", "MATCH"), valueLabel = { if (it == "SELECT") "选择应用" else "包名匹配" }) { if (accepts()) mode = it }
+                        }
+                    }
                     item("selection") { FormPreferences(Modifier.formItemGap(12.dp)) {
                         BasicComponent(title = "监听范围", summary = ApplicationTargetSelection.summary(selectionSpec), endActions = {
                             EditorIcon("ClearAll", "清空选择，监听任意应用", enabled = accepts(), click = { targets(emptySet(), emptySet()) })
@@ -343,11 +378,13 @@ internal fun canPrepareApplicationActionPicker(vm: HukoriViewModel, edit: com.he
                             val visibleSelected = visible.count { profile.selectedKey(it.application.packageName, selection.packages) in selection.packages }
                             val hiddenSystemSelected = if (showSystemApps || showSelectedOnly || selection.packages.isEmpty()) 0
                             else catalog.entries.count {
-                                it.application.isSystem && profile.selectedKey(it.application.packageName, selection.packages) in selection.packages
+                                it.application.isSystem &&
+                                    profile.selectedKey(it.application.packageName, selection.packages) in selection.packages &&
+                                    (needle.isEmpty() || it.searchKey.contains(needle))
                             }
                             item("count") {
                                 ApplicationListCountHeader(
-                                    selectedCount = visibleSelected + hiddenSystemSelected,
+                                    selectedCount = visibleSelected,
                                     totalCount = visible.size,
                                     hiddenSystemSelectedCount = hiddenSystemSelected,
                                 )
@@ -423,16 +460,21 @@ internal fun canPrepareApplicationActionPicker(vm: HukoriViewModel, edit: com.he
                         labels = listOf("应用", "应用集"),
                         selected = pages.selectedIndex,
                         onSelect = { page -> if (accepts()) pages.selectPage(page) },
-                        modifier = Modifier.padding(horizontal = 12.dp),
+                        height = 46.dp,
+                        enlargedLabels = true,
+                        modifier = Modifier.padding(horizontal = 12.dp).padding(bottom = 8.dp),
                         tagPrefix = "trigger_app_picker_search_tabs",
                     )
                 }
                 HorizontalPager(state=pages.layout(searching), flingBehavior=rememberApplicationPickerFlingBehavior(pages.layout(searching)), overscrollEffect=null,
                     userScrollEnabled=accepts()&&LocalHukoriContentActive.current,modifier=Modifier.weight(1f)) { page ->
+                    val onOverscroll: (Float) -> Unit = remember(topBarScroll.state, page, pages) {
+                        { offset -> if (pages.selectedIndex == page) topBarScroll.state.overscrollOffset = offset }
+                    }
                     ApplicationRefreshContainer(
                         isRefreshing = refreshing,
                         onRefresh = {
-                            if (!refreshing) {
+                            if (accepts() && !refreshing) {
                                 refreshing = true
                                 scope.launch {
                                     try {
@@ -443,16 +485,21 @@ internal fun canPrepareApplicationActionPicker(vm: HukoriViewModel, edit: com.he
                                 }
                             }
                         },
+                        topPadding = if (searching) 0.dp else padding.calculateTopPadding(),
                     ) {
                         LazyColumn(Modifier.fillMaxSize()
+                            .scrollEndHaptic()
+                            .overScrollVertical(onOffsetChanged = onOverscroll)
+                            .nestedScroll(topBarScroll.nestedScrollConnection)
                             .testTag(if(apps == null) "application_list_loading" else "application_list_ready"),
                             state=if(searching) { if(page == 0) searchList else searchSetsList } else { if(page == 0) browseList else browseSetsList },
-                            contentPadding=PaddingValues(12.dp)) { pickerRows(page) }
+                            overscrollEffect = null,
+                            contentPadding=if(searching) PaddingValues(12.dp) else pageContentPadding) { pickerRows(page) }
                     }
                 }
             }
             HukoriReveal(error.isNotEmpty() || catalog.failure != null, scene = HukoriDisclosureScene.ValidationMessage) {
-                HintText(error.ifBlank { catalog.failure?.message.orEmpty() }, true)
+                HintText(error.ifBlank { catalog.failure?.message.orEmpty() }, true, Modifier.padding(horizontal = 12.dp, vertical = 6.dp))
             }
         }
         FormOverlayDialog(

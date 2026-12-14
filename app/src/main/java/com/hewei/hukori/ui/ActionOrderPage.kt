@@ -7,6 +7,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.hewei.hukori.data.ActionListEditSession
 import com.hewei.hukori.model.*
+import com.hewei.hukori.ui.design.HukoriDialogButton
 import kotlinx.coroutines.*
 import top.yukonga.miuix.kmp.basic.*
 
@@ -62,6 +63,8 @@ import top.yukonga.miuix.kmp.basic.*
         orderOnly=true,showRename=false,overlay={
             DiscardNodeDialog(ask, { ask = false }, discard = { ask = false; discard() }, save = { ask = false; save() })
             RecoveryDialog(recovery!=null,{scope.launch{session.restoreRecovery()}},{scope.launch{session.child.declineRecovery()}}, recovery = recovery)
-            FormOverlayDialog(show=error.isNotEmpty(),title="无法保存",summary=error,onDismissRequest={error=""}){TextButton("继续编辑",{error=""})}
+            FormOverlayDialog(show=error.isNotEmpty(),title="无法保存",summary=error,onDismissRequest={error=""}){
+                HukoriDialogButton("继续编辑", { error = "" }, Modifier.fillMaxWidth(), primary = true)
+            }
         })
 }

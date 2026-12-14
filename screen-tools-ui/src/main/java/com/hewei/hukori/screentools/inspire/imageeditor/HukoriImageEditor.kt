@@ -895,6 +895,7 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
         val surfaceColor = palette.surfaceContainerColor
         val previewColor = currentBrushPreviewColor(state)
         val outlineColor = currentBrushOutlineColor(state, previewColor)
+        binding.compactBrushPreview.setSurfaceColor(surfaceColor)
         binding.compactBrushPreview.setOutlineColor(outlineColor)
         binding.compactBrushPreview.setBrushPreview(
             sizePx = state.currentStrokeWidth,
@@ -915,11 +916,10 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
     }
 
     private fun currentBrushOutlineColor(state: EditorUiState, previewColor: Int): Int {
-        val onSurfaceColor = palette.onSurfaceColor
-        return if (previewColor == Color.WHITE || state.currentMode == EditorMode.ERASER) {
-            onSurfaceColor
+        return if (state.currentMode == EditorMode.ERASER) {
+            palette.onSurfaceColor
         } else {
-            Color.WHITE
+            contrastOutlineColor(previewColor, palette.surfaceContainerColor)
         }
     }
 
@@ -930,27 +930,36 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
     private fun createBrushScrubView(sizePx: Float): View {
         val state = editorSession.state
         val previewColor = currentBrushPreviewColor(state)
-        val outlineColor = contrastOutlineColor(previewColor, palette.surfaceContainerColor)
+        val outlineColor = currentBrushOutlineColor(state, previewColor)
         val surfaceColor = palette.surfaceContainerColor
-        return FrameLayout(this).apply {
-            layoutParams = ViewGroup.MarginLayoutParams(dpToPx(44), dpToPx(44)).apply {
+        return android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            gravity = android.view.Gravity.CENTER
+            layoutParams = ViewGroup.MarginLayoutParams(dpToPx(44), dpToPx(52)).apply {
                 marginStart = dpToPx(2)
                 marginEnd = dpToPx(2)
             }
-            contentDescription = "画笔粗细 ${sizePx.roundToInt()}"
+            contentDescription = "画笔粗细 ${sizePx.roundToInt()} 像素"
             addView(
                 BrushSizePreviewView(this@HukoriImageEditor).apply {
-                    layoutParams = FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.MATCH_PARENT,
-                    )
-                    setPadding(dpToPx(3), dpToPx(3), dpToPx(3), dpToPx(3))
+                    layoutParams = android.widget.LinearLayout.LayoutParams(dpToPx(34), dpToPx(34))
+                    setPadding(dpToPx(2), dpToPx(2), dpToPx(2), dpToPx(2))
+                    setSurfaceColor(palette.surfaceContainerHighColor)
                     setOutlineColor(outlineColor)
                     setBrushPreview(
                         sizePx = sizePx,
                         color = if (state.currentMode == EditorMode.ERASER) surfaceColor else previewColor,
                         hollow = state.currentMode == EditorMode.ERASER,
                     )
+                }
+            )
+            addView(
+                android.widget.TextView(this@HukoriImageEditor).apply {
+                    text = sizePx.roundToInt().toString()
+                    textSize = 9.5f
+                    setTextColor(palette.onSurfaceVariantColor)
+                    gravity = android.view.Gravity.CENTER
+                    includeFontPadding = false
                 }
             )
         }
@@ -965,8 +974,9 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
         val previewColor = currentBrushPreviewColor(state)
         val outlineColor = currentBrushOutlineColor(state, previewColor)
         val surfaceColor = palette.surfaceContainerColor
-        (view as? FrameLayout)?.getChildAt(0)?.let { child ->
+        (view as? ViewGroup)?.getChildAt(0)?.let { child ->
             (child as? BrushSizePreviewView)?.apply {
+                setSurfaceColor(if (selected) palette.secondaryContainerColor else palette.surfaceContainerHighColor)
                 setOutlineColor(outlineColor)
                 setBrushPreview(
                     sizePx = sizePx,
@@ -975,6 +985,9 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
                 )
             }
         }
+        ((view as? ViewGroup)?.getChildAt(1) as? android.widget.TextView)?.setTextColor(
+            if (selected) palette.onSurfaceColor else palette.onSurfaceVariantColor
+        )
         view.alpha = if (selected) 1f else 0.72f
         view.scaleX = if (selected) 1.05f else 1f
         view.scaleY = if (selected) 1.05f else 1f
@@ -1113,14 +1126,21 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
         }
     }
 
-    private fun renderShapeSelection(currentShapeType: ShapeType) {
-        val tintColor = if (editorSession.state.currentColor == Color.WHITE) {
+    private fun shapePreviewTintColor(color: Int, surfaceColor: Int): Int {
+        val opaqueColor = color or 0xFF000000.toInt()
+        val opaqueSurface = surfaceColor or 0xFF000000.toInt()
+        return if (androidx.core.graphics.ColorUtils.calculateContrast(opaqueColor, opaqueSurface) < 2.2) {
             palette.onSurfaceColor
         } else {
-            editorSession.state.currentColor
+            color
         }
-        binding.compactShapePreview.setShapePreview(currentShapeType, tintColor)
-        updateShapeScrubSelection(currentShapeType, tintColor)
+    }
+
+    private fun renderShapeSelection(currentShapeType: ShapeType) {
+        val barTint = shapePreviewTintColor(editorSession.state.currentColor, palette.surfaceContainerColor)
+        val popupTint = shapePreviewTintColor(editorSession.state.currentColor, palette.surfaceContainerHighColor)
+        binding.compactShapePreview.setShapePreview(currentShapeType, barTint)
+        updateShapeScrubSelection(currentShapeType, popupTint)
         binding.compactShapePanel.contentDescription = shapeDescription(currentShapeType)
     }
 
@@ -1151,7 +1171,7 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
                         ViewGroup.LayoutParams.MATCH_PARENT,
                     )
                     setPadding(dpToPx(8), dpToPx(8), dpToPx(8), dpToPx(8))
-                    setShapePreview(shapeType, editorSession.state.currentColor)
+                    setShapePreview(shapeType, shapePreviewTintColor(editorSession.state.currentColor, palette.surfaceContainerHighColor))
                 }
             )
         }
@@ -1212,11 +1232,7 @@ class HukoriImageEditor(private val host: HukoriEditorHost) : android.content.Co
     }
 
     private fun showShapeScrubPopup(anchor: View) {
-        val tintColor = if (editorSession.state.currentColor == Color.WHITE) {
-            palette.onSurfaceColor
-        } else {
-            editorSession.state.currentColor
-        }
+        val tintColor = shapePreviewTintColor(editorSession.state.currentColor, palette.surfaceContainerHighColor)
         shapeScrubOptions = showScrubPopup(
             anchor = anchor,
             options = availableShapeTypes(),

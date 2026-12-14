@@ -35,13 +35,18 @@ fun HukoriPopupScaffold(content: @Composable () -> Unit) {
     val backdrop = rememberHukoriBackdrop()
     val capture = LocalAppearance.current.samplesBackdrop
     val topLayer = remember { TopLayerState() }
+    var overlayCaptureReady by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        withFrameNanos { }
+        overlayCaptureReady = true
+    }
     CompositionLocalProvider(
         LocalOverlayBackdrop provides backdrop,
         LocalTopLayer provides topLayer,
     ) {
         Scaffold(contentWindowInsets = WindowInsets(0, 0, 0, 0)) {
             Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().then(if (capture) backdrop?.captureModifier ?: Modifier else Modifier)) {
+                Box(Modifier.fillMaxSize().then(if (capture && overlayCaptureReady) backdrop?.captureModifier ?: Modifier else Modifier)) {
                     content()
                 }
                 TopLayerHost(topLayer)

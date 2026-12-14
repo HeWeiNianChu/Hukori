@@ -7,7 +7,7 @@ import kotlinx.serialization.Serializable
 /** UTF-16 cursor into the serialized detail, with a bounded JSON response. */
 @Serializable data class ExecutionOutputPage(val data: String = "", val nextOffset: Int? = null, val available: Boolean = false)
 
-fun Language.displayName(): String = when (this) { Language.JS -> "Javascript"; Language.MVEL -> "Mvel"; Language.SHELL -> "Shell" }
+fun Language.displayName(): String = when (this) { Language.JS -> "JavaScript"; Language.MVEL -> "MVEL"; Language.SHELL -> "Shell" }
 
 /** Do not cut a surrogate pair; 4096 UTF-16 units fit under 32 KiB even with JSON escaping. */
 fun outputPage(encoded: String?, offset: Int): ExecutionOutputPage {

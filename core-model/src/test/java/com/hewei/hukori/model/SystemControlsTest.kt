@@ -34,12 +34,12 @@ class SystemControlsTest {
     }
     @Test fun allSystemControlContractsResolveSerializeAndKeepTheirRolesAndOutputTypes() {
         assertEquals(33 + SensorCapabilities.actions.size + DeviceInteractions.actions.size + ApplicationActions.providers.size + SystemStateCapabilities.actions.size + ApplicationCapabilities.actions.size + ApplicationServices.actions.size +
-            TextCapabilities.actions.size + CommandControls.providers.size + ScreenTimeControls.actions.size + QuickSettingsTiles.actions.size + DeviceAppControls.actions.size + 1,
+            TextCapabilities.actions.size + CommandControls.providers.size + ScreenTimeControls.actions.size + QuickSettingsTiles.actions.size + DeviceAppControls.actions.size + GlobalClipboardCapabilities.actions.size + 1,
             SystemControls.actions.size)
         assertEquals(21 + SensorCapabilities.conditions.size + DeviceInteractions.conditions.size + StateConditions.providers.size + SystemStateCapabilities.conditions.size + ApplicationCapabilities.conditions.size + ApplicationServices.conditions.size +
-            TextCapabilities.conditions.size + ScreenTimeControls.conditions.size + QuickSettingsTiles.conditions.size + DeviceAppControls.conditions.size, SystemControls.conditions.size)
+            TextCapabilities.conditions.size + ScreenTimeControls.conditions.size + QuickSettingsTiles.conditions.size + DeviceAppControls.conditions.size + GlobalClipboardCapabilities.conditions.size, SystemControls.conditions.size)
         assertEquals(54 + SensorCapabilities.providers.size + DeviceInteractions.providers.size + StateConditions.providers.size + ApplicationActions.providers.size + SystemStateCapabilities.providers.size + ApplicationCapabilities.providers.size + ApplicationServices.providers.size +
-            TextCapabilities.providers.size + CommandControls.providers.size + ScreenTimeControls.providers.size + QuickSettingsTiles.providers.size + DeviceAppControls.providers.size + 1,
+            TextCapabilities.providers.size + CommandControls.providers.size + ScreenTimeControls.providers.size + QuickSettingsTiles.providers.size + DeviceAppControls.providers.size + GlobalClipboardCapabilities.providers.size + 1,
             SystemControls.definitions.size)
         val all=BuiltinCapabilities.definitions
         assertEquals("builtin IDs must be unique",all.size,all.map { it.id }.toSet().size)
@@ -54,6 +54,7 @@ class SystemControlsTest {
             SystemControls.parse(body,deferred=true)
             assertEquals(body,Wire.json.decodeFromString<ScriptNode>(Wire.json.encodeToString(body)))
             val expectedVersion = when (id) {
+                in GlobalClipboardCapabilities.providers, DeviceInteractions.WRITE -> GlobalClipboardCapabilities.MIN_RUNTIME_VERSION
                 in DeviceAppControls.providers -> DeviceAppControls.MIN_RUNTIME_VERSION
                 AppInfoAction.PROVIDER -> AppInfoAction.MIN_RUNTIME_VERSION
                 in ContentCommandCapabilities.providers -> ContentCommandCapabilities.MIN_RUNTIME_VERSION

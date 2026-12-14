@@ -33,7 +33,7 @@ object ApplicationCapabilities {
         }
         val plan = SystemControlPlan(node.provider, node.id, values)
         val targets = packages(plan)
-        val many = node.provider == RUNNING || node.provider == FOREGROUND
+        val many = node.provider == RUNNING || node.provider == FOREGROUND || node.provider == LAUNCH
         require(targets.size <= if(many)64 else 1) { if(many)"最多选择 64 个应用" else "请选择一个应用" }
         val sets = if(many) ApplicationActions.setIds(plan.text("applicationSetIds"), deferred) else emptyList()
         require(template || targets.isNotEmpty() || sets.isNotEmpty()) { "请选择应用或应用集" }
@@ -58,9 +58,10 @@ object ApplicationCapabilities {
         val state = choice("state","状态","ON","OFF")
         val many = listOf(text("packageName","应用包名（每行一个）",true),
             text("applicationSetIds","应用集 ID（每行一个）",true),choice("combination","匹配方式","ANY","ALL"))
+        val launchTargets = listOf(text("packageName","应用包名（每行一个）",true), text("applicationSetIds","应用集 ID（每行一个）",true))
         listOf(
             item(START_PROCESS,"启动进程","启动主进程或应用声明的普通进程，不打开界面。复用已有进程；成功表示系统接受请求，不保证就绪或保活。",listOf(one,process)),
-            item(LAUNCH,"启动应用","打开应用的桌面启动入口；成功表示系统接受请求，不保证界面已经可见。",listOf(one)),
+            item(LAUNCH,"启动应用","打开所选应用或应用集的桌面启动入口；选择多个应用时按顺序启动。",launchTargets),
             item(PROCESS_RUNNING,"进程是否运行","按执行用户、包归属和精确进程名判断，包含后台进程；状态无法读取时报告不可用。",listOf(one,process,state)),
             item(RUNNING,"应用是否运行","应用所属任一进程正在运行即为运行，包含后台和缓存进程。读取失败不会当作未运行。",many+state),
             item(FOREGROUND,"应用是否在前台","判断应用是否有可见界面，包含分屏和画中画；可选择主显示或全部显示。",many+state+choice("display","显示范围","DEFAULT","ALL")),

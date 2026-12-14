@@ -34,7 +34,7 @@ internal interface HukoriOcrProvider : AutoCloseable {
  * reduce package size (~40 MB APK / ~70 MB unpacked). By default this engine delegates to
  * [UnavailableOcrProvider] until an external OCR extension package is integrated.
  */
-internal class HukoriOcrEngine(
+internal class HukoriOcrEngine @JvmOverloads constructor(
     private val context: Context,
     private val provider: HukoriOcrProvider = UnavailableOcrProvider,
 ) : AutoCloseable {

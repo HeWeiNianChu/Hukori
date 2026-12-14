@@ -22,6 +22,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -99,6 +101,9 @@ class HukoriUndoController {
 
     var current by mutableStateOf<Entry?>(null)
         private set
+
+    var measuredHeightPx by mutableIntStateOf(0)
+        internal set
 
     fun showUndo(
         message: String,
@@ -212,6 +217,7 @@ fun HukoriUndoCapsuleHost(
 
             Row(
                 modifier = Modifier
+                    .onSizeChanged { controller.measuredHeightPx = it.height }
                     .widthIn(min = 180.dp, max = 420.dp)
                     .padding(horizontal = 12.dp)
                     .then(surfaceModifier)

@@ -22,6 +22,51 @@ internal class ClipboardCalls(private val context: Context, private val access: 
         catch(t: Throwable) { candidate.close(); throw t }
     }
     val valid get() = service.valid && trust?.valid != false
+    private val localReceiver by lazy {
+        val api = service.api
+        if (service.binder !is Binder || api !== service.binder ||
+            api.javaClass.name != "com.android.server.clipboard.ClipboardService\$ClipboardImpl")
+            throw CapabilityUnavailable("条件剪贴板回写需要本地系统服务")
+        val owner = api.javaClass.getDeclaredField("this\$0").apply { isAccessible = true }
+        check(owner.type.name == "com.android.server.clipboard.ClipboardService")
+        requireNotNull(owner.get(api))
+    }
+    private val localMonitor by lazy {
+        val receiver = localReceiver
+        val field = try { receiver.javaClass.getDeclaredField("mLock") }
+            catch (_: NoSuchFieldException) { null }
+        if (field == null) service.api else {
+            check(field.type == Any::class.java)
+            requireNotNull(field.apply { isAccessible = true }.get(receiver))
+        }
+    }
+    private val localWrite by lazy {
+        // The verified legacy layout already performs its complete Binder call under `this`.
+        if (localMonitor === service.api) null
+        else ClipboardLocalWrite(localReceiver, service.api, context.packageName, user)
+    }
+    fun replaceCurrent(access: ClipboardCommitAccess, expectedToken: String, replacement: ClipData?, check: () -> Unit): Boolean {
+        val receiver = localReceiver
+        access.verifyMonitor(user, receiver, localMonitor)
+        // Avoid permission/lockscreen work when an external copy already replaced our token.
+        // The comparison inside replace is still required after these checks.
+        if (!access.hasToken(user, receiver, expectedToken)) return false
+        readable()
+        // Resolve and perform the platform's permissions/URI checks before its commit monitor.
+        // The modern locked body retains auto-clear and cross-profile propagation.
+        val write = localWrite?.prepare(replacement) ?: run {
+            val call = if (replacement == null) contract.clear else contract.write
+            val legacyWrite: () -> Unit = {
+                if (replacement == null) call.invokeWithArguments() else call.invokeWithArguments(replacement)
+                Unit
+            }
+            legacyWrite
+        }
+        return access.replace(user, receiver, expectedToken) {
+            check()
+            write()
+        }
+    }
     fun forUser(selected: Int): Pair<Context, ClipboardCalls> {
         val scoped = access.context(context, selected)
         return scoped to ClipboardCalls(scoped, access, selected)
@@ -52,6 +97,7 @@ internal class ClipboardCalls(private val context: Context, private val access: 
         readable(); val clip = contract.read.invokeWithArguments() as? ClipData; readable()
         return clip
     }
+    fun clear() { contract.clear.invokeWithArguments() }
     fun write(clip: ClipData) { contract.write.invokeWithArguments(clip) }
     override fun close() {
         var failure: Throwable? = null
@@ -130,38 +176,54 @@ internal class ClipboardImageOwner(private val context: Context, private val cal
         } catch(t: Throwable) { if(failure == null) failure = t else failure!!.addSuppressed(t) } }
         failure?.let { throw it }
     }
-    fun write(source: String, label: String, token: RunToken): String {
+    fun write(source: String, label: String, token: RunToken, beforeWrite: (ClipData) -> Unit = {}): String {
+        var published = ""
+        writeImages(mapOf("image" to source), token, { uris, types ->
+            published = uris.getValue("image").toString()
+            ClipData(label, arrayOf(types.getValue("image")), ClipData.Item(uris.getValue("image")))
+        }, beforeWrite)
+        return published
+    }
+    fun writeImages(sources: Map<String, String>, token: RunToken,
+        create: (Map<String, Uri>, Map<String, String>) -> ClipData, beforeWrite: (ClipData) -> Unit) {
+        require(sources.size in 1..64)
         prepare()
-        val extras = Bundle()
-        var descriptor: ParcelFileDescriptor? = null
+        val imported = LinkedHashMap<String, Uri>()
+        val types = LinkedHashMap<String, String>()
+        var submitted = false
         try {
-            token.check()
-            if(source.startsWith("data:image/")) {
-                require(source.length <= DeviceInteractions.MAX_IMAGE_TEXT && source.substringBefore(',').endsWith(";base64"))
-                extras.putByteArray("data", Base64.decode(source.substringAfter(','), Base64.DEFAULT).also { require(it.size <= DeviceInteractions.MAX_IMAGE_BYTES) })
-            } else {
-                descriptor = if(source.startsWith("content://")) context.contentResolver.openFileDescriptor(Uri.parse(source), "r")
-                    else ParcelFileDescriptor.open(File(if(source.startsWith("file://")) requireNotNull(Uri.parse(source).path) else source), ParcelFileDescriptor.MODE_READ_ONLY)
-                extras.putParcelable("fd", requireNotNull(descriptor))
+            sources.forEach { (key, source) ->
+                token.check()
+                val extras = Bundle()
+                var descriptor: ParcelFileDescriptor? = null
+                try {
+                    if (source.startsWith("data:image/")) {
+                        require(source.length <= DeviceInteractions.MAX_IMAGE_TEXT && source.substringBefore(',').endsWith(";base64"))
+                        extras.putByteArray("data", Base64.decode(source.substringAfter(','), Base64.DEFAULT).also {
+                            require(it.size <= DeviceInteractions.MAX_IMAGE_BYTES)
+                        })
+                    } else {
+                        descriptor = if (source.startsWith("content://")) context.contentResolver.openFileDescriptor(Uri.parse(source), "r")
+                            else ParcelFileDescriptor.open(File(if (source.startsWith("file://")) requireNotNull(Uri.parse(source).path) else source), ParcelFileDescriptor.MODE_READ_ONLY)
+                        extras.putParcelable("fd", requireNotNull(descriptor))
+                    }
+                    val reply = requireNotNull(context.contentResolver.call(endpoint, "import", null, extras))
+                    val uri = requireNotNull(reply.getString("uri"))
+                    owned.add(uri); imported[key] = Uri.parse(uri)
+                    types[key] = requireNotNull(reply.getString("mimeType"))
+                } finally { descriptor?.close() }
             }
-            val imported = requireNotNull(context.contentResolver.call(endpoint, "import", null, extras))
-            val uri = requireNotNull(imported.getString("uri")); owned.add(uri)
-            var submitted = false
-            try {
-                token.check(); submitted = true
-                context.contentResolver.call(endpoint, "publish", uri, Bundle().apply { putString("label", label) })
-                reconcile()
-                return uri
-            } catch(t: Throwable) {
-                // A failed Binder reply may follow a successful write. Keep until an actual snapshot.
-                if(!submitted) release(uri) else runCatching { reconcile() }
-                throw t
-            }
-        } finally {
-            try { descriptor?.close() } finally {
-                if(owned.isEmpty()) stopWatching()
-            }
-        }
+            val clip = create(imported, types)
+            token.check(); beforeWrite(clip)
+            submitted = true
+            context.contentResolver.call(endpoint, "publish", imported.values.first().toString(), Bundle().apply { putParcelable("clip", clip) })
+            reconcile()
+        } catch (failure: Throwable) {
+            // Unknown publication must be reconciled against a real clipboard snapshot.
+            if (submitted) runCatching { reconcile() }.onFailure(failure::addSuppressed)
+            else imported.values.forEach { uri -> runCatching { release(uri.toString()) }.onFailure(failure::addSuppressed) }
+            throw failure
+        } finally { if (owned.isEmpty()) stopWatching() }
     }
     private fun release(uri: String) { context.contentResolver.call(endpoint, "release", uri, null); owned.remove(uri) }
     fun reconcile() {
@@ -178,17 +240,22 @@ internal class ClipboardImageOwner(private val context: Context, private val cal
 }
 
 internal class ClipboardControls(private val context: Context, private val calls: ClipboardCalls,
-    private val images: ClipboardImageOwner) : SystemControlBinding {
+    private val images: ClipboardImageOwner, private val history: SystemClipboardHistoryService? = null, private val user: Int = 0) : SystemControlBinding {
     override val valid get() = calls.valid
     override fun execute(plan: SystemControlPlan, token: RunToken): Any {
         if(plan.provider == DeviceInteractions.READ) return (read(plan, token) as ClipboardSnapshot).asMap()
         token.check()
+        if (plan.provider == GlobalClipboardCapabilities.CLEAR) { calls.clear(); return mapOf("status" to "SUBMITTED") }
         return if(plan.text("type") == "IMAGE") {
             val source = plan.content?.let(DeviceInteractions::imageReference) ?: plan.text("image")
-            val uri = images.write(source, plan.text("label"), token)
+            val uri = images.write(source, plan.text("label"), token) { clip ->
+                history?.markWrite(user, clip, policy = plan.values["recordHistory"] ?: "FOLLOW_SETTING")
+            }
             mapOf("status" to "SUBMITTED", "type" to "IMAGE", "uri" to uri)
         } else {
-            calls.write(ClipData.newPlainText(plan.text("label"), plan.text("text")))
+            val clip = ClipData.newPlainText(plan.text("label"), plan.text("text"))
+            history?.markWrite(user, clip, policy = plan.values["recordHistory"] ?: "FOLLOW_SETTING")
+            calls.write(clip)
             mapOf("status" to "SUBMITTED", "type" to "TEXT")
         }
     }

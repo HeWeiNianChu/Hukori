@@ -198,6 +198,29 @@ class NotificationRuntimeTest {
             assertEquals(RunStatus.FAILED,f.run(f.rule(timer)).status);assertEquals(0,f.port.calls.get());assertTrue(f.store.values.isEmpty())
         }
     }
+    @Test fun relativeCountdownResolvesAtRunTimeAndDoesNotResetOnGlobalRefresh() {
+        Fixture().use { f->
+            f.host.variables.define(f.host.variables.global,"status",VariableValue("step1"))
+            val spec=NotificationSpec(live=true,template=NotificationTemplate.TIMER,title="globalVarOf\$status",
+                timerEndMillis="+300000",watchGlobals=true,autoCancel=false)
+            val before=System.currentTimeMillis()
+            assertEquals(RunStatus.SUCCESS,f.run(f.rule(spec)).status)
+            val after=System.currentTimeMillis()
+            val posted=f.port.next()
+            val deadline=requireNotNull(posted.spec.timerEndMillis.toLongOrNull())
+            assertTrue("Expected resolved deadline near now+300000, got $deadline", deadline in (before+299_000L)..(after+301_000L))
+            assertEquals(posted.spec.timerEndMillis,posted.source.timerEndMillis)
+            f.host.variables.set(f.host.variables.global,"status","step2")
+            val updated=f.port.next()
+            assertEquals("step2",updated.spec.title)
+            assertEquals("Global refresh must keep original frozen deadline",posted.spec.timerEndMillis,updated.spec.timerEndMillis)
+            // Invalid relative duration (+0 or >1 year) is rejected before host submission.
+            val invalidZero=NotificationSpec(live=true,template=NotificationTemplate.TIMER,timerEndMillis="+0")
+            assertEquals(RunStatus.FAILED,f.run(f.rule(invalidZero)).status)
+            val invalidTooLong=NotificationSpec(live=true,template=NotificationTemplate.TIMER,timerEndMillis="+40000000000")
+            assertEquals(RunStatus.FAILED,f.run(f.rule(invalidTooLong)).status)
+        }
+    }
 
     @Test fun externalRemovalEventCancelsRacingUpdateAndReleasesSharedObserver() {
         Fixture().use { f->

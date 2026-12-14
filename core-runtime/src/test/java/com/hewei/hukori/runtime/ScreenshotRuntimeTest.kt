@@ -80,7 +80,11 @@ class ScreenshotRuntimeTest {
         }
     }
     @Test fun cancellationDoesNotReleaseAnImageWhileAChildStillUsesIt() {
-        val alive=AtomicBoolean();val entered=CountDownLatch(1);val exit=CountDownLatch(1);val released=CountDownLatch(1)
+        val alive = AtomicBoolean()
+        val entered = CountDownLatch(1)
+        val exit = CompletableFuture<Unit>()
+        val aliveAtExit = CompletableFuture<Boolean>()
+        val released = CountDownLatch(1)
         LocalRuntimeHost(null,ShellExecutor()).use { host ->
             val port=object:ScreenshotPort {
                 override fun capture(spec:ScreenshotSpec,token:RunToken,complete:(Result<ScreenshotResult>)->Unit):AutoCloseable {
@@ -92,13 +96,24 @@ class ScreenshotRuntimeTest {
                 ScreenshotRuntime.register(handlers,host,port)
                 handlers.register("fixture.using",ActionHandler { _,_,_ ->
                     entered.countDown()
-                    try { exit.await(5,TimeUnit.SECONDS) } catch(_:InterruptedException) { exit.await(5,TimeUnit.SECONDS) }
-                    assertTrue(alive.get());true
+                    // Cancellation can interrupt both the token handler and the runner. Hold the
+                    // image until the test releases this child, regardless of either interrupt.
+                    exit.join()
+                    aliveAtExit.complete(alive.get())
+                    true
                 },ConditionHandler {true})
             }).use { engine ->
                 val id=engine.run(RuleDefinition(hook=null,actions=listOf(ScriptNode(provider=ScreenshotAction.PROVIDER),ScriptNode(provider="fixture.using"))))
-                assertTrue(entered.await(5,TimeUnit.SECONDS));engine.cancel(id)
-                assertTrue(alive.get());exit.countDown();assertTrue(released.await(5,TimeUnit.SECONDS));assertFalse(alive.get())
+                try {
+                    assertTrue(entered.await(5, TimeUnit.SECONDS))
+                    engine.cancel(id)
+                    assertTrue("Child still holds the image after cancellation", alive.get())
+                } finally {
+                    exit.complete(Unit)
+                }
+                assertTrue("Image must survive the child's last read", aliveAtExit.get(5, TimeUnit.SECONDS))
+                assertTrue(released.await(5, TimeUnit.SECONDS))
+                assertFalse(alive.get())
             }
         }
     }

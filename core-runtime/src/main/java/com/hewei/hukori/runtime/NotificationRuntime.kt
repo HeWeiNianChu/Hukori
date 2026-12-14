@@ -108,12 +108,18 @@ class NotificationRuntime(private val host:RuntimeHost,private val port:Notifica
         val args=refs.filter { it.first==InputReferences.Kind.PARAMETER }.associate { (_,name)->name to DialogCapabilities.json(source.get(InputReferences.Kind.PARAMETER,name)?.value) }
         val globals=if(spec.watchGlobals)bodyRefs.filter { it.first==InputReferences.Kind.GLOBAL }.map { it.second }.toSet() else emptySet()
         require(globals.size<=128)
-        val expanded=NotificationSpecs.mapText(spec) { InputReferences.render(InputReferences.resolve(it,source).value) }
+        val rawExpanded=NotificationSpecs.mapText(spec) { InputReferences.render(InputReferences.resolve(it,source).value) }
+        val resolvedTimer=if(rawExpanded.template==NotificationTemplate.TIMER)
+            NotificationSpecs.resolveTimerEndMillis(rawExpanded.timerEndMillis,System.currentTimeMillis())
+        else rawExpanded.timerEndMillis
+        val expanded=if(resolvedTimer==rawExpanded.timerEndMillis)rawExpanded else rawExpanded.copy(timerEndMillis=resolvedTimer)
         val business=InputReferences.render(InputReferences.resolve(spec.businessKey,source).value)
         val handle=NotificationHandle(token.executionScope.toInt(),owner,node.id,key(token.executionScope.toInt(),owner,node.id,business),spec.publisher)
         // Callback arguments keep JSON scalar/container types; reply references are resolved on click.
         fun action(a:DialogActionStep)=a.copy(arguments=a.arguments.mapValues { (_,v)->if(v is JsonPrimitive && v.isString && !v.content.contains("{notificationReply}"))DialogCapabilities.json(InputReferences.resolve(v.content,source).value) else v })
-        val frozen=NotificationSpecs.forHost(spec).copy(bodyActions=spec.bodyActions.map(::action),buttons=spec.buttons.map { it.copy(actions=it.actions.map(::action)) })
+        // Freeze literal relative countdown (+ms) to its resolved deadline so watchGlobals refreshes do not reset it.
+        val frozenTimer=if(spec.template==NotificationTemplate.TIMER && NotificationSpecs.parseRelativeTimerMs(spec.timerEndMillis)!=null) resolvedTimer else spec.timerEndMillis
+        val frozen=NotificationSpecs.forHost(spec).copy(timerEndMillis=frozenTimer,bodyActions=spec.bodyActions.map(::action),buttons=spec.buttons.map { it.copy(actions=it.actions.map(::action)) })
         return NotificationPublication(handle,expanded.copy(version=frozen.version,bodyActions=frozen.bodyActions,buttons=expanded.buttons.mapIndexed { i,b->b.copy(actions=frozen.buttons[i].actions) }),frozen,
             context=context,locals=locals,arguments=args,dependencies=globals,dependencyKinds=globals.associateWith { host.variables?.cell(host.variables!!.global,it)?.definition?.let(VariableKind::of)?.name.orEmpty() }).also {
             require(Wire.json.encodeToString(it).toByteArray().size<=NotificationSpecs.MAX_BYTES) { "通知和必要上下文超过大小限制" }
@@ -229,6 +235,9 @@ class NotificationRuntime(private val host:RuntimeHost,private val port:Notifica
             }
         }
         var spec=NotificationSpecs.mapText(value.source) { InputReferences.render(InputReferences.resolve(it,source).value) }
+        if(spec.template==NotificationTemplate.TIMER && NotificationSpecs.parseRelativeTimerMs(spec.timerEndMillis)!=null) {
+            spec=spec.copy(timerEndMillis=NotificationSpecs.resolveTimerEndMillis(spec.timerEndMillis,System.currentTimeMillis()))
+        }
         // Resolved references must be concrete numbers, including bounds and timer deadlines.
         // Keep the original source subscribed so the next valid event restores its native template.
         if(spec.template in setOf(NotificationTemplate.PROGRESS,NotificationTemplate.TIMER) &&

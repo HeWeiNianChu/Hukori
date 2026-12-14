@@ -27,6 +27,10 @@ interface InputSession : AutoCloseable {
     fun nodeAction(action: Int, arguments: Map<String, Any> = emptyMap()): Boolean
     suspend fun text(method: InputMethod, text: String, operation: InputTextOperation, cursor: InputCursor,
         editorAction: String, restoreClipboard: Boolean, selectionLength: Int): Boolean
+    /** Opt-in route that consumes an already-written clip without replacing it again. */
+    suspend fun prepareClipboardPaste(): Boolean = false
+    suspend fun pasteClipboard(expectedToken: String, text: String): Boolean =
+        throw CapabilityUnavailable("当前输入端不支持已写入剪贴板的粘贴")
     /** Select an operation-specific route before submission; legacy ports retain their connection route. */
     suspend fun prepareEdit(action: String): InputMethod? =
         if (available(InputMethod.CONNECTION)) InputMethod.CONNECTION else null
@@ -90,9 +94,10 @@ class InputRuntime(private val port: InputPort, private val guard: (RunToken) ->
             }
         }, ConditionHandler { error("组合按键不能作为条件") })
     }
-    fun execute(spec: InputActionSpec, parent: RunToken, target: InputTargetGuard? = null): PendingAction = executeOnDisplay(spec.target.displayId, parent) { token, failed ->
+    fun execute(spec: InputActionSpec, parent: RunToken, target: InputTargetGuard? = null,
+        preserveClipboard: Boolean = false, clipboardToken: String? = null): PendingAction = executeOnDisplay(spec.target.displayId, parent) { token, failed ->
         val session = if (target == null) port.open(spec, token) else port.openGuarded(spec, token, target)
-        withInputSession(session, { session.awaitRetired() }, failed) { perform(spec, session, token) }
+        withInputSession(session, { session.awaitRetired() }, failed) { perform(spec, session, token, preserveClipboard, clipboardToken) }
     }
     /** Blocking platform worker entry; timeout cancels only this input, not the tool session. */
     fun executeAndWait(spec: InputActionSpec, parent: RunToken, target: InputTargetGuard, timeoutMs: Long): Any? {
@@ -133,6 +138,7 @@ class InputRuntime(private val port: InputPort, private val guard: (RunToken) ->
         parent.check();guard(parent)
         val token=RunToken().apply { executionScope=parent.executionScope;deadlineNanos=parent.deadlineNanos }
         val result=CompletableFuture<Any?>()
+        val retirement=CompletableFuture<Unit>()
         val turn=CompletableDeferred<Unit>()
         val (lane,previous)=synchronized(lock) { check(!closed);check(displayId !in recordings) { "BUSY: 显示屏正在录制" };check(tokens.size<32){"输入动作队列已满"};tokens+=token
             val lane=lanes.getOrPut(displayId){Lane()};val previous=lane.tail
@@ -157,13 +163,20 @@ class InputRuntime(private val port: InputPort, private val guard: (RunToken) ->
             previous.invokeOnCompletion {
                 turn.complete(Unit)
                 synchronized(lock){tokens.remove(token);if(--lane.owners==0)lanes.remove(displayId,lane)}
+                retirement.complete(Unit)
                 disposeIfIdle()
             }
         }
         if(token.cancelled)job.cancel() else job.start()
-        return PendingAction(result) {token.cancelled=true;result.completeExceptionally(CancellationException("输入动作已取消"));job.cancel()}
+        return PendingAction(result, retirement) {token.cancelled=true;result.completeExceptionally(CancellationException("输入动作已取消"));job.cancel()}
     }
-    private suspend fun perform(spec:InputActionSpec,s:InputSession,token:RunToken):Any {
+    private suspend fun perform(spec:InputActionSpec,s:InputSession,token:RunToken,preserveClipboard:Boolean,clipboardToken:String?):Any {
+        if (clipboardToken != null) {
+            require(clipboardToken.isNotBlank() && !preserveClipboard && spec.provider == InputActions.TEXT &&
+                spec.method == InputMethod.AUTO && spec.chunks == InputTextChunks.ALL &&
+                spec.operation == InputTextOperation.INSERT && spec.cursor == InputCursor.AFTER &&
+                spec.editorAction == "NONE" && !spec.restoreClipboard) { "已写入剪贴板的输入配置无效" }
+        }
         var completed=0;var submitted=false;var stopReason="COMPLETED"
         fun check(){token.check();guard(token)}
         fun accepted(value:Boolean){if(!value)throw InputActionFailure(if(submitted)"PARTIAL" else "REJECTED",completed,"目标拒绝了输入操作");submitted=true}
@@ -171,9 +184,16 @@ class InputRuntime(private val port: InputPort, private val guard: (RunToken) ->
         val editing=spec.provider in InputActions.editors
         val method=if(editing) s.prepareEdit(spec.editAction) ?: error("当前目标不支持此文本编辑操作，尚未提交操作")
             else if(spec.method!=InputMethod.AUTO)spec.method else when(spec.provider){
-                InputActions.TEXT -> listOf(InputMethod.CONNECTION,InputMethod.SET_TEXT).firstOrNull { s.available(it) }
+                InputActions.TEXT -> when {
+                    s.available(InputMethod.CONNECTION) -> InputMethod.CONNECTION
+                    clipboardToken != null && s.prepareClipboardPaste() -> InputMethod.PASTE
+                    s.available(InputMethod.SET_TEXT) -> InputMethod.SET_TEXT
+                    else -> null
+                }
                 else -> listOf(InputMethod.NODE,InputMethod.TOUCH).firstOrNull { s.available(it) }
-            } ?: error("当前目标没有可用的输入方式")
+            } ?: throw InputTargetUnavailable("当前目标没有可用的输入方式")
+        if (preserveClipboard && (spec.provider != InputActions.TEXT || method !in setOf(InputMethod.CONNECTION, InputMethod.SET_TEXT)))
+            throw CapabilityUnavailable("当前输入方式无法保持原剪贴板")
         if(!editing)check(s.available(method)){"当前目标不支持 ${method.name}，尚未提交操作"}
         val mouse=method==InputMethod.MOUSE || method==InputMethod.WHEEL
         var pressed=false;var hovering=false
@@ -201,9 +221,13 @@ class InputRuntime(private val port: InputPort, private val guard: (RunToken) ->
                     require((parts.size-1).toLong()*spec.intervalMaxMs<=86_400_000){"输入间隔总时间超过一天"}
                     parts.forEachIndexed { index,text ->
                         check()
-                        accepted(s.text(method,text,if(index==0)spec.operation else InputTextOperation.INSERT,
-                            if(index==parts.lastIndex)spec.cursor else InputCursor.AFTER,
-                            if(index==parts.lastIndex)spec.editorAction else "NONE",spec.restoreClipboard,if(index==parts.lastIndex)spec.text.length else text.length))
+                        if (method == InputMethod.PASTE && clipboardToken != null) {
+                            accepted(s.pasteClipboard(clipboardToken, text))
+                        } else {
+                            accepted(s.text(method,text,if(index==0)spec.operation else InputTextOperation.INSERT,
+                                if(index==parts.lastIndex)spec.cursor else InputCursor.AFTER,
+                                if(index==parts.lastIndex)spec.editorAction else "NONE",spec.restoreClipboard,if(index==parts.lastIndex)spec.text.length else text.length))
+                        }
                         completed++
                         if(index<parts.lastIndex)interval()
                     }

@@ -10,6 +10,15 @@ object SearchIndex {
             offset+=Character.charCount(point)
         }
     }
+    /** Separator-insensitive folding for UI search boxes without changing store FTS folding. */
+    fun normalize(text: String): String = fold(text).replace("-", "").replace("_", "")
+    fun tokens(query: String): List<String> = query.trim().split(Regex("\\s+")).map(::normalize).filter(String::isNotEmpty)
+    fun matches(haystack: String, query: String): Boolean {
+        val terms = tokens(query)
+        if (terms.isEmpty()) return true
+        val folded = normalize(haystack)
+        return terms.all { it in folded }
+    }
     fun grams(text: String, width: Int): Set<String> {
         val s=fold(text)
         return if(s.length<width) emptySet() else (0..s.length-width).mapTo(linkedSetOf()) { s.substring(it,it+width) }

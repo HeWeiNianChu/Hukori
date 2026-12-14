@@ -35,6 +35,8 @@ object DeviceAppControls {
             defaultValue = JsonPrimitive(values.first()), choices = values.toList())
         val state = choice("state", "状态是否满足", "ON", "OFF")
         val packages = text("packages", "应用包名（每行一个）", multiple = true)
+        val sets = text("applicationSetIds", "应用集 ID（每行一个）", multiple = true)
+        val excludedSets = text("excludedApplicationSetIds", "排除的应用集 ID（每行一个）", multiple = true)
         val single = text("packageName", "应用包名")
         fun item(id: String, name: String, group: String, icon: String, description: String, vararg fields: ParameterField): CapabilityDefinition {
             val kind = if (id in actions) CapabilityKind.ACTION else CapabilityKind.CONDITION
@@ -45,12 +47,12 @@ object DeviceAppControls {
         listOf(
             item(NFC, "NFC 开关", "连接", "Nfc", "设置手机实际 NFC 开关。", choice("operation", "操作", "ENABLE", "DISABLE", "TOGGLE")),
             item(POWER_MENU, "打开电源菜单", "屏幕", "PowerSettingsNew", "请求系统显示电源菜单。"),
-            item(FREEZE, "冻结应用", "应用", "Apps", "按所选应用所属用户禁用应用，保留应用数据。", packages),
-            item(UNFREEZE, "解冻应用", "应用", "Apps", "重新启用选定的应用，启动时机由用户决定。", packages),
-            item(STANDBY, "休眠应用", "应用", "Bedtime", "向系统提交应用待机请求。豁免或近期活动会影响实际待机状态。", packages),
+            item(FREEZE, "冻结应用", "应用", "Apps", "按所选应用所属用户禁用应用，保留应用数据。", packages, sets),
+            item(UNFREEZE, "解冻应用", "应用", "Apps", "重新启用选定的应用，启动时机由用户决定。", packages, sets),
+            item(STANDBY, "休眠应用", "应用", "Bedtime", "向系统提交应用待机请求。豁免或近期活动会影响实际待机状态。", packages, sets),
             item(REMOVE_TASKS, "移除最近任务", "应用", "RecentActors", "移除所选应用所属用户的最近任务卡片。全部模式仅作用于当前执行用户，可排除应用并保留可见前台应用。",
-                choice("scope", "移除范围", "SELECTED", "ALL"), packages, text("excludedPackages", "排除的应用包名（每行一个）", multiple = true),
-                choice("keepVisible", "保留可见前台应用", "ON", "OFF")),
+                choice("scope", "移除范围", "SELECTED", "ALL"), packages, sets, text("excludedPackages", "排除的应用包名（每行一个）", multiple = true),
+                excludedSets, choice("keepVisible", "保留可见前台应用", "ON", "OFF")),
             item(NFC_ON, "NFC 已开启", "连接", "Nfc", "判断 NFC 的稳定开关状态。切换中或硬件不可用时报告错误。", state),
             item(RINGING, "正在来电响铃", "电话", "Call", "任一 SIM 有等待接听的系统来电时满足，包括静音或勿扰时的来电。", state),
             item(WIRED, "已连接有线耳机", "音量", "Headphones", "判断系统识别的模拟或 USB 有线耳机。", choice("headset", "耳机类型", "ANY", "ANALOG", "USB"), state),
@@ -84,8 +86,8 @@ object DeviceAppControls {
             else -> true
         }
         REMOVE_TASKS -> when (key) {
-            "packages" -> values["scope"] == JsonPrimitive("SELECTED")
-            "excludedPackages", "keepVisible" -> values["scope"] == JsonPrimitive("ALL")
+            "packages", "applicationSetIds" -> values["scope"] == JsonPrimitive("SELECTED")
+            "excludedPackages", "excludedApplicationSetIds", "keepVisible" -> values["scope"] == JsonPrimitive("ALL")
             else -> true
         }
         else -> true
@@ -99,13 +101,20 @@ object DeviceAppControls {
             require(value is JsonPrimitive && value.isString && value.content.length <= ApplicationActions.MAX_PACKAGE_INPUT_LENGTH) { "$key 的文本无效" }
             value.content
         }
+        val activeSetIds = if (node.provider in batchActions && activeField(node.provider, "applicationSetIds", raw)) {
+            ApplicationActions.setIds(values["applicationSetIds"].orEmpty(), deferred)
+        } else emptyList()
+        if (node.provider == REMOVE_TASKS && activeField(node.provider, "excludedApplicationSetIds", raw)) {
+            ApplicationActions.setIds(values["excludedApplicationSetIds"].orEmpty(), deferred)
+        }
         for ((key, field) in fields) {
             if (!activeField(node.provider, key, raw)) continue
             val value = values.getValue(key)
             if (field.type == ParameterType.CHOICE) require(value in field.choices) { "${field.label}无效" }
-            if (deferred && InputReferences.mayDeferValidation(value) && key !in setOf("packages", "excludedPackages")) continue
+            if (deferred && InputReferences.mayDeferValidation(value) && key !in setOf("packages", "excludedPackages", "applicationSetIds", "excludedApplicationSetIds")) continue
             when (key) {
-                "packages", "excludedPackages" -> ApplicationActions.packages(value, deferred, allowEmpty = template || key == "excludedPackages")
+                "packages" -> ApplicationActions.packages(value, deferred, allowEmpty = template || activeSetIds.isNotEmpty())
+                "excludedPackages" -> ApplicationActions.packages(value, deferred, allowEmpty = true)
                 "packageName" -> if (node.provider == VPN) {
                     require(value.isEmpty() || ApplicationActions.validPackage(value)) { "请选择当前用户的应用或填写有效包名，留空表示任意应用" }
                 } else require(template && value.isBlank() || ApplicationReference.validApplication(value)) { "请选择应用或填写有效包名" }

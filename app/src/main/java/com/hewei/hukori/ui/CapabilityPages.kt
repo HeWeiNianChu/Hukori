@@ -164,7 +164,7 @@ private val changeLabels = mapOf("SET" to "首次设置", "CHANGE" to "修改或
         }
         if(error.isNotBlank())item { HintText(error,true) }
         items(activeRows,key={it.id}) { card -> Card {
-            ArrowPreference(title=card.name,summary="${card.category} / v${card.version}\n${card.description}",startAction={Icon(ruleIcon(card.icon),null,Modifier.padding(end=12.dp).size(26.dp),tint=ruleColor(card.color))},onClick={
+            ArrowPreference(title=card.name,summary="${card.category} / v${card.version}\n${card.description}",startAction={RuleIconGlyph(card.icon,tint=ruleColor(card.color),modifier=Modifier.padding(end=12.dp),size=26.dp)},onClick={
                 open(Route.CapabilityEditor(card.id,card.version))
             })
             SystemEventAvailability.warning(card, runtime)?.let { warning ->
@@ -504,7 +504,7 @@ private val changeLabels = mapOf("SET" to "首次设置", "CHANGE" to "修改或
                     }
                     FormPreferences {
                     CapabilityChoice("组件类型",d.kind.label(),CapabilityKind.entries.map{it.label()}){label->val kind=CapabilityKind.entries.first{it.label()==label};change(d.copy(kind=kind,trigger=if(kind==CapabilityKind.TRIGGER)d.trigger ?: TriggerSpec(hook=HookSpec()) else null,script=if(kind==CapabilityKind.TRIGGER)null else d.script ?: ScriptNode()))}
-                    ArrowPreference(title="图标",summary=d.icon,startAction={Icon(ruleIcon(d.icon),null,Modifier.size(24.dp),tint=ruleColor(d.color))},onClick={
+                    ArrowPreference(title="图标",summary=d.icon,startAction={RuleIconGlyph(d.icon,tint=ruleColor(d.color),size=24.dp)},onClick={
                         vm.repo.writeDraft(key,Wire.json.encodeToString(d))
                         open(Route.ComponentIconPicker(key))
                     })
@@ -529,11 +529,11 @@ private val changeLabels = mapOf("SET" to "首次设置", "CHANGE" to "修改或
                         modifier = Modifier.fillMaxWidth(),
                         colors = ButtonDefaults.buttonColorsPrimary(),
                     ) {
-                        Text(if (publishing) "正在发布…" else "发布 v${d.version}")
+                        Text("发布 v${d.version}")
                     }
                 }
             }else{
-                item{Card{BasicComponent(title=d.name,summary="v${d.version} / ${d.kind.label()} / ${d.category}\n${d.description}",startAction={Icon(ruleIcon(d.icon),null,Modifier.padding(end=12.dp).size(28.dp),tint=ruleColor(d.color))})}}
+                item{Card{BasicComponent(title=d.name,summary="v${d.version} / ${d.kind.label()} / ${d.category}\n${d.description}",startAction={RuleIconGlyph(d.icon,tint=ruleColor(d.color),modifier=Modifier.padding(end=12.dp),size=28.dp)})}}
                 (d.trigger?.summary() ?: d.script?.source.orEmpty()).takeIf(String::isNotBlank)?.let { description -> item{HintText(description)} }
                 d.outputs.takeIf(String::isNotBlank)?.let { outputs -> item{HintText(outputs)} }
                 if(!d.builtin){

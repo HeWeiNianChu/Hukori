@@ -4,7 +4,216 @@ import java.util.UUID
 
 /** Shared traversal for flow containers and dialog callbacks; never closes borrowed nodes. */
 object NodeTree {
+    const val MAX_UI_PRESENTATION_NESTING_DEPTH = 1
+
     data class Entry(val node: ScriptNode, val kind: CapabilityKind)
+    data class NestingInfo(
+        val totalDepth: Int = 0,
+        val presentationContainers: Int = 0,
+        val breadcrumbs: List<String> = emptyList(),
+    )
+
+    fun isPresentationProvider(provider: String): Boolean =
+        provider in DialogCapabilities.providers || provider in NotificationSpecs.publishers
+
+    fun isPresentationContainer(node: ScriptNode): Boolean =
+        DialogCapabilities.providerOf(node) in DialogCapabilities.providers ||
+            NotificationSpecs.providerOf(node) in NotificationSpecs.publishers
+
+    /** Maximum nested dialog/notification container chain contained inside this node (inclusive). */
+    fun maxPresentationContainers(node: ScriptNode, depth: Int = 0): Int {
+        if (depth > 16) return 16
+        val self = if (isPresentationContainer(node)) 1 else 0
+        val childMax = children(node).maxOfOrNull { maxPresentationContainers(it.node, depth + 1) } ?: 0
+        return self + childMax
+    }
+
+    /** Compute real tree depth, inclusive presentation container count, and ancestor trail from the rule root. */
+    fun nestingInfo(rule: RuleDefinition, targetId: String): NestingInfo {
+        if (targetId.isBlank()) return NestingInfo()
+        fun nodeLabel(node: ScriptNode, kind: CapabilityKind): String =
+            node.editor.name.ifBlank { NodeFragment(kind, node = node).title }
+
+        fun search(
+            nodes: List<Entry>,
+            depth: Int,
+            containers: Int,
+            trail: List<String>,
+        ): NestingInfo? {
+            if (depth > 16) return null
+            for (entry in nodes) {
+                val node = entry.node
+                val nextContainers = containers + if (isPresentationContainer(node)) 1 else 0
+                val nextTrail = trail + nodeLabel(node, entry.kind)
+                if (node.id == targetId) {
+                    return NestingInfo(
+                        totalDepth = depth,
+                        presentationContainers = nextContainers,
+                        breadcrumbs = nextTrail,
+                    )
+                }
+                val found = when {
+                    DialogCapabilities.providerOf(node) in DialogCapabilities.providers -> {
+                        val spec = runCatching { DialogCapabilities.parse(node) }.getOrNull()
+                        if (spec == null) null else {
+                            spec.buttons.firstNotNullOfOrNull { button ->
+                                val label = button.label.ifBlank { "按钮" }
+                                search(
+                                    button.actions.mapNotNull { it.node }.map { Entry(it, CapabilityKind.ACTION) },
+                                    depth + 1,
+                                    nextContainers,
+                                    nextTrail + label,
+                                )
+                            } ?: spec.items.firstNotNullOfOrNull { item ->
+                                val label = item.title.ifBlank { "选项" }
+                                search(
+                                    item.actions.mapNotNull { it.node }.map { Entry(it, CapabilityKind.ACTION) },
+                                    depth + 1,
+                                    nextContainers,
+                                    nextTrail + label,
+                                )
+                            }
+                        }
+                    }
+                    NotificationSpecs.providerOf(node) in NotificationSpecs.publishers -> {
+                        val spec = runCatching { NotificationSpecs.parse(node) }.getOrNull()
+                        if (spec == null) null else {
+                            search(
+                                spec.bodyActions.mapNotNull { it.node }.map { Entry(it, CapabilityKind.ACTION) },
+                                depth + 1,
+                                nextContainers,
+                                nextTrail + "正文点击",
+                            ) ?: spec.buttons.firstNotNullOfOrNull { button ->
+                                val label = button.label.ifBlank { "通知按钮" }
+                                search(
+                                    button.actions.mapNotNull { it.node }.map { Entry(it, CapabilityKind.ACTION) },
+                                    depth + 1,
+                                    nextContainers,
+                                    nextTrail + label,
+                                )
+                            }
+                        }
+                    }
+                    else -> search(children(node), depth + 1, nextContainers, nextTrail)
+                }
+                if (found != null) return found
+            }
+            return null
+        }
+
+        val roots = rule.conditions.map { Entry(it, CapabilityKind.CONDITION) } +
+            rule.actions.map { Entry(it, CapabilityKind.ACTION) }
+        return search(roots, 0, 0, emptyList()) ?: NestingInfo()
+    }
+
+    /** Whether adding a presentation container child inside [containerId] stays within the UI cap. */
+    fun canAddPresentationChild(
+        rule: RuleDefinition,
+        containerId: String,
+        maxNestedLevels: Int = MAX_UI_PRESENTATION_NESTING_DEPTH,
+    ): Boolean {
+        if (containerId.isBlank()) return true
+        return nestingInfo(rule, containerId).presentationContainers <= maxNestedLevels
+    }
+
+    /** Whether inserting [fragment] into [containerId] respects the UI presentation nesting cap. */
+    fun canInsertPresentationFragment(
+        rule: RuleDefinition,
+        containerId: String,
+        fragment: NodeFragment,
+        maxNestedLevels: Int = MAX_UI_PRESENTATION_NESTING_DEPTH,
+    ): Boolean {
+        if (containerId.isBlank()) return true
+        val node = fragment.node ?: return true
+        val addedContainers = maxPresentationContainers(node)
+        if (addedContainers == 0) return true
+        return nestingInfo(rule, containerId).presentationContainers + addedContainers <= maxNestedLevels + 1
+    }
+
+    /** Readable breadcrumb path for a collection owned by [nodeId] at [address]. */
+    fun collectionBreadcrumbs(rule: RuleDefinition, nodeId: String, address: String): List<String> {
+        val info = nestingInfo(rule, nodeId)
+        val owner = find(rule.actions + rule.conditions, nodeId) ?: return info.breadcrumbs
+        val parts = address.split('/').filter(String::isNotEmpty)
+        val extra = mutableListOf<String>()
+        var index = 0
+        while (index < parts.size) {
+            when (val seg = parts[index]) {
+                "items" -> {
+                    extra += "选项"
+                    val itemId = parts.getOrNull(index + 1)
+                    if (itemId != null && DialogCapabilities.providerOf(owner) in DialogCapabilities.providers) {
+                        val title = runCatching {
+                            DialogCapabilities.editorIds(DialogCapabilities.parse(owner)).items
+                                .firstOrNull { it.editorId == itemId }?.title.orEmpty()
+                        }.getOrDefault("")
+                        if (title.isNotBlank()) extra += title
+                        index++
+                    }
+                }
+                "fields" -> {
+                    extra += if (HukoriNetworkActions.providerOf(owner) in HukoriNetworkActions.providers) "表单字段" else "表单字段"
+                    val fieldId = parts.getOrNull(index + 1)
+                    if (fieldId != null && DialogCapabilities.providerOf(owner) in DialogCapabilities.providers) {
+                        val title = runCatching {
+                            DialogCapabilities.editorIds(DialogCapabilities.parse(owner)).fields
+                                .firstOrNull { it.editorId == fieldId }?.let { it.label.ifBlank { it.key } }.orEmpty()
+                        }.getOrDefault("")
+                        if (title.isNotBlank()) extra += title
+                        index++
+                    }
+                }
+                "options" -> extra += "选项"
+                "buttons" -> {
+                    extra += if (NotificationSpecs.providerOf(owner) in NotificationSpecs.publishers) "通知按钮" else "按钮"
+                    val buttonId = parts.getOrNull(index + 1)
+                    if (buttonId != null) {
+                        val label = when {
+                            DialogCapabilities.providerOf(owner) in DialogCapabilities.providers -> runCatching {
+                                DialogCapabilities.editorIds(DialogCapabilities.parse(owner)).buttons
+                                    .firstOrNull { it.editorId == buttonId }?.label.orEmpty()
+                            }.getOrDefault("")
+                            NotificationSpecs.providerOf(owner) in NotificationSpecs.publishers -> runCatching {
+                                NotificationSpecs.editorIds(NotificationSpecs.parse(owner)).buttons
+                                    .firstOrNull { it.id == buttonId }?.label.orEmpty()
+                            }.getOrDefault("")
+                            else -> ""
+                        }
+                        if (label.isNotBlank()) extra += label
+                        index++
+                    }
+                }
+                "actions" -> extra += "后续动作"
+                "bodyActions" -> extra += "正文点击动作"
+                "messages" -> extra += "消息记录"
+                "wakeEvents" -> extra += "补充事件"
+                "quitEvents" -> extra += "退出事件"
+                "condition" -> extra += "等待条件"
+                "quitCondition" -> extra += "退出条件"
+                "children" -> if (extra.lastOrNull() != "条件") extra += "子条件"
+                "requests" -> {
+                    extra += "请求"
+                    val reqId = parts.getOrNull(index + 1)
+                    if (reqId != null && HukoriNetworkActions.providerOf(owner) == HukoriNetworkActions.HTTP) {
+                        val label = runCatching {
+                            HukoriNetworkActions.http(owner).requests.firstOrNull { it.id == reqId }
+                                ?.let { it.editor.name.ifBlank { it.url.ifBlank { it.method } } }.orEmpty()
+                        }.getOrDefault("")
+                        if (label.isNotBlank()) extra += label
+                        index++
+                    }
+                }
+                "query" -> extra += "查询参数"
+                "headers" -> extra += "请求头"
+                "parts" -> extra += "表单文件"
+                "outputs" -> extra += "输出变量"
+                "extras" -> extra += "Extras"
+                else -> Unit
+            }
+            index++
+        }
+        return info.breadcrumbs + extra
+    }
     private fun unresolvedFlow(node:ScriptNode)=node.component!=null && "spec" !in node.configuration && "spec" !in node.boundParameters && "spec" !in node.component.arguments
     fun children(node: ScriptNode): List<Entry> = when {
         unresolvedFlow(node) -> emptyList()

@@ -122,8 +122,8 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
     val runtime by vm.repo.runtime.collectAsState()
     var rows by remember { mutableStateOf<List<GestureMetadata>>(emptyList()) }
     var query by rememberSaveable { mutableStateOf("") }
-    var searching by rememberSaveable { mutableStateOf(false) }
     var loading by remember { mutableStateOf(true) }
+    var showLoading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf("") }
     var creating by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("手势") }
@@ -133,6 +133,14 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
     val scope = rememberCoroutineScope()
     val accepts = gestureInteraction()
     val active = LocalEntryActive.current && LocalHukoriContentActive.current
+    LaunchedEffect(loading) {
+        if (loading) {
+            delay(150)
+            showLoading = true
+        } else {
+            showLoading = false
+        }
+    }
     LaunchedEffect(generation, runtime, revision, active) {
         if (active) {
             loading = true
@@ -184,11 +192,21 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
         }
     }) { searching ->
         val visibleRows = if (searching) filtered else visibleAll
-        item { HukoriReveal(loading && visibleAll.isEmpty(), scene = HukoriDisclosureScene.DependentField) { LoadingPlaceholder() } }
-        item { HukoriReveal(error.isNotBlank() && !creating, scene = HukoriDisclosureScene.ValidationMessage) { HintText(error, true) } }
-        item {
-            HukoriReveal(!loading && visibleRows.isEmpty() && error.isEmpty(), scene = HukoriDisclosureScene.DependentField) {
-                HintText(if (visibleAll.isEmpty()) "尚未保存手势。使用右上角新录制，或在指令中添加开始 / 结束录制动作。" else "没有匹配的手势")
+        val statusMode = when {
+            error.isNotBlank() && !creating -> "error"
+            showLoading && visibleAll.isEmpty() -> "loading"
+            !loading && visibleRows.isEmpty() -> "empty"
+            else -> "none"
+        }
+        if (statusMode != "none") {
+            item(key = "gesture_status") {
+                HukoriFormSwap(statusMode, animateHeight = false) { mode ->
+                    when (mode) {
+                        "loading" -> LoadingPlaceholder()
+                        "error" -> HintText(error, true)
+                        "empty" -> HintText(if (visibleAll.isEmpty()) "尚未保存手势。点击右上角「+」开始新录制，或在指令中添加开始 / 结束录制动作。" else "没有匹配的手势")
+                    }
+                }
             }
         }
         items(visibleRows, key = { it.id }) { row ->
@@ -207,7 +225,16 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
     var usage by remember(id) { mutableStateOf<List<String>>(emptyList()) }
     var error by remember(id) { mutableStateOf("") }
     var loading by remember(id) { mutableStateOf(true) }
+    var showLoading by remember(id) { mutableStateOf(false) }
     var busy by remember(id) { mutableStateOf(false) }
+    LaunchedEffect(loading) {
+        if (loading) {
+            delay(150)
+            showLoading = true
+        } else {
+            showLoading = false
+        }
+    }
     var renaming by rememberSaveable(id) { mutableStateOf(false) }
     var deleting by rememberSaveable(id) { mutableStateOf(false) }
     var name by rememberSaveable(id) { mutableStateOf("") }
@@ -285,15 +312,27 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
             }
         }
     }) {
-        item { HintText("仅预览轨迹，不执行触摸。预览经过有界抽样；多指和跨方向原始数据保留在手势文件中。") }
-        item { HukoriReveal(loading && metadata == null, scene = HukoriDisclosureScene.DependentField) { LoadingPlaceholder() } }
-        item { HukoriReveal(error.isNotBlank() && !renaming, scene = HukoriDisclosureScene.ValidationMessage) { HintText(error, true) } }
-        item {
-            HukoriReveal(metadata != null, scene = HukoriDisclosureScene.DependentField) {
-                metadata?.let { m -> FormPreferences {
-                    BasicComponent(title = "手势 ID", summary = m.id)
-                    BasicComponent(title = "录制信息", summary = "${m.durationMs} ms / ${m.samples} 个采样帧 / ${m.segments} 段\n结束原因：${m.reason}" + if (m.truncated) " / 已截断" else "")
-                } }
+        item(key = "gesture_detail_hint") { HintText("仅预览轨迹，不执行触摸。预览经过有界抽样；多指和跨方向原始数据保留在手势文件中。") }
+        val detailStatus = when {
+            error.isNotBlank() && !renaming -> "error"
+            metadata != null -> "meta"
+            showLoading -> "loading"
+            else -> "none"
+        }
+        if (detailStatus != "none") {
+            item(key = "gesture_detail_status") {
+                HukoriFormSwap(detailStatus, animateHeight = false) { mode ->
+                    when (mode) {
+                        "loading" -> LoadingPlaceholder()
+                        "error" -> HintText(error, true)
+                        "meta" -> metadata?.let { m ->
+                            FormPreferences {
+                                BasicComponent(title = "手势 ID", summary = m.id)
+                                BasicComponent(title = "录制信息", summary = "${m.durationMs} ms / ${m.samples} 个采样帧 / ${m.segments} 段\n结束原因：${m.reason}" + if (m.truncated) " / 已截断" else "")
+                            }
+                        }
+                    }
+                }
             }
         }
         items(grouped, key = { "${it.key.width}:${it.key.height}:${it.key.rotation}" }) { entry ->
@@ -324,6 +363,9 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
 
 @Composable internal fun GestureShareDialog(vm: HukoriViewModel) {
     val request by vm.repo.gestureShareRequest.collectAsState()
+    var mounted by remember { mutableStateOf(false) }
+    if (request != null) mounted = true
+    if (!mounted) return
     val shown = rememberPopupSnapshot(request != null, request)
     val context = LocalContext.current
     var rows by remember(shown) { mutableStateOf<List<GestureMetadata>>(emptyList()) }
@@ -343,7 +385,7 @@ private val pendingDeletedGestureIds = mutableStateListOf<String>()
         finally { if (latest === r) loading = false }
     }
     fun dismiss() { if (!busy && shown != null) vm.repo.gestureShareRequest.compareAndSet(shown, null) }
-    FormDialog(show = request != null, title = "分享手势依赖", scrollHeader = true, onDismissRequest = ::dismiss) {
+    FormDialog(show = request != null, title = "分享手势依赖", scrollHeader = true, onDismissRequest = ::dismiss, onDismissFinished = { if (latest == null) mounted = false }) {
         val dialogAccepts = gestureInteraction(request != null && request === shown)
         FormDialogBody(actions = {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

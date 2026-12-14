@@ -52,6 +52,14 @@ internal fun normalizeCommandSort(raw: String, command: Boolean): String = when 
     else -> COMMAND_SORT_CREATED
 }
 
+private data class WatchedRuleRun(
+    val name: String,
+    val launchedAt: Long,
+    val priorRecordId: String?,
+    val seenRunning: Boolean = false,
+    val finishedAt: Long? = null,
+)
+
 private val COLLECTION_COLORS = listOf(
     "blue" to "主题蓝",
     "teal" to "青绿",
@@ -80,6 +88,8 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     val cursor = mutableStateOf(com.google.protobuf.ByteString.EMPTY)
     val counts = mutableStateOf(emptyMap<String, Long>())
     var loadedIdentity: Triple<com.hewei.hukori.store.proto.StoreProto.Query, Long, StoreConnectionState>? = null
+    var seededSignature: String? = null
+    val initialQueryDone = mutableStateOf(false)
 }
 
 @Composable internal fun CommandGrid(
@@ -88,6 +98,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     open: (Route) -> Unit,
     memory: CommandGridMemory = remember(command) { CommandGridMemory() },
     onSwitchTab: (Int) -> Unit = {},
+    reselectSignal: Int = 0,
 ) {
     val generation by vm.repo.generation.collectAsState()
     val connection by vm.repo.connection.collectAsState()
@@ -100,10 +111,18 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     val shortcuts = remember { ShortcutActions(context,vm.repo) }
     var dynamicIds by remember { mutableStateOf(emptySet<String>()) }
     val active = LocalPageActive.current && LocalEntryActive.current
+    if (command && active) {
+        androidx.activity.compose.ReportDrawnWhen {
+            memory.seededSignature != null || memory.initialQueryDone.value || memory.homeRules.value.isNotEmpty()
+        }
+    }
     LaunchedEffect(active, shortcuts) {
-        if (active) dynamicIds = withContext(Dispatchers.IO) {
-            ensureActive()
-            shortcuts.dynamicIds()
+        if (active) {
+            withFrameNanos { }
+            dynamicIds = withContext(Dispatchers.IO) {
+                ensureActive()
+                shortcuts.dynamicIds()
+            }
         }
     }
     val scope = rememberCoroutineScope()
@@ -118,7 +137,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     var pendingMoveAfterCreateIds by remember { mutableStateOf<Set<String>?>(null) }
     var editCollection by remember { mutableStateOf<CommandCollection?>(null) }
     val undo = LocalHukoriUndo.current
-    val watchedRuns = remember { mutableStateMapOf<String, Pair<String, Long>>() }
+    val watchedRuns = remember { mutableStateMapOf<String, WatchedRuleRun>() }
     var otherKindRules by remember { mutableStateOf<List<RuleDefinition>>(emptyList()) }
     var otherKindTotal by remember { mutableLongStateOf(0L) }
     var importText by rememberSaveable { mutableStateOf<String?>(null) }
@@ -133,6 +152,20 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     val bottom = LocalFloatingBarInset.current
     val grid = rememberLazyStaggeredGridState()
     val searchGrid = rememberLazyStaggeredGridState()
+    LaunchedEffect(reselectSignal) {
+        if (reselectSignal <= 0) return@LaunchedEffect
+        when {
+            searchVisible -> {
+                searchVisible = false
+                query = ""
+            }
+            prefs.group != "全部" -> {
+                vm.repo.setLayout(command, prefs.copy(group = "全部"))
+                grid.animateScrollToItem(0)
+            }
+            else -> grid.animateScrollToItem(0)
+        }
+    }
     var revealId by remember { mutableStateOf<String?>(null) }
     var revealPinned by remember { mutableStateOf(false) }
     var highlightedId by remember { mutableStateOf<String?>(null) }
@@ -149,13 +182,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
             if (vm.repo.edits.find(key) == null) {
                 vm.repo.edits.open(
                     key,
-                    RuleDefinition(
-                        name = "",
-                        actions = emptyList(),
-                        hook = null,
-                        automatic = !command,
-                        group = targetGroup,
-                    ),
+                    newCommandDefinition(command).copy(group = targetGroup),
                     stored = false,
                 )
             }
@@ -171,20 +198,35 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
             return
         }
         if (currentRun == null) {
-            watchedRuns[rule.id] = (rule.name.ifBlank { "未命名指令" }) to System.currentTimeMillis()
+            val priorRecordId = records.firstOrNull { it.ruleId == rule.id }?.id
+            watchedRuns[rule.id] = WatchedRuleRun(
+                name = rule.name.ifBlank { "未命名指令" },
+                launchedAt = System.currentTimeMillis(),
+                priorRecordId = priorRecordId,
+            )
         }
         vm.executions.runStored(rule.id, actionsOnly = actionsOnly)
     }
     LaunchedEffect(runs, records) {
         if (watchedRuns.isEmpty()) return@LaunchedEffect
-        val finished = watchedRuns.keys.filter { it !in runs }
-        finished.forEach { ruleId ->
-            val (ruleName, launchedAt) = watchedRuns[ruleId] ?: return@forEach
+        val now = System.currentTimeMillis()
+        watchedRuns.keys.toList().forEach { ruleId ->
+            val watched = watchedRuns[ruleId] ?: return@forEach
+            if (ruleId in runs) {
+                if (!watched.seenRunning || watched.finishedAt != null) {
+                    watchedRuns[ruleId] = watched.copy(seenRunning = true, finishedAt = null)
+                }
+                return@forEach
+            }
             val record = records.firstOrNull {
-                it.ruleId == ruleId && it.status != RunStatus.RUNNING && it.startedAt >= launchedAt - 2_000L
+                it.ruleId == ruleId &&
+                    it.status != RunStatus.RUNNING &&
+                    it.id != watched.priorRecordId &&
+                    it.startedAt >= watched.launchedAt - 2_000L
             }
             if (record != null) {
                 watchedRuns.remove(ruleId)
+                val ruleName = watched.name
                 when (record.status) {
                     RunStatus.SUCCESS -> vm.postNotice("「$ruleName」执行完成", actionLabel = "查看结果") {
                         open(Route.ExecutionResult("", record.id, !command))
@@ -205,7 +247,9 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     }
                     RunStatus.RUNNING -> Unit
                 }
-            } else if (System.currentTimeMillis() - launchedAt > 4_000L) {
+            } else if (watched.finishedAt == null) {
+                watchedRuns[ruleId] = watched.copy(finishedAt = now)
+            } else if (now - watched.finishedAt > 10_000L || (!watched.seenRunning && now - watched.launchedAt > 15_000L)) {
                 watchedRuns.remove(ruleId)
             }
         }
@@ -251,6 +295,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     var loadMoreJob by remember { mutableStateOf<Job?>(null) }
     val groups = remember(collections,command) { collections.filter { it.command==command }.sortedBy { it.order } }
     var counts by memory.counts
+    val homeSig = remember(prefs, command) { StartupSnapshotStore.homeSignature(prefs, command) }
     LaunchedEffect(active,querySpec,generation,connection,searchVisible) {
         val epoch=++pageEpoch
         loadMoreJob?.cancel()
@@ -259,6 +304,10 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
         if (!active) return@LaunchedEffect
         val identity = Triple(querySpec, generation, connection)
         if (memory.loadedIdentity == identity) return@LaunchedEffect
+        if (!searchVisible && connection == StoreConnectionState.CONNECTING && memory.seededSignature == homeSig) {
+            // Frame-1 snapshot already matches the requested home view; wait for live store connection or cache fallback.
+            return@LaunchedEffect
+        }
         loading=true;listError=""
         if (searchVisible && query.isBlank()) {
             // Keep home list visible beneath the search bar (Mishka float-up behavior).
@@ -273,7 +322,14 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
             if(epoch==pageEpoch){
                 memory.loadedIdentity = identity
                 loadedQuery=querySpec;rules=page.cardsList.map(com.hewei.hukori.store.RuleCodec::summary);cursor=page.nextCursor;total=page.total
-                if (!searchVisible) { homeRules = rules; homeTotal = total; homeCursor = cursor }
+                if (!searchVisible) {
+                    homeRules = rules; homeTotal = total; homeCursor = cursor
+                    memory.seededSignature = homeSig
+                    memory.initialQueryDone.value = true
+                    if (connection == StoreConnectionState.CONNECTED || connection == StoreConnectionState.READ_ONLY_CACHE || connection == StoreConnectionState.READ_ONLY_RECOVERY) {
+                        vm.repo.rememberHome(command, CachedHomePage(homeSig, total, rules, counts))
+                    }
+                }
             }
         } catch(e:Exception){if(e is kotlinx.coroutines.CancellationException)throw e;listError=e.message.orEmpty()}
         finally{if(epoch==pageEpoch)loading=false}
@@ -304,7 +360,14 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     }
     LaunchedEffect(active,groups,generation,connection,prefs.enabledOnly) {
         if (!active) return@LaunchedEffect
-        counts=withContext(Dispatchers.IO) {
+        if (groups.isEmpty()) {
+            if (counts.isNotEmpty()) counts = emptyMap()
+            return@LaunchedEffect
+        }
+        if (connection == StoreConnectionState.CONNECTING && memory.seededSignature == homeSig && counts.isNotEmpty()) {
+            return@LaunchedEffect
+        }
+        val nextCounts = withContext(Dispatchers.IO) {
             groups.associate { group ->
                 ensureActive()
                 val total=try {
@@ -315,6 +378,11 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                 } catch (_: Exception) { 0L }
                 group.name to total
             }
+        }
+        counts = nextCounts
+        if (!searchVisible && (memory.initialQueryDone.value || homeRules.isNotEmpty()) &&
+            (connection == StoreConnectionState.CONNECTED || connection == StoreConnectionState.READ_ONLY_CACHE || connection == StoreConnectionState.READ_ONLY_RECOVERY)) {
+            vm.repo.rememberHome(command, CachedHomePage(homeSig, homeTotal, homeRules, nextCounts))
         }
     }
     fun loadMore() {
@@ -358,9 +426,9 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
         if(command) {
             list += menuItem("创建桌面快捷",controlIcon("material:AddToHomeScreen")) { uiTask { shortcuts.pin(rule) } }
             if (dynamic) {
-                list += menuItem("移除动态快捷",controlIcon("material:RemoveCircle")) { uiTask { shortcuts.removeDynamic(rule.id); dynamicIds = dynamicIds - rule.id; vm.notice.value = "已移除动态快捷" } }
+                list += menuItem("移除动态快捷",controlIcon("material:RemoveCircle")) { uiTask { shortcuts.removeDynamic(rule.id); dynamicIds = dynamicIds - rule.id; vm.postNotice("已移除动态快捷") } }
             } else {
-                list += menuItem("创建动态快捷",controlIcon("material:AddCircle")) { uiTask { shortcuts.addDynamic(rule); dynamicIds = dynamicIds + rule.id; vm.notice.value = "已创建动态快捷" } }
+                list += menuItem("创建动态快捷",controlIcon("material:AddCircle")) { uiTask { shortcuts.addDynamic(rule); dynamicIds = dynamicIds + rule.id; vm.postNotice("已创建动态快捷") } }
             }
         } else list += menuItem("执行动作",controlIcon("material:PlayArrow")) { launchRuleExecution(rule, actionsOnly = true) }
         val common = mutableListOf(
@@ -381,18 +449,29 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     message = "已删除「$label」",
                     onUndo = { pendingDeleteRuleIds = pendingDeleteRuleIds - rule.id },
                     onCommit = {
-                        pendingDeleteRuleIds = pendingDeleteRuleIds - rule.id
-                        vm.work { vm.repo.deleteRules(setOf(rule.id)) }
+                        vm.work {
+                            try {
+                                vm.repo.deleteRules(setOf(rule.id))
+                            } finally {
+                                withContext(Dispatchers.Main) { pendingDeleteRuleIds = pendingDeleteRuleIds - rule.id }
+                            }
+                        }
                     },
                 )
             } else {
-                pendingDeleteRuleIds = pendingDeleteRuleIds - rule.id
-                vm.work { vm.repo.deleteRules(setOf(rule.id)) }
+                vm.work {
+                    try {
+                        vm.repo.deleteRules(setOf(rule.id))
+                    } finally {
+                        withContext(Dispatchers.Main) { pendingDeleteRuleIds = pendingDeleteRuleIds - rule.id }
+                    }
+                }
             }
         })))
     }
+    val fabVisible = connection == StoreConnectionState.CONNECTED && !searchVisible && selected.isEmpty()
     Box(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxSize().then(if(active && LocalAppearance.current.samplesBackdrop) source?.captureModifier ?: Modifier else Modifier)) {
+        Box(Modifier.fillMaxSize().then(if(active && fabVisible && LocalAppearance.current.samplesBackdrop) source?.captureModifier ?: Modifier else Modifier)) {
         SearchPage(if(selected.isNotEmpty()) "已选择 ${selected.size} 项" else if(prefs.group !in listOf("全部","置顶")) prefs.group else if(command) "一键指令" else "自动指令",
             query,{ query = it },
             back = if (selected.isEmpty() && prefs.group !in listOf("全部", "置顶")) { { vm.repo.setLayout(command, prefs.copy(group = "全部")) } } else null,
@@ -507,9 +586,12 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                             Text(prefs.group, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
                         }
                     } else {
-                        HukoriIconDropdownMenu(maxHeight=commandMenuMaxHeight(),entries = listOf(DropdownEntry(
-                            (listOf("全部","置顶")+groups.map { it.name }).map { name -> menuItem(name,if(name=="置顶") AppSymbols.Pin else AppSymbols.Folder,selected = prefs.group == name) { vm.repo.setLayout(command,prefs.copy(group = name)) } }
-                        )),collapseOnSelection = true,renderInRootScaffold = true,horizontalAlignment = Alignment.Start) {
+                        val groupMenuEntries = remember(command, prefs, groups) {
+                            listOf(DropdownEntry(
+                                (listOf("全部","置顶")+groups.map { it.name }).map { name -> menuItem(name,if(name=="置顶") AppSymbols.Pin else AppSymbols.Folder,selected = prefs.group == name) { vm.repo.setLayout(command,prefs.copy(group = name)) } }
+                            ))
+                        }
+                        HukoriIconDropdownMenu(maxHeight=commandMenuMaxHeight(),entries = groupMenuEntries,collapseOnSelection = true,renderInRootScaffold = true,horizontalAlignment = Alignment.Start) {
                             Row(Modifier.padding(horizontal = 10.dp),verticalAlignment = Alignment.CenterVertically) { Text(prefs.group,style = MiuixTheme.textStyles.body2); Icon(AppSymbols.ChevronForward,null,Modifier.padding(start = 6.dp).size(16.dp).graphicsLayer { rotationZ = 90f }) }
                         }
                     }
@@ -535,7 +617,8 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     val visibleGroupCount = remember(groups, pendingDeleteCollectionIds) {
                         groups.count { it.id !in pendingDeleteCollectionIds }
                     }
-                    if (connection != StoreConnectionState.CONNECTED) {
+                    val showDisconnected = connection != StoreConnectionState.CONNECTED && connection != StoreConnectionState.CONNECTING
+                    if (showDisconnected) {
                         Row(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(50))
@@ -551,9 +634,10 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     } else {
                         val countLabel = when {
                             listError.isNotEmpty() -> "数量暂不可用"
-                            loading && homeRules.isEmpty() -> ""
+                            loading && homeRules.isEmpty() && memory.seededSignature == null -> ""
                             prefs.group == "全部" && visibleGroupCount > 0 -> "共 ${homeTotal + groupedTotal} 条 / $visibleGroupCount 个集合"
-                            else -> "$homeTotal 条指令"
+                            homeRules.isNotEmpty() || connection == StoreConnectionState.CONNECTED -> "$homeTotal 条指令"
+                            else -> ""
                         }
                         MetaText(countLabel, modifier = Modifier.padding(end = 8.dp))
                     }
@@ -587,7 +671,8 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     modifier = Modifier.fillMaxSize().semantics { contentDescription = "$columns 列指令列表" },
                     contentPadding = if (searching) searchResultPadding(padding, bottom + 66.dp, top = 8.dp) else browsePadding,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),verticalItemSpacing = 10.dp) {
-                    if (!searching && (connection != StoreConnectionState.CONNECTED || runtimeState.errors.isNotEmpty())) {
+                    val showDisconnectedBanner = connection != StoreConnectionState.CONNECTED && connection != StoreConnectionState.CONNECTING
+                    if (!searching && (showDisconnectedBanner || runtimeState.errors.isNotEmpty())) {
                         item(key = "connection_guidance", span = StaggeredGridItemSpan.FullLine) {
                             val isError = connection != StoreConnectionState.CONNECTED || runtimeState.errors.isNotEmpty()
                             val bannerTitle = when {
@@ -634,13 +719,23 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                                                 message = "已删除集合「${group.name}」（其中的指令不会删除）",
                                                 onUndo = { pendingDeleteCollectionIds = pendingDeleteCollectionIds - group.id },
                                                 onCommit = {
-                                                    pendingDeleteCollectionIds = pendingDeleteCollectionIds - group.id
-                                                    vm.work { vm.repo.deleteCollection(group.id) }
+                                                    vm.work {
+                                                        try {
+                                                            vm.repo.deleteCollection(group.id)
+                                                        } finally {
+                                                            withContext(Dispatchers.Main) { pendingDeleteCollectionIds = pendingDeleteCollectionIds - group.id }
+                                                        }
+                                                    }
                                                 },
                                             )
                                         } else {
-                                            pendingDeleteCollectionIds = pendingDeleteCollectionIds - group.id
-                                            vm.work { vm.repo.deleteCollection(group.id) }
+                                            vm.work {
+                                                try {
+                                                    vm.repo.deleteCollection(group.id)
+                                                } finally {
+                                                    withContext(Dispatchers.Main) { pendingDeleteCollectionIds = pendingDeleteCollectionIds - group.id }
+                                                }
+                                            }
                                         }
                                     }
                                 ))),collapseOnSelection = true) { Icon(AppSymbols.More,"集合菜单",Modifier.size(24.dp)) }
@@ -695,8 +790,12 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                             ) {
                                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                     val accent = ruleColor(rule.color)
-                                    Box(Modifier.size(28.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
-                                        Icon(ruleIcon(rule.icon), null, Modifier.size(16.dp), tint = if (accent.luminance() > .6f) Color.Black else Color.White)
+                                    if (isRuleBitmapIcon(rule.icon)) {
+                                        RuleIconGlyph(rule.icon, tint = accent, size = 28.dp)
+                                    } else {
+                                        Box(Modifier.size(28.dp).background(accent, CircleShape), contentAlignment = Alignment.Center) {
+                                            Icon(ruleIcon(rule.icon), null, Modifier.size(16.dp), tint = if (accent.luminance() > .6f) Color.Black else Color.White)
+                                        }
                                     }
                                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                         Text(rule.name, style = MiuixTheme.textStyles.body1, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -824,9 +923,12 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
             }
         }
         val importShown = importing || preview != null || importError.isNotEmpty()
+        var importMounted by remember { mutableStateOf(importShown) }
+        if (importShown && !importMounted) importMounted = true
+        if (importMounted) {
         val importAction = rememberPopupAction(importShown)
         FormOverlayDialog(scrollHeader=true, show = importShown, title = "导入指令", onDismissRequest = { if (!importing) importAction.execute { preview = null; importError = "" } },
-            onDismissFinished = importAction::finish) {
+            onDismissFinished = { importAction.finish(); if (!importing && preview == null && importError.isEmpty()) importMounted = false }) {
             // Observe live values in the actual overlay composition. Capturing a completed
             // tuple outside the host can leave the first loading frame retained there.
             val (reading, shownPreview, shownError) = rememberPopupSnapshot(
@@ -841,7 +943,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                             try {
                                 val materialized = CommandTransfer.materialize(ready)
                                 vm.repo.importRules(materialized.rules, materialized.collections, materialized.components, materialized.contextMenus, images=materialized.images, gestures=materialized.gestures)
-                                withContext(Dispatchers.Main) { if(importAlive && preview===ready) { preview=null;importError="" }; vm.notice.value="导入完成" }
+                                withContext(Dispatchers.Main) { if(importAlive && preview===ready) { preview=null;importError="" }; vm.postNotice("导入完成") }
                             } catch(cancelled:CancellationException) { throw cancelled }
                             catch(failure:Exception) { withContext(Dispatchers.Main) {
                                 if(importAlive && preview===ready) {
@@ -869,8 +971,9 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                 }
             }
         }
+        }
         RetainedPopup(displayText) { item,show,finished -> val (title,value) = item; FormOverlayDialog(scrollHeader=true, show = show,title = title,onDismissRequest = { displayText = null },onDismissFinished = finished) {
-            FormDialogBody(actions={TextButton("复制",{ context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(title,value)); displayText = null; vm.notice.value = "已复制" },Modifier.fillMaxWidth())}) {
+            FormDialogBody(actions={TextButton("复制",{ context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(title,value)); displayText = null; vm.postNotice("已复制") },Modifier.fillMaxWidth())}) {
                 androidx.compose.foundation.text.selection.SelectionContainer { Text(value,style = MiuixTheme.textStyles.body2) }
             }
         } }
@@ -883,18 +986,24 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     val colors = MiuixTheme.colorScheme
     val compact = columns >= 3
     val background = lerp(colors.surfaceContainer,accent,if(colors.background.luminance()<.5f) .15f else .09f)
-    val menuEntries = entries()
     var menuOpen by remember(rule.id) { mutableStateOf(false) }
     val active by rememberUpdatedState(LocalEntryActive.current && LocalHukoriContentActive.current)
     var alive by remember { mutableStateOf(true) }
     DisposableEffect(rule.id) { onDispose { alive = false } }
-    val highlight by animateFloatAsState(if(highlighted || selected)1f else 0f, tween(250),label="commandHighlight")
+    val highlightTarget = if (highlighted || selected) 1f else 0f
+    var highlightAnimated by remember(rule.id) { mutableStateOf(highlightTarget > 0f) }
+    if (highlightTarget > 0f && !highlightAnimated) highlightAnimated = true
+    val highlight = if (highlightAnimated) {
+        animateFloatAsState(highlightTarget, tween(250), label = "commandHighlight").value
+    } else 0f
     Card(modifier.fillMaxWidth().testTag("command_tile_${rule.id}").then(if(highlight>0f) Modifier.border(2.dp,accent.copy(alpha=highlight),androidx.compose.foundation.shape.RoundedCornerShape(CardDefaults.CornerRadius)) else Modifier),
         colors = CardDefaults.defaultColors(color = background),insideMargin = PaddingValues(if(compact) 10.dp else 14.dp),
         onClick = open,onLongPress = {menuOpen=true},pressFeedbackType = PressFeedbackType.Sink) {
         @Composable fun badge() {
             if(selectionMode) IconButton(onClick = select) { Checkbox(state = androidx.compose.ui.state.ToggleableState(selected),onClick = null) }
-            else Box(Modifier.size(if(compact)28.dp else 32.dp).background(accent,CircleShape),contentAlignment=Alignment.Center) {
+            else if (isRuleBitmapIcon(rule.icon)) {
+                RuleIconGlyph(rule.icon, tint = accent, size = if (compact) 28.dp else 32.dp)
+            } else Box(Modifier.size(if(compact)28.dp else 32.dp).background(accent,CircleShape),contentAlignment=Alignment.Center) {
                 Icon(ruleIcon(rule.icon),null,Modifier.size(if(compact)18.dp else 20.dp),tint=if(accent.luminance()>.6f)Color.Black else Color.White)
             }
         }
@@ -905,7 +1014,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("command_menu_${rule.id}")) {
                         Icon(AppSymbols.More, "${rule.name} 菜单", Modifier.size(if (compact) 20.dp else 22.dp), tint = colors.onSurfaceVariantActions)
                     }
-                    CommandPopup(menuOpen, { menuOpen = false }, menuEntries, expandAll = true)
+                    CommandPopup(menuOpen, { menuOpen = false }, entries, expandAll = true)
                 }
             }
         }
@@ -913,15 +1022,21 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
         @Composable fun control() {
             if(rule.isCommand) IconButton(onClick = execute,enabled = !selectionMode,
                 modifier = Modifier.semantics { contentDescription = if(run == null) "运行 ${rule.name}" else if(run.unknown) "查看运行状态 ${rule.name}" else "停止运行 ${rule.name}" }) {
-                AnimatedContent(run != null,transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(100)) },label = "execution") { busy ->
-                    if(busy) {
-                        if(run?.unknown == true) Icon(AppSymbols.Info,null,Modifier.size(24.dp),tint = accent)
-                        else Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
-                            InfiniteProgressIndicator(color = colors.error, size = 26.dp, strokeWidth = 2.dp)
-                            Box(Modifier.size(9.dp).background(colors.error, RoundedCornerShape(2.dp)))
+                var everBusy by remember(rule.id) { mutableStateOf(run != null) }
+                if (run != null && !everBusy) everBusy = true
+                if (!everBusy) {
+                    Icon(controlIcon("material:PlayArrow"), null, Modifier.size(24.dp), tint = accent)
+                } else {
+                    AnimatedContent(run != null,transitionSpec = { fadeIn(tween(120)) togetherWith fadeOut(tween(100)) },label = "execution") { busy ->
+                        if(busy) {
+                            if(run?.unknown == true) Icon(AppSymbols.Info,null,Modifier.size(24.dp),tint = accent)
+                            else Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
+                                InfiniteProgressIndicator(color = colors.error, size = 26.dp, strokeWidth = 2.dp)
+                                Box(Modifier.size(9.dp).background(colors.error, RoundedCornerShape(2.dp)))
+                            }
                         }
+                        else Icon(controlIcon("material:PlayArrow"),null,Modifier.size(24.dp),tint = accent)
                     }
-                    else Icon(controlIcon("material:PlayArrow"),null,Modifier.size(24.dp),tint = accent)
                 }
             } else Box(
                 modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
@@ -947,8 +1062,37 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                 if(run?.unknown == true) MetaText("连接中断 / 点击查看状态",modifier = Modifier.padding(top = 4.dp))
             }
         }
-        if(columns == 1) Row(verticalAlignment = Alignment.CenterVertically,horizontalArrangement = Arrangement.spacedBy(10.dp)) { badge(); description(Modifier.weight(1f)); control(); moreButton() }
-        else { Row(Modifier.fillMaxWidth(),verticalAlignment = Alignment.CenterVertically) { badge(); Spacer(Modifier.weight(1f)); control(); moreButton() }; Spacer(Modifier.height(8.dp)); description() }
+        if (columns == 1) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                badge()
+                description(Modifier.weight(1f))
+                control()
+                moreButton()
+            }
+        } else if (compact) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                badge()
+                Spacer(Modifier.weight(1f))
+                moreButton()
+            }
+            Spacer(Modifier.height(6.dp))
+            description()
+            if (!selectionMode) {
+                Spacer(Modifier.height(4.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    control()
+                }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                badge()
+                Spacer(Modifier.weight(1f))
+                control()
+                moreButton()
+            }
+            Spacer(Modifier.height(8.dp))
+            description()
+        }
     }
 }
 
@@ -968,7 +1112,11 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                     EditorField("描述",description,multiline = true) { description = it }
                     Column(Modifier.fillMaxWidth().padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         MetaText("集合颜色")
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        FlowRow(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
                             COLLECTION_COLORS.forEach { (key, label) ->
                                 val swatch = ruleColor(key)
                                 val chosen = color == key
@@ -1004,7 +1152,11 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
     DisposableEffect(Unit) { onDispose { alive = false } }
     fun choose(callback: () -> Unit) { if (alive && active && currentAction === action) action.execute(callback) }
     fun toggleMenu() { if (alive && active) { if (currentExpanded) action.execute(toggle) else toggle() } }
-    val fraction by animateFloatAsState(if(expanded) 1f else 0f,folmeSpring(damping = 1f,response = .3f),label = "addMenu")
+    var everExpanded by remember { mutableStateOf(expanded) }
+    if (expanded && !everExpanded) everExpanded = true
+    val fraction = if (everExpanded) {
+        animateFloatAsState(if(expanded) 1f else 0f,folmeSpring(damping = 1f,response = .3f),label = "addMenu").value
+    } else 0f
     if(fraction > .001f) {
         HukoriMenuBackdrop(source,fraction,Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(MiuixTheme.colorScheme.windowDimming.copy(alpha = .16f*fraction)).clickable(onClick = ::toggleMenu))
@@ -1026,7 +1178,7 @@ internal fun menuItem(text: String, icon: ImageVector, enabled: Boolean = true, 
                 }
             }
         }
-        val fabModifier = if (!expanded) Modifier.noticeObstruction() else Modifier
+        val fabModifier = Modifier.noticeObstruction()
         if (LocalAppearance.current.usesGlass) {
             top.yukonga.miuix.kmp.glass.GlassFloatingActionButton(onClick = ::toggleMenu,
                 modifier = fabModifier,

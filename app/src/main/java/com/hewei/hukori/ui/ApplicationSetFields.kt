@@ -112,7 +112,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
     if(pair==null) {
         HukoriPage("选择应用",back,fixedTitle=true) { padding ->
             Box(Modifier.fillMaxSize().padding(padding),contentAlignment=androidx.compose.ui.Alignment.Center) {
-                if(failure.isBlank())InfiniteProgressIndicator() else HintText(failure,true)
+                if(failure.isBlank())InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) else HintText(failure,true)
             }
         }
     } else NodeInputScope(vm,pair.first) {
@@ -166,9 +166,15 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
     val needle = com.hewei.hukori.store.SearchIndex.fold(query)
     val rawVisible = rememberApplicationSearch(vm, catalog, needle, directoryActive, profile.selected)
     var showSystemApps by rememberSaveable(draft.key) { mutableStateOf(false) }
+    var showSelectedOnly by rememberSaveable(draft.key) { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
-    val visible = remember(rawVisible, showSystemApps, selected, profile.selected) {
-        filterAndSortApplications(rawVisible, showSystemApps) { entry ->
+    val visible = remember(rawVisible, showSystemApps, showSelectedOnly, selected, profile.selected) {
+        filterAndSortApplications(
+            rawVisible,
+            showSystemApps,
+            hasSelection = selected.isNotEmpty(),
+            showSelectedOnly = showSelectedOnly,
+        ) { entry ->
             profile.selectedKey(entry.application.packageName, selected) in selected
         }
     }
@@ -209,6 +215,8 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
             showSystemApps = showSystemApps,
             onToggleSystemApps = { showSystemApps = it },
             enabled = accepts(),
+            showSelectedOnly = showSelectedOnly,
+            onToggleSelectedOnly = { showSelectedOnly = it },
             onSelectAll = if (!multi) null else {
                 {
                     if (accepts()) {

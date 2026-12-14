@@ -128,7 +128,8 @@ object CapabilityRules {
         require(definition.id.matches(Regex("[a-zA-Z0-9_.-]{1,128}")) && definition.version > 0)
         require(definition.name.isNotBlank() && definition.name.length <= 128 && definition.description.length <= 8192)
         require(definition.category.length <= 64 && definition.keywords.size <= 64 && definition.keywords.all { it.length <= 128 })
-        require(definition.icon.length <= 128 && definition.color.length <= 32 && definition.outputs.length <= 8192)
+        val maxIconLength = if (definition.icon.startsWith("data:image/")) 65560 else 128
+        require(definition.icon.length <= maxIconLength && definition.color.length <= 32 && definition.outputs.length <= 8192)
         require(definition.parameters.size <= 32 && definition.parameters.map { it.key }.distinct().size == definition.parameters.size)
         definition.parameters.forEach { p ->
             require(keyPattern.matches(p.key) && p.label.length in 1..128 && p.choices.size <= 128 && p.choices.all{it.length<=256})

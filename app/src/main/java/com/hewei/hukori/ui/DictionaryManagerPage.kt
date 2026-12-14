@@ -99,7 +99,8 @@ internal fun dictionaryKindLabel(kind: DictionaryKind): String = when (kind) {
         refresh++
     }
     val undo = com.hewei.hukori.ui.design.LocalHukoriUndo.current
-    val deleteScope = rememberCoroutineScope()
+    var alive by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) { onDispose { alive = false } }
     var pendingDeletes by remember { mutableStateOf(emptySet<String>()) }
     OverlaySearchList("字典 / $name",query,{query=it},searchLabel="搜索键名",back=back,actions={
         EditorIcon("Add","添加条目",click={editing="" to DictionaryValue(DictionaryKind.STRING)})
@@ -140,15 +141,37 @@ internal fun dictionaryKindLabel(kind: DictionaryKind): String = when (kind) {
                             message = "已删除「$key」",
                             onUndo = { pendingDeletes = pendingDeletes - key },
                             onCommit = {
-                                pendingDeletes = pendingDeletes - key
-                                deleteScope.launch {
-                                    try { saveEntry(key, key, null) } catch (e: CancellationException) { throw e } catch (e: Exception) { failure = e.message.orEmpty() }
+                                // Use ViewModel-scoped IO job so navigating away within the 5s undo window still commits deletion.
+                                vm.work {
+                                    try {
+                                        saveEntry(key, key, null)
+                                    } catch (e: CancellationException) {
+                                        throw e
+                                    } catch (e: Exception) {
+                                        val msg = e.message.orEmpty().ifBlank { "删除「$key」失败" }
+                                        withContext(Dispatchers.Main) {
+                                            if (alive) failure = msg else vm.postNotice(msg)
+                                        }
+                                    } finally {
+                                        withContext(Dispatchers.Main) {
+                                            if (alive) pendingDeletes = pendingDeletes - key
+                                        }
+                                    }
                                 }
                             },
                         )
                     } else {
-                        deleteScope.launch {
-                            try { saveEntry(key, key, null) } catch (e: CancellationException) { throw e } catch (e: Exception) { failure = e.message.orEmpty() }
+                        vm.work {
+                            try {
+                                saveEntry(key, key, null)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                val msg = e.message.orEmpty().ifBlank { "删除「$key」失败" }
+                                withContext(Dispatchers.Main) {
+                                    if (alive) failure = msg else vm.postNotice(msg)
+                                }
+                            }
                         }
                     }
                 })),

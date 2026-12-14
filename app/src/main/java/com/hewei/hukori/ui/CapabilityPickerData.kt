@@ -16,11 +16,9 @@ internal const val PICKER_FAVORITE = "favorite"
 internal fun pickerCategoryKey(category: String) = "category:$category"
 internal data class PickerGroup(val key: String, val title: String, val cards: List<CapabilityCard>)
 
-internal fun pickerSearchFold(raw: String): String =
-    SearchIndex.fold(raw).replace("-", "").replace("_", "")
+internal fun pickerSearchFold(raw: String): String = SearchIndex.normalize(raw)
 
-internal fun pickerSearchTokens(raw: String): List<String> =
-    raw.trim().split(Regex("\\s+")).map(::pickerSearchFold).filter(String::isNotEmpty)
+internal fun pickerSearchTokens(raw: String): List<String> = SearchIndex.tokens(raw)
 
 /** Only metadata is cached. The selected immutable definition is resolved separately. */
 internal class PickerCatalog(val generation: Long, cards: List<CapabilityCard>) {

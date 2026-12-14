@@ -3,6 +3,11 @@
     <FrameLayout android:id="@+id/contentContainer" android:layout_width="match_parent" android:layout_height="match_parent">
         <com.google.android.material.imageview.ShapeableImageView android:id="@+id/imageView" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
         <TextView android:id="@+id/textView" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:textSize="16sp" android:visibility="gone" />
+        <FrameLayout android:id="@+id/dockedBadgeContainer" android:layout_width="20dp" android:layout_height="match_parent" android:visibility="gone">
+            <com.google.android.material.imageview.ShapeableImageView android:id="@+id/dockedThumbView" android:layout_width="14dp" android:layout_height="34dp" android:layout_gravity="center" android:scaleType="centerCrop" android:visibility="gone" />
+            <TextView android:id="@+id/dockedTextBadge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:gravity="center" android:maxLines="1" android:textSize="11sp" android:textStyle="bold" android:visibility="gone" />
+        </FrameLayout>
+        <View android:id="@+id/resizeCornerHint" android:layout_width="match_parent" android:layout_height="match_parent" android:clickable="false" android:focusable="false" />
         <View android:id="@+id/resizeIndicator" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/hukori_tools_picture_floating_resize_border" android:visibility="gone" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

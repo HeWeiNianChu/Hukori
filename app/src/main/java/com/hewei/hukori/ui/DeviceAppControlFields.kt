@@ -18,10 +18,17 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
         ParameterInputs(definition.parameters.filter { it.key in keys }, values, DeviceAppControls::label, change)
     }
     @Composable fun packages(key: String) {
-        val names = text(key).lines().filter(String::isNotBlank)
+        val excluding = key == "excludedPackages"
+        val setKey = if (excluding) "excludedApplicationSetIds" else com.hewei.hukori.model.ApplicationPackageTargets.SET_IDS
+        val summary = if (provider in DeviceAppControls.batchActions) {
+            applicationTargetSummary(effective, key, setKey)
+        } else {
+            val names = text(key).lines().filter(String::isNotBlank)
+            when (names.size) { 0 -> if (provider == DeviceAppControls.VPN) "任意应用" else "从已安装应用中选择"; 1 -> names.first(); else -> "已选择 ${names.size} 个应用" }
+        }
         FormPreferences { PreferenceSurface {
-            ArrowPreference(title = if (key == "excludedPackages") "选择排除应用" else "选择应用",
-                summary = when (names.size) { 0 -> if (provider == DeviceAppControls.VPN) "任意应用" else "从已安装应用中选择"; 1 -> names.first(); else -> "已选择 ${names.size} 个应用" },
+            ArrowPreference(title = if (excluding) "选择排除应用" else "选择应用",
+                summary = summary,
                 modifier = androidx.compose.ui.Modifier.formPreferenceInteraction(), onClick = { open(editKey) })
         } }
         inputs(key)

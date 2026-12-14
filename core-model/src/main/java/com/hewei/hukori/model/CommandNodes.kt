@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.encodeToJsonElement
 import java.util.UUID
@@ -217,6 +218,7 @@ private fun summarizeEffectiveNode(effective: ScriptNode, definition: Capability
             provider == SystemControls.BRIGHTNESS_MATCH -> "亮度 ${cmpLabel(vals.str("compare", "GE"))} ${vals.str("value", "50")}%"
             provider == SystemControls.AUTO_MATCH -> "自动亮度 ${stateLabel(vals.str("state", "ON"))}"
             provider == SystemControls.VOLUME -> "${streamLabel(vals.str("stream", "MUSIC"))} ${vals.str("value", "50")}${if (vals.str("unit", "PERCENT") == "PERCENT") "%" else ""}"
+            provider == SystemControls.VOLUME_MATCH -> "${streamLabel(vals.str("stream", "MUSIC"))} ${cmpLabel(vals.str("compare", "GE"))} ${vals.str("value", "50")}${if (vals.str("unit", "PERCENT") == "PERCENT") "%" else ""}"
             provider == SystemControls.ADJUST -> "${streamLabel(vals.str("stream", "MUSIC"))} ${opLabel(vals.str("direction", "INCREASE"))} ${vals.str("steps", "1")} 档"
             provider == SystemControls.MUTE -> "${streamLabel(vals.str("stream", "MUSIC"))} ${opLabel(vals.str("operation", "TOGGLE"))}"
             provider == SystemControls.MUTE_MATCH -> "${streamLabel(vals.str("stream", "MUSIC"))} ${if (vals.str("state", "ON") == "ON") "已静音" else "未静音"}"
@@ -285,6 +287,120 @@ private fun summarizeEffectiveNode(effective: ScriptNode, definition: Capability
                 listOf(vals.str("name"), vals.str("applicationSetId"), summarizeTargets(vals)).filter(String::isNotBlank).joinToString(" / ")
             }
             provider == TriggerTags.CONDITION -> vals.str("tags").lines().map(String::trim).filter(String::isNotEmpty).take(3).joinToString("、")
+            provider in SystemBars.providers -> runCatching {
+                val s = SystemBars.spec(SystemBars.parse(effective, deferred = true))
+                buildList {
+                    add("屏幕 ${s.displayId}")
+                    if (provider in SystemBars.hideActions) {
+                        if (s.hideWithKeyboard) add("含键盘")
+                        if (s.hideOnLockscreen) add("含锁屏")
+                        if (s.hideWithNotifications) add("含通知栏")
+                        if (provider == SystemBars.STATUS_HIDE) add(if (s.cutout == SystemBarCutout.EXTEND) "延伸刘海" else "避让刘海")
+                    }
+                }.joinToString(" / ")
+            }.getOrDefault("屏幕 ${vals.str("displayId", "0")}")
+            provider in NotificationPanels.providers -> ""
+            provider == NotificationHiding.HIDE -> {
+                val filters = listOf(
+                    vals.str("packageName").lines().firstOrNull(String::isNotBlank).orEmpty(),
+                    vals.str("title").lines().firstOrNull(String::isNotBlank).orEmpty(),
+                    vals.str("text").lines().firstOrNull(String::isNotBlank).orEmpty(),
+                    vals.str("hideId"),
+                ).filter(String::isNotBlank).joinToString(" / ").ifBlank { "全部通知" }
+                val flags = buildList {
+                    if ((vals["persistent"] as? JsonPrimitive)?.booleanOrNull == true) add("重启保持")
+                    if (vals.str("alerting") == "SILENCE") add("静音")
+                }
+                (listOf(filters) + flags).joinToString(" / ")
+            }
+            provider == NotificationHiding.RESTORE -> {
+                if (vals.str("restoreScope", "ID") == "ALL") "全部隐藏规则"
+                else vals.str("hideId").ifBlank { "指定隐藏标识" }
+            }
+            provider == DeviceInteractions.OPEN -> vals.str("uri").take(48)
+            provider == DeviceInteractions.WRITE -> {
+                if (vals.str("type", "TEXT") == "IMAGE") "图片 / ${vals.str("image").substringAfterLast('/').take(32)}"
+                else "文字 / ${vals.str("text").take(40)}"
+            }
+            provider == DeviceInteractions.READ -> ""
+            provider == DeviceInteractions.KEY -> {
+                val keyName = if (vals.str("key", "BACK") == "CUSTOM") "KeyCode ${vals.str("keyCode", "4")}"
+                else DeviceInteractions.label("key", vals.str("key", "BACK"))
+                "$keyName / ${DeviceInteractions.label("press", vals.str("press", "SINGLE"))}"
+            }
+            provider == DeviceInteractions.VIBRATE -> {
+                if (vals.str("mode", "ONCE") == "WAVEFORM") "波形 ${vals.str("pattern").take(32)}"
+                else "${vals.str("durationMs", "200")} 毫秒"
+            }
+            provider == DeviceInteractions.SPEAK -> listOf(streamLabel(vals.str("stream", "MUSIC")), vals.str("text").take(40)).filter(String::isNotBlank).joinToString(" / ")
+            provider == DeviceInteractions.MEDIA -> {
+                val op = DeviceInteractions.label("operation", vals.str("operation", "PLAY"))
+                val target = if (vals.str("target", "CURRENT") == "APP") vals.str("packageName").ifBlank { "指定应用" } else "当前系统媒体"
+                "$op / $target"
+            }
+            provider == DeviceInteractions.CLIP_STATE -> DeviceInteractions.label("state", vals.str("state", "HAS_CONTENT"))
+            provider == DeviceInteractions.CLIP_TYPE -> "包含 ${DeviceInteractions.label("type", vals.str("type", "TEXT"))}"
+            provider == DeviceInteractions.CLIP_TEXT -> {
+                val mode = TextCapabilities.label(vals.str("textMode", "CONTAINS"))
+                val first = vals.str("text").lines().firstOrNull(String::isNotBlank)?.take(36).orEmpty().ifBlank { "任意文字" }
+                "$mode / $first"
+            }
+            provider == TextCapabilities.PROCESS -> buildList {
+                if ((vals["trimSpace"] as? JsonPrimitive)?.booleanOrNull == true) add("去空白")
+                val max = vals.str("maxLength", "0")
+                if (max.isNotBlank() && max != "0") add("截断 $max")
+                if ((vals["toPinyin"] as? JsonPrimitive)?.booleanOrNull == true) add("转拼音")
+                val c = vals.str("case", "NONE")
+                if (c != "NONE") add(TextCapabilities.label(c))
+            }.joinToString(" / ").ifBlank { vals.str("text").take(36) }
+            provider == TextCapabilities.REGEX_MATCH || provider == TextCapabilities.REGEX_CONDITION -> {
+                listOf(TextCapabilities.label(vals.str("mode", "CONTAINS")), vals.str("pattern").take(36)).filter(String::isNotBlank).joinToString(" / ")
+            }
+            provider == TextCapabilities.REGEX_REPLACE -> {
+                val pat = vals.str("pattern").take(24)
+                val rep = vals.str("replacement").take(24)
+                if (pat.isNotBlank()) "$pat -> $rep" else rep
+            }
+            provider == CommandControls.ENABLED -> "${opLabel(vals.str("operation", "ENABLE"))} / ${vals.str("ruleId").ifBlank { "未选择指令" }}"
+            provider == CommandControls.STOP_RULE -> vals.str("ruleId").ifBlank { "未选择指令" }
+            provider == CommandControls.STOP_ALL -> "取消全部运行中实例"
+            provider == ScreenTimeControls.READ -> if (vals.str("mode", "CONTINUOUS") == "BOOT_TOTAL") "本次开机累计" else "当前连续亮屏"
+            provider == ScreenTimeControls.MATCH -> "连续亮屏 ≥ ${vals.str("seconds", "30")} 秒"
+            provider == QuickSettingsTiles.STATE -> {
+                val st = when (vals.str("state", "ACTIVE")) {
+                    "ACTIVE" -> "已激活"
+                    "INACTIVE" -> "未激活"
+                    else -> "不可用"
+                }
+                "${vals.str("tileSpec").ifBlank { "未填写磁贴" }} / $st"
+            }
+            provider == QuickSettingsTiles.CLICK -> vals.str("tileSpec").ifBlank { "未填写磁贴" }
+            provider == ShareContent.ID -> listOf(
+                vals.str("title"),
+                vals.str("text").take(32),
+                vals.str("attachments").lines().count(String::isNotBlank).takeIf { it > 0 }?.let { "$it 个附件" }.orEmpty(),
+            ).filter(String::isNotBlank).joinToString(" / ")
+            provider == DeviceCapabilities.SCREEN_CONTROL -> "${DeviceCapabilities.label("scope", vals.str("scope", "MAIN"))} / ${DeviceCapabilities.label("operation", vals.str("operation", "ENABLE"))}"
+            provider == DeviceCapabilities.SCREEN_MATCH -> "${DeviceCapabilities.label("scope", vals.str("scope", "MAIN"))} / ${DeviceCapabilities.label("state", vals.str("state", "ON"))}"
+            provider == DeviceCapabilities.TOUCH_READ -> "${DeviceCapabilities.label("source", vals.str("source", "DISPATCHED"))} / ${DeviceCapabilities.label("unit", vals.str("unit", "MILLISECONDS"))}"
+            provider == DeviceCapabilities.TOUCH_MATCH -> "${DeviceCapabilities.label("comparison", vals.str("comparison", "GE"))} ${vals.str("threshold", "5")} ${DeviceCapabilities.label("unit", vals.str("unit", "MILLISECONDS"))}"
+            provider in ScreenToolActions.providers -> runCatching {
+                val s = ScreenToolActions.parse(effective)
+                listOf(
+                    if (s.host == ScreenToolHost.APPLICATION) "应用窗口" else "系统窗口",
+                    if (provider == ScreenToolActions.DRAWBOARD) (if (s.canvas == ScreenToolCanvas.FROZEN) "冻结画板" else "实时画板") else "",
+                    if (s.completion == ScreenToolCompletion.SHOWN) "显示即继续" else "完成后继续",
+                ).filter(String::isNotBlank).joinToString(" / ")
+            }.getOrDefault("屏幕工具")
+            provider == AppInfoAction.PROVIDER -> runCatching {
+                val s = AppInfoAction.parse(effective)
+                val target = when (s.target) {
+                    AppInfoTarget.FOREGROUND -> "前台应用"
+                    AppInfoTarget.APP_NAME -> s.query.ifBlank { "按应用名" }
+                    AppInfoTarget.PACKAGE_NAME -> s.query.ifBlank { "按包名" }
+                }
+                "$target / ${s.groups.size} 组字段"
+            }.getOrDefault("应用信息")
             else -> {
                 val configured = vals.entries
                     .filter { (k, v) -> k != "spec" && v.scalarText().isNotBlank() }
@@ -295,6 +411,44 @@ private fun summarizeEffectiveNode(effective: ScriptNode, definition: Capability
             }
         }
     }.getOrDefault("")
+}
+
+private val triggerAuthLabels = mapOf("PASSWORD" to "密码（文字密码）", "PIN" to "PIN（数字密码）", "PATTERN" to "图案", "FINGERPRINT" to "指纹", "FACE" to "面部")
+private val triggerResultLabels = mapOf("SUCCESS" to "验证成功", "FAILURE" to "验证失败")
+private val triggerChangeLabels = mapOf("SET" to "首次设置", "CHANGE" to "修改或切换类型", "REMOVE" to "移除")
+
+fun TriggerSpec.displaySummary(): String {
+    val effectiveSpec = this
+    return (when (effectiveSpec.provider) {
+    Providers.AUTHENTICATION -> effectiveSpec.authentication.methods.joinToString("、") { triggerAuthLabels[it] ?: it } + " / " +
+        effectiveSpec.authentication.results.joinToString("、") { triggerResultLabels[it] ?: it } +
+        (effectiveSpec.authentication.failureThreshold?.takeIf { "FAILURE" in effectiveSpec.authentication.results }?.let { " / 连续失败 $it 次" } ?: "")
+    Providers.CREDENTIAL -> effectiveSpec.credential.changes.joinToString("、") { triggerChangeLabels[it] ?: it }
+    ScreenContent.WATCH -> ScreenContent.summary(effectiveSpec)
+    in TimeTriggers.ids -> TimeTriggers.summary(effectiveSpec)
+    in ApplicationTriggers.ids -> ApplicationTriggers.summary(effectiveSpec)
+    in StateTriggers.ids -> StateTriggers.summary(effectiveSpec)
+    in DeviceTriggers.ids -> DeviceTriggers.summary(effectiveSpec)
+    in TelephonyTriggers.ids -> TelephonyTriggers.summary(effectiveSpec)
+    in ExternalTriggers.ids -> ExternalTriggers.summary(effectiveSpec)
+    in FileMediaTriggers.ids -> FileMediaTriggers.summary(effectiveSpec)
+    ScreenshotTriggers.ID -> ScreenshotTriggers.summary(effectiveSpec)
+    in KeyTriggers.ids -> KeyTriggers.summary(effectiveSpec)
+    VariableTriggers.ID -> VariableTriggers.name(effectiveSpec).ifEmpty { "任意全局变量" }
+    NfcTriggers.ID -> (effectiveSpec.configuration["uid"] as? JsonPrimitive)?.content.orEmpty().ifEmpty { "任意 NFC 标签" }
+    TouchIdleTriggers.ID -> TouchIdleTriggers.summary(effectiveSpec)
+    in ScreenTriggers.ids -> ScreenTriggers.summary(effectiveSpec)
+    Providers.BROADCAST -> (if (effectiveSpec.broadcast.mode == BroadcastMode.RECEIVER) "普通接收" else "高权限监听") + " / " +
+        TriggerTextMatching.effective(effectiveSpec, "action").patterns.filter(String::isNotBlank).joinToString("、")
+            .ifEmpty { if (effectiveSpec.broadcast.mode == BroadcastMode.RECEIVER) "待填写 Action" else "任意广播" }
+    Providers.SETTING -> "${effectiveSpec.setting.namespace} / ${effectiveSpec.setting.key}"
+    else -> listOf(effectiveSpec.hook?.className.orEmpty(), effectiveSpec.hook?.methodName.orEmpty()).filter(String::isNotBlank).joinToString(" / ").ifBlank { effectiveSpec.provider }
+}) + effectiveSpec.textMatchers.entries.filter { (key, match) ->
+    !(effectiveSpec.provider == Providers.BROADCAST && key == "action") && match.patterns.any(String::isNotBlank)
+}.joinToString(separator = "", prefix = "") { (key, match) ->
+    val label = TriggerTextMatching.fields(effectiveSpec.provider).find { it.key == key }?.label ?: key
+    " / $label：${match.patterns.filter(String::isNotBlank).joinToString(" / ").take(96)}"
+}
 }
 
 @Serializable
@@ -342,13 +496,7 @@ data class NodeFragment(val kind: CapabilityKind, val node: ScriptNode? = null, 
             } else {
                 t.spec
             }
-            return when {
-                effectiveSpec.provider == VariableTriggers.ID -> VariableTriggers.name(effectiveSpec).ifEmpty { "任意全局变量" }
-                effectiveSpec.provider == NfcTriggers.ID -> (effectiveSpec.configuration["uid"] as? JsonPrimitive)?.content.orEmpty().ifEmpty { "任意 NFC 标签" }
-                effectiveSpec.provider in ExternalTriggers.ids -> ExternalTriggers.summary(effectiveSpec)
-                effectiveSpec.hook != null -> "${effectiveSpec.hook.className} / ${effectiveSpec.hook.methodName}"
-                else -> effectiveSpec.provider
-            }
+            return effectiveSpec.displaySummary()
         }
         val n = requireNotNull(node)
         val def = definition ?: builtinDefinition()

@@ -71,7 +71,32 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
         }){dictionary=null;refresh++}
     } else {
     val undo = com.hewei.hukori.ui.design.LocalHukoriUndo.current
-    var pendingDeletes by remember { mutableStateOf(emptySet<String>()) }
+    val pendingDeleteKeys by vm.pendingDeleteVariableKeys.collectAsState()
+    fun pendingKey(name: String) = "$owner:$name"
+    fun openDictionaryAttributes(name: String, value: VariableValue, info: VariableInfo?) {
+        if (!stored || !value.isSet || value.dictionary != null) {
+            editing = name to value
+            return
+        }
+        if ((info?.objectCount ?: 0) > 0) {
+            vm.postNotice("包含运行中对象实例的字典请先清理对象后再编辑属性")
+            return
+        }
+        vm.work {
+            val entries = linkedMapOf<String, DictionaryValue>()
+            var cursor = ""
+            var expectedRevision = info?.revision
+            do {
+                val reply = vm.repo.variableRequest(VariableRequest("dictionary.entries", owner, name, after = cursor))
+                check(expectedRevision == null || expectedRevision == reply.revision) { "字典已改变，请刷新后重试" }
+                expectedRevision = reply.revision
+                entries += reply.entries
+                cursor = reply.next
+            } while (cursor.isNotEmpty())
+            val fullValue = value.copy(dictionary = DictionaryValue(DictionaryKind.DICTIONARY, entries = entries))
+            withContext(Dispatchers.Main) { editing = name to fullValue }
+        }
+    }
     OverlaySearchList(if(draft==null)"全局变量" else "指令参数",query,{query=it},searchLabel="搜索名称或内容",back=back,actions={
         EditorIcon("Add",if(draft==null)"添加变量" else "添加参数",click={editing="" to VariableValue()})
     }, overlay = {
@@ -99,7 +124,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
         if(loading)item{LoadingPlaceholder()}
         if(failure.isNotBlank())item{HintText(failure,true)}
         val visibleEntries = page.values.filter {
-            it.key !in pendingDeletes && (activeQuery.isBlank() || it.key.contains(activeQuery, true) || (!it.value.secret && it.value.type != VariableType.DICTIONARY && formatVariablePreview(it.value, page.info[it.key]).contains(activeQuery, true)))
+            pendingKey(it.key) !in pendingDeleteKeys && (activeQuery.isBlank() || it.key.contains(activeQuery, true) || (!it.value.secret && it.value.type != VariableType.DICTIONARY && formatVariablePreview(it.value, page.info[it.key]).contains(activeQuery, true)))
         }
         if (!loading && failure.isBlank() && visibleEntries.isEmpty()) {
             item {
@@ -121,6 +146,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
                         if (value.type == VariableType.DICTIONARY) dictionary = name else editing = name to value
                     })
                     if (value.type == VariableType.DICTIONARY) {
+                        add(menuItem("编辑属性", AppSymbols.Settings) { openDictionaryAttributes(name, value, info) })
                         add(menuItem("重命名", AppSymbols.Replace) { renaming = name })
                     }
                     add(menuItem("清空值", AppSymbols.Clear) { clearing = name })
@@ -138,13 +164,23 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
                                 }
                             })
                         } else if (undo != null) {
-                            pendingDeletes = pendingDeletes + name
+                            val key = pendingKey(name)
+                            val expectedRevision = page.info[name]?.revision
+                            vm.pendingDeleteVariableKeys.value = vm.pendingDeleteVariableKeys.value + key
                             undo.showUndo(
                                 message = "已删除「$name」",
-                                onUndo = { pendingDeletes = pendingDeletes - name },
+                                onUndo = { vm.pendingDeleteVariableKeys.value = vm.pendingDeleteVariableKeys.value - key },
                                 onCommit = {
-                                    pendingDeletes = pendingDeletes - name
-                                    mutate("delete", name)
+                                    vm.work {
+                                        try {
+                                            if (stored) {
+                                                vm.repo.variableRequest(VariableRequest("delete", owner, name, expectedRevision = expectedRevision))
+                                            }
+                                            withContext(Dispatchers.Main) { refresh++ }
+                                        } finally {
+                                            vm.pendingDeleteVariableKeys.value = vm.pendingDeleteVariableKeys.value - key
+                                        }
+                                    }
                                 },
                             )
                         } else {
@@ -157,7 +193,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
                 BasicComponent(
                     title = name,
                     summary = buildString {
-                        append(VariableKind.of(value).label)
+                        append(variableKindDisplayName(VariableKind.of(value)))
                         append(if (value.isSet) " / 已赋值" else " / 未赋值")
                         if (value.secret) append(" / 敏感")
                         if (info != null) append(if (info.saved) " / 已保存" else " / 待保存")
@@ -237,6 +273,17 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
     }
     }
     }
+}
+
+internal fun variableKindDisplayName(kind: VariableKind): String = when (kind) {
+    VariableKind.STRING -> "文本"
+    VariableKind.STRING_LIST -> "文本列表"
+    VariableKind.INT -> "整数"
+    VariableKind.INT_LIST -> "整数列表"
+    VariableKind.BOOLEAN -> "布尔"
+    VariableKind.BOOLEAN_LIST -> "布尔列表"
+    VariableKind.OBJECT -> "对象"
+    VariableKind.DICTIONARY -> "字典"
 }
 
 internal fun formatVariablePreview(value: VariableValue, info: VariableInfo?): String = when {

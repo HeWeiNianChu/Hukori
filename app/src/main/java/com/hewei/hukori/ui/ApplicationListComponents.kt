@@ -10,6 +10,7 @@ package com.hewei.hukori.ui
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -53,7 +54,11 @@ import com.hewei.hukori.model.ApplicationSetCapabilities
 import com.hewei.hukori.ui.design.AppSymbols
 import com.hewei.hukori.ui.design.HukoriIconDropdownMenu
 import com.hewei.hukori.ui.design.LocalAppearance
+import com.hewei.hukori.ui.design.LocalInTopAppBarBottomContent
+import com.hewei.hukori.ui.design.LocalTopBarContentScrolled
+import com.hewei.hukori.ui.design.glassBackdrop
 import com.hewei.hukori.ui.design.glassEffectsActive
+import com.hewei.hukori.ui.design.glassStroke
 import com.hewei.hukori.ui.design.hukoriMainPagerGestureOwner
 import com.hewei.hukori.ui.design.hukoriMenuItem
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
@@ -74,6 +79,7 @@ import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRow
 import top.yukonga.miuix.kmp.glass.GlassSegmentedTabRowDefaults
 import top.yukonga.miuix.kmp.glass.GlassTabRowDefaults
+import top.yukonga.miuix.kmp.material.GlassShadows
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
@@ -155,7 +161,7 @@ internal fun ApplicationListCountHeader(
     modifier: Modifier = Modifier,
     hiddenSystemSelectedCount: Int = 0,
 ) {
-    val systemNote = if (hiddenSystemSelectedCount > 0) "，含 $hiddenSystemSelectedCount 个系统应用" else ""
+    val systemNote = if (hiddenSystemSelectedCount > 0) "，另含 $hiddenSystemSelectedCount 个已选系统应用" else ""
     SmallTitle(
         text = "应用列表（已选 $selectedCount / 共 $totalCount$systemNote）",
         modifier = modifier,
@@ -171,7 +177,17 @@ internal fun builtinApplicationSetIcon(id: String): ImageVector = when (id) {
     else -> AppSymbols.FolderFill
 }
 
-/** Shared Glass / Ordinary segmented tab row matching the clipboard pill transition. */
+/**
+ * Shared Glass / Ordinary segmented tab row.
+ *
+ * Defaults to Miuix's native track height ([GlassSegmentedTabRowDefaults.Height]) and typography
+ * so general callers (such as the global clipboard) keep standard proportions unless a screen
+ * explicitly opts into a taller picker bar ([height] / [enlargedLabels]).
+ *
+ * Floating Glass material, bloom stroke and shadow only activate while content is actively
+ * scrolling beneath a pinned top-bar slot (`surfaceAlpha = 0f` at rest or outside top-bar chrome),
+ * matching Miuix's official IconPage / GlassPage and TopBarIconButton behavior.
+ */
 @Composable
 internal fun HukoriSegmentedTabRow(
     labels: List<String>,
@@ -179,15 +195,22 @@ internal fun HukoriSegmentedTabRow(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
     tagPrefix: String = "segmented_tab",
+    height: Dp = GlassSegmentedTabRowDefaults.Height,
+    enlargedLabels: Boolean = false,
+    contentScrolled: Boolean? = null,
 ) {
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
     val baseTextStyles = MiuixTheme.textStyles
-    val tabTextStyles = remember(baseTextStyles) {
-        baseTextStyles.copy(
-            body2 = baseTextStyles.body2.copy(fontSize = 15.5.sp),
-            subtitle = baseTextStyles.subtitle.copy(fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold),
-        )
+    val tabTextStyles = remember(baseTextStyles, enlargedLabels) {
+        if (enlargedLabels) {
+            baseTextStyles.copy(
+                body2 = baseTextStyles.body2.copy(fontSize = 15.5.sp),
+                subtitle = baseTextStyles.subtitle.copy(fontSize = 16.5.sp, fontWeight = FontWeight.SemiBold),
+            )
+        } else {
+            baseTextStyles
+        }
     }
     val body = tabTextStyles.body2
     val selectedText = tabTextStyles.subtitle
@@ -200,7 +223,7 @@ internal fun HukoriSegmentedTabRow(
         IntSize(sizes.maxOf { it.width }, sizes.maxOf { it.height })
     }
     val widestLabel = with(density) { labelSize.width.toDp() }
-    val segmentedHeight = 46.dp
+    val segmentedHeight = height
     val scrollableHeight = maxOf(
         segmentedHeight,
         GlassTabRowDefaults.Height,
@@ -209,21 +232,32 @@ internal fun HukoriSegmentedTabRow(
     val requiredWidth = (widestLabel + GlassSegmentedTabRowDefaults.TabPaddingHorizontal * 2) * labels.size +
         GlassSegmentedTabRowDefaults.TrackPadding * 2 + GlassSegmentedTabRowDefaults.TabGap * (labels.size - 1)
     val tabList = rememberLazyListState()
-    MiuixTheme(colors = MiuixTheme.colorScheme, textStyles = tabTextStyles) {
+    val inTopBar = LocalInTopAppBarBottomContent.current
+    val isScrolled = contentScrolled ?: if (inTopBar) LocalTopBarContentScrolled.current else false
+    val effectsActive = glassEffectsActive()
+    val tabSurfaceAlpha = if (inTopBar && isScrolled && effectsActive) 1f else 0f
+    val tabShadow = if (Build.VERSION.SDK_INT >= 33) {
+        GlassShadows.Float
+    } else {
+        GlassShadows.Float.takeIf { inTopBar && isScrolled }
+    }
+    val tabContent: @Composable () -> Unit = {
         BoxWithConstraints(modifier.fillMaxWidth().testTag(tagPrefix).hukoriMainPagerGestureOwner()) {
             val fitsSegments = maxWidth >= requiredWidth
             if (LocalAppearance.current.usesGlass) {
-                val source = rememberLayerBackdrop()
-                Box(Modifier.fillMaxWidth()) {
-                    Box(Modifier.matchParentSize().layerBackdrop(source).background(MiuixTheme.colorScheme.surface))
+                if (inTopBar) {
+                    val headerBackdrop = glassBackdrop()
+                    val fallbackBackdrop = rememberLayerBackdrop()
                     if (fitsSegments) {
                         GlassSegmentedTabRow(
                             tabs = labels,
                             selectedIndex = selected,
                             onSelect = onSelect,
-                            backdrop = source,
+                            backdrop = headerBackdrop ?: fallbackBackdrop,
                             height = segmentedHeight,
-                            surfaceAlpha = if (glassEffectsActive()) 1f else 0f,
+                            surfaceAlpha = tabSurfaceAlpha,
+                            stroke = glassStroke(GlassSegmentedTabRowDefaults.stroke()),
+                            shadow = tabShadow,
                             modifier = Modifier.fillMaxWidth().testTag("${tagPrefix}_glass"),
                         )
                     } else {
@@ -232,24 +266,66 @@ internal fun HukoriSegmentedTabRow(
                             selectedIndex = selected,
                             onSelect = onSelect,
                             height = scrollableHeight,
-                            backdrop = source.takeIf { glassEffectsActive() },
+                            backdrop = headerBackdrop,
+                            surfaceAlpha = tabSurfaceAlpha,
+                            stroke = glassStroke(GlassTabRowDefaults.stroke()),
+                            shadow = tabShadow,
                             modifier = Modifier.fillMaxWidth().testTag("${tagPrefix}_glass_scrollable"),
                         )
+                    }
+                } else {
+                    // Outside AdaptiveTopAppBar, capture only an opaque sibling so the row never
+                    // forms a RenderNode cycle and always stays in its clean resting state.
+                    val source = rememberLayerBackdrop()
+                    Box(Modifier.fillMaxWidth()) {
+                        Box(Modifier.matchParentSize().layerBackdrop(source).background(MiuixTheme.colorScheme.surface))
+                        if (fitsSegments) {
+                            GlassSegmentedTabRow(
+                                tabs = labels,
+                                selectedIndex = selected,
+                                onSelect = onSelect,
+                                backdrop = source,
+                                height = segmentedHeight,
+                                surfaceAlpha = 0f,
+                                stroke = glassStroke(GlassSegmentedTabRowDefaults.stroke()),
+                                shadow = tabShadow,
+                                modifier = Modifier.fillMaxWidth().testTag("${tagPrefix}_glass"),
+                            )
+                        } else {
+                            GlassScrollableTabRow(
+                                tabs = labels,
+                                selectedIndex = selected,
+                                onSelect = onSelect,
+                                height = scrollableHeight,
+                                backdrop = source.takeIf { effectsActive },
+                                surfaceAlpha = 0f,
+                                stroke = glassStroke(GlassTabRowDefaults.stroke()),
+                                shadow = tabShadow,
+                                modifier = Modifier.fillMaxWidth().testTag("${tagPrefix}_glass_scrollable"),
+                            )
+                        }
                     }
                 }
             } else {
                 val minimum = maxOf(TabRowDefaults.TabRowWithContourMinWidth, widestLabel + 16.dp)
+                val contourHeight = maxOf(TabRowDefaults.TabRowWithContourHeight, segmentedHeight)
                 TabRowWithContour(
                     tabs = labels,
                     selectedTabIndex = selected,
                     onTabSelected = onSelect,
                     minWidth = minimum,
                     maxWidth = maxOf(minimum, TabRowDefaults.TabRowWithContourMaxWidth),
+                    height = contourHeight,
                     listState = tabList,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = segmentedHeight).testTag("${tagPrefix}_contour"),
+                    modifier = Modifier.fillMaxWidth().testTag("${tagPrefix}_contour"),
                 )
             }
         }
+    }
+    if (enlargedLabels) {
+        MiuixTheme(colors = MiuixTheme.colorScheme, textStyles = tabTextStyles, content = tabContent)
+    } else {
+        tabContent()
     }
 }
 

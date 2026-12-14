@@ -81,7 +81,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
     fun exit() { if(saving)return; if (editSession.modified) editSession.confirmExit.value = true else vm.work { editSession.discard(); kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) { back() } } }
-    LiveEditBackHandler(editSession.working, { editSession.modified }, busy = saving) { exit() }
+    var orderingKind by rememberSaveable(key) { mutableStateOf<CapabilityKind?>(null) }
+    if (orderingKind == null) {
+        LiveEditBackHandler(editSession.working, { editSession.modified }, busy = saving) { exit() }
+    }
     val owner = LocalLifecycleOwner.current
     val lifecycle by owner.lifecycle.currentStateAsState()
     DisposableEffect(editSession, owner) {
@@ -121,7 +124,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
     var lastRunSubmittedAt by remember(key) { mutableLongStateOf(0L) }
     var lastRunActionsOnly by remember(key) { mutableStateOf(true) }
     var dismissedRecordId by remember(key) { mutableStateOf("") }
-    var orderingKind by rememberSaveable(key) { mutableStateOf<CapabilityKind?>(null) }
     val isRunning = running[rule.id] != null
     val latestTestRecord = remember(records, rule.id, lastRunSubmittedAt, dismissedRecordId) {
         if (lastRunSubmittedAt <= 0L) null
@@ -155,32 +157,35 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
     }
     val activeOrdering = orderingKind
     if (activeOrdering != null) {
-        val orderRows = when (activeOrdering) {
-            CapabilityKind.TRIGGER -> rule.triggerInstances().map { t ->
-                val f = NodeFragment(CapabilityKind.TRIGGER, trigger = t)
-                ManagedRow(t.id, nodeTitle(f, vm), f.configuredSummary(t.component?.let(vm.repo::cachedCapability)), t.enabled)
+        androidx.activity.compose.BackHandler(enabled = true) { orderingKind = null }
+        val initialRows = remember(activeOrdering, rule) {
+            when (activeOrdering) {
+                CapabilityKind.TRIGGER -> rule.triggerInstances().map { t ->
+                    val f = NodeFragment(CapabilityKind.TRIGGER, trigger = t)
+                    ManagedRow(t.id, nodeTitle(f, vm), f.configuredSummary(t.component?.let(vm.repo::cachedCapability)), t.enabled)
+                }
+                CapabilityKind.CONDITION -> rule.conditions.map { n ->
+                    val f = NodeFragment(CapabilityKind.CONDITION, node = n)
+                    ManagedRow(n.id, nodeTitle(f, vm), f.configuredSummary(n.component?.let(vm.repo::cachedCapability)), n.enabled, n.invert)
+                }
+                CapabilityKind.ACTION -> rule.actions.map { n ->
+                    val f = NodeFragment(CapabilityKind.ACTION, node = n)
+                    ManagedRow(n.id, nodeTitle(f, vm), f.configuredSummary(n.component?.let(vm.repo::cachedCapability)), n.enabled)
+                }
             }
-            CapabilityKind.CONDITION -> rule.conditions.map { n ->
-                val f = NodeFragment(CapabilityKind.CONDITION, node = n)
-                ManagedRow(n.id, nodeTitle(f, vm), f.configuredSummary(n.component?.let(vm.repo::cachedCapability)), n.enabled, n.invert)
-            }
-            CapabilityKind.ACTION -> rule.actions.map { n ->
-                val f = NodeFragment(CapabilityKind.ACTION, node = n)
-                ManagedRow(n.id, nodeTitle(f, vm), f.configuredSummary(n.component?.let(vm.repo::cachedCapability)), n.enabled)
-            }
+        }
+        var pendingIds by remember(activeOrdering) { mutableStateOf(initialRows.map { it.id }) }
+        val rowById = remember(initialRows) { initialRows.associateBy { it.id } }
+        val orderRows = remember(pendingIds, rowById) {
+            pendingIds.mapNotNull(rowById::get) + initialRows.filterNot { it.id in pendingIds }
         }
         CollectionListPage(
             title = "排序${activeOrdering.editorLabel()}",
             originalTitle = activeOrdering.editorLabel(),
             rows = orderRows,
             back = { orderingKind = null },
-            save = { orderingKind = null },
-            add = {},
-            canAdd = false,
-            edit = {},
-            copy = {},
-            delete = {},
-            reorder = { ids ->
+            save = {
+                val ids = orderRows.map { it.id }
                 draft.session.transform { current ->
                     when (activeOrdering) {
                         CapabilityKind.TRIGGER -> {
@@ -197,7 +202,14 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
                         }
                     }
                 }
+                orderingKind = null
             },
+            add = {},
+            canAdd = false,
+            edit = {},
+            copy = {},
+            delete = {},
+            reorder = { ids -> pendingIds = ids },
             orderOnly = true,
             showRename = false,
         )
@@ -364,7 +376,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
     }
 }
-@Composable internal fun HookEditorPage(vm: HukoriViewModel,key: String,back: ()->Unit, triggerId: String = "", actions: @Composable RowScope.() -> Unit = {}, overlay: @Composable () -> Unit = {}, acceptsInput: () -> Boolean = { true }, open: (Route) -> Unit) {
+@Composable internal fun HookEditorPage(vm: HukoriViewModel,key: String,back: ()->Unit, triggerId: String = "", actions: @Composable RowScope.() -> Unit = {}, overlay: @Composable () -> Unit = {}, acceptsInput: () -> Boolean = { true }, onValidationError: (String) -> Unit = {}, open: (Route) -> Unit) {
     val draft = rememberDraft(vm,key) { RuleDefinition() }
     val targetTrigger=draft.rule.triggerInstances().firstOrNull{it.id==triggerId.ifBlank{"legacy-hook"}}
     val targetSpec = targetTrigger?.let { hookEditorSpec(NodeFragment(CapabilityKind.TRIGGER, trigger = it)) }
@@ -427,9 +439,13 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
             loadingApps = false
         }
     }
+    val hookInputValidationError = remember(hook.mode, priorityError, budgetError) {
+        if (hook.mode != HookMode.MUTATE) ""
+        else priorityError.ifEmpty { budgetError }
+    }
+    LaunchedEffect(hookInputValidationError) { onValidationError(hookInputValidationError) }
     val filteredApps = remember(installedApps, appQuery) {
-        val needle = com.hewei.hukori.store.SearchIndex.fold(appQuery)
-        if (needle.isEmpty()) installedApps else installedApps.filter { it.searchKey.contains(needle) }
+        if (appQuery.isBlank()) installedApps else installedApps.filter { com.hewei.hukori.store.SearchIndex.matches(it.searchKey, appQuery) }
     }
     val discoverDisabledReason = when {
         hook.packageName.isBlank() -> "请先填写或选择目标应用包名"
@@ -501,7 +517,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { if (canEdit()) appPickerOpen = true }, modifier = Modifier.weight(1f).testTag("hook_pick_app")) { Text("选择应用") }
-                Button(onClick={if(canEdit())vm.work{vm.repo.requestHookScope(hook.packageName){vm.notice.value=it}}},enabled=hook.packageName.isNotBlank(), modifier = Modifier.weight(1f)){Text("申请框架作用域")}
+                Button(onClick={if(canEdit())vm.work{vm.repo.requestHookScope(hook.packageName){vm.postNotice(it)}}},enabled=hook.packageName.isNotBlank(), modifier = Modifier.weight(1f)){Text("申请框架作用域")}
             }
         } }
         sectionTitle("方法")
@@ -564,7 +580,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
     PageList("外观与进阶选项",back) {
         sectionTitle("外观")
         item { Card {
-            ArrowPreference(title = "图标",startAction = { Icon(ruleIcon(rule.icon),null,Modifier.padding(end = 12.dp).size(28.dp),tint = ruleColor(rule.color)) },onClick = { open(Route.IconPicker(key)) })
+            ArrowPreference(title = "图标",startAction = { RuleIconGlyph(rule.icon, tint = ruleColor(rule.color), modifier = Modifier.padding(end = 12.dp), size = 28.dp) },onClick = { open(Route.IconPicker(key)) })
             ArrowPreference(title = "颜色",summary = "设置指令卡片的淡彩色调",onClick = { colors = true })
         } }
         sectionTitle("整理")

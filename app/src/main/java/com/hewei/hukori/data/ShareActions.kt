@@ -20,11 +20,11 @@ object ShareActions {
         return out.toByteArray()
     }
     fun share(context: Context, rules: List<RuleDefinition>, collections: List<CommandCollection> = emptyList(), components: List<CapabilityDefinition> = emptyList(),
-        extraGestures:Set<String> = emptySet(), dynamicConfirmed:Boolean=false) {
+        extraGestures:Set<String> = emptySet(), dynamicConfirmed:Boolean=false): Boolean {
         val repository=(context.applicationContext as com.hewei.hukori.HukoriApplication).repository
         val dependencies=GestureReferences.collect(rules,components) { ref->components.firstOrNull{it.key==ref.key} ?: repository.capability(ref) }
         if(dependencies.dynamic.isNotEmpty() && !dynamicConfirmed) {
-            repository.gestureShareRequest.value=GestureShareRequest(rules,collections,components,dependencies);return
+            repository.gestureShareRequest.value=GestureShareRequest(rules,collections,components,dependencies);return false
         }
         val dir = File(context.cacheDir, "shares").apply { mkdirs() }
         val ids=dependencies.ids+extraGestures
@@ -45,6 +45,7 @@ object ShareActions {
                 clipData = android.content.ClipData.newUri(context.contentResolver, "应弦指令", uri)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             }, "分享指令").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            return true
         } catch(t:Throwable){file.delete();throw t}finally{resources.forEach{it.file.delete()}}
     }
     fun readPreview(context:Context,uri:Uri):ImportPreview {

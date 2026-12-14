@@ -1,6 +1,6 @@
 package com.hewei.hukori.ipc
 object Protocol {
-    const val RUNTIME_VERSION = 71
+    const val RUNTIME_VERSION = 72
     const val APPLICATION_DIRECTORY_VERSION = 69
     const val TILE_ACTIVE_SUBSCRIPTION_VERSION = 67
     const val TILE_MOBILE_VERSION = 66

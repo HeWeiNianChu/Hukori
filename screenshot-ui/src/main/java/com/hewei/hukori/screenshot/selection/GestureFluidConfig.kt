@@ -33,15 +33,13 @@ data class GestureFluidConfig(
     val resolvedStrokeColor: Int
         get() = if (strokeColor != 0) strokeColor else resolvedColor
 
-    val strokeWidthPx: Float
-        get() = strokeWidthDp.dp2px
+    fun strokeWidthPx(density: Float): Float = strokeWidthDp * density
 
-    val baseRadiusPx: Float
-        get() = when (style) {
-            Style.CLASSIC -> 80f
-            Style.CAPSULE -> 64f
-            Style.ARC -> 92f
-        }.dp2px * sizeScale
+    fun baseRadiusPx(density: Float): Float = when (style) {
+        Style.CLASSIC -> 80f
+        Style.CAPSULE -> 64f
+        Style.ARC -> 92f
+    } * density * sizeScale
 
     val peekFactor: Float
         get() = when (style) {
@@ -57,8 +55,8 @@ data class GestureFluidConfig(
             Style.ARC -> 0.5f
         }
 
-    val maxTravelPx: Float
-        get() = HukoriFluidRippleView.MAX_BULGE_DISTANCE_DP.dp2px * sizeScale
+    fun maxTravelPx(density: Float): Float =
+        HukoriFluidRippleView.MAX_BULGE_DISTANCE_DP * density * sizeScale
 
     companion object {
         val DEFAULT = GestureFluidConfig(

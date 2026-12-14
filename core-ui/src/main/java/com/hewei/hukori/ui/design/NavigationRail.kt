@@ -14,7 +14,8 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun HukoriNavigationRail(items: List<HukoriNavigationItem>, selectedIndex: Int, onSelected: (Int) -> Unit,
-    expanded: Boolean, onExpanded: (Boolean) -> Unit, modifier: Modifier = Modifier, saveError: String? = null) {
+    expanded: Boolean, onExpanded: (Boolean) -> Unit, modifier: Modifier = Modifier, saveError: String? = null,
+    onReselect: ((Int) -> Unit)? = null) {
     val state = remember { NavigationRailState(if (expanded) NavigationRailValue.Expanded else NavigationRailValue.Collapsed) }
     val save by rememberUpdatedState(onExpanded)
     LaunchedEffect(expanded) { if (expanded) state.expand() else state.collapse() }
@@ -25,7 +26,7 @@ fun HukoriNavigationRail(items: List<HukoriNavigationItem>, selectedIndex: Int, 
             style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.error) } }) {
         items.forEachIndexed { index, item ->
             NavigationRailItem(selected = index == selectedIndex,
-                onClick = { if (index != selectedIndex) onSelected(index) }, icon = item.icon, label = item.label,
+                onClick = { if (index != selectedIndex) onSelected(index) else onReselect?.invoke(index) }, icon = item.icon, label = item.label,
                 modifier = Modifier.testTag("rail_tab_$index"))
         }
     }

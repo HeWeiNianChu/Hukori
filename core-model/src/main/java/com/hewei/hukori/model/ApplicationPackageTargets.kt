@@ -5,20 +5,27 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Multi-application package targets only. Process names and components are different identities. */
 object ApplicationPackageTargets {
     const val SET_IDS = "applicationSetIds"
-    val providers = setOf(ApplicationCapabilities.RUNNING, ApplicationCapabilities.FOREGROUND) +
-        ApplicationServices.packageActions + ApplicationServices.WINDOW_FOCUS
+    val providers = setOf(
+        ApplicationCapabilities.LAUNCH,
+        ApplicationCapabilities.RUNNING,
+        ApplicationCapabilities.FOREGROUND,
+    ) + ApplicationServices.packageActions + ApplicationServices.WINDOW_FOCUS + DeviceAppControls.batchActions
 
     fun packageKey(provider: String): String? = when(provider) {
-        ApplicationCapabilities.RUNNING, ApplicationCapabilities.FOREGROUND -> "packageName"
-        in ApplicationServices.packageActions, ApplicationServices.WINDOW_FOCUS -> "packages"
+        ApplicationCapabilities.LAUNCH, ApplicationCapabilities.RUNNING, ApplicationCapabilities.FOREGROUND -> "packageName"
+        in ApplicationServices.packageActions, ApplicationServices.WINDOW_FOCUS, in DeviceAppControls.batchActions -> "packages"
         else -> null
     }
 
     /** Validate this child selection without validating unrelated, still-incomplete parent fields. */
-    fun validateSelection(provider: String, packages: String, setIds: String) {
-        val key = requireNotNull(packageKey(provider))
-        SystemControls.parse(ScriptNode(provider = provider, configuration = mapOf(
-            key to JsonPrimitive(packages), SET_IDS to JsonPrimitive(setIds))), deferred = true)
+    fun validateSelection(provider: String, packages: String, setIds: String, excluding: Boolean = false) {
+        val key = if (excluding) "excludedPackages" else requireNotNull(packageKey(provider))
+        val setKey = if (excluding) "excludedApplicationSetIds" else SET_IDS
+        val extra = if (provider == DeviceAppControls.REMOVE_TASKS) {
+            mapOf("scope" to JsonPrimitive(if (excluding) "ALL" else "SELECTED"))
+        } else emptyMap()
+        SystemControls.parse(ScriptNode(provider = provider, configuration = extra + mapOf(
+            key to JsonPrimitive(packages), setKey to JsonPrimitive(setIds))), deferred = true)
     }
 }
 

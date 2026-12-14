@@ -47,22 +47,26 @@ class BridgeProvider : ContentProvider() {
             Protocol.REGISTER -> {
                 check(uid == Process.SYSTEM_UID) { "Only system UID can register" }
                 val binder = extras?.getBinder(Protocol.BINDER) ?: error("Missing binder")
+                repo.releaseStartupWorkGate()
                 repo.registerRuntime(binder,extras.getBinder(Protocol.STORE_BINDER))
                 return Bundle()
             }
             Protocol.PERSIST -> {
                 check(uid == Process.SYSTEM_UID)
                 val payload = extras?.getString(Protocol.PAYLOAD) ?: error("Missing snapshot")
+                repo.releaseStartupWorkGate()
                 repo.acceptRuntimeSnapshot(payload)
                 return Bundle()
             }
             Protocol.CONNECT -> {
                 val packages = context!!.packageManager.getPackagesForUid(uid).orEmpty()
                 check((uid == Process.myUid() || packages.contains("com.android.systemui")) ) { "No enabled rule for caller" }
+                repo.releaseStartupWorkGate()
                 return Bundle().apply { repo.runtime.value?.asBinder()?.let { putBinder(Protocol.BINDER, it) }; repo.client?.remote?.asBinder()?.let { putBinder(Protocol.STORE_BINDER,it) } }
             }
             Protocol.CONNECT_PEER -> {
                 check(context!!.packageManager.getPackagesForUid(uid).orEmpty().isNotEmpty())
+                repo.releaseStartupWorkGate()
                 // Discovery grants no management or store permission. Every runtime method authenticates its caller.
                 return Bundle().apply {repo.runtime.value?.asBinder()?.let{putBinder(Protocol.BINDER,it)}}
             }

@@ -29,7 +29,6 @@ import top.yukonga.miuix.kmp.basic.HorizontalDivider
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
-import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import top.yukonga.miuix.kmp.basic.TooltipBox
@@ -43,9 +42,6 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
 fun Modifier.hukoriRoundedInteraction(cornerRadius: Dp = 16.dp) = squircleClip(cornerRadius)
-
-@Composable
-fun HukoriSmallTitle(text: String) = SmallTitle(text)
 
 /**
  * Dialog action button that automatically uses Miuix [GlassDialogButton] inside a Glass dialog
@@ -83,13 +79,23 @@ fun HukoriDialogButton(
             )
         }
     } else {
+        val buttonColors = when {
+            destructive -> ButtonDefaults.textButtonColors(
+                color = MiuixTheme.colorScheme.error,
+                disabledColor = MiuixTheme.colorScheme.disabledPrimaryButton,
+                textColor = MiuixTheme.colorScheme.onError,
+                disabledTextColor = MiuixTheme.colorScheme.disabledOnPrimaryButton,
+            )
+            primary -> ButtonDefaults.textButtonColorsPrimary()
+            else -> ButtonDefaults.textButtonColors()
+        }
         TextButton(
             text = text,
             onClick = onClick,
             modifier = modifier,
             enabled = enabled,
             minHeight = minHeight,
-            colors = if (primary) ButtonDefaults.textButtonColorsPrimary() else ButtonDefaults.textButtonColors(),
+            colors = buttonColors,
         )
     }
 }
@@ -216,26 +222,36 @@ fun HukoriIconAction(
     val action by rememberUpdatedState(onClick)
     var alive by remember { mutableStateOf(true) }
     DisposableEffect(Unit) { onDispose { alive = false } }
+    val tint = when {
+        !enabled -> MiuixTheme.colorScheme.disabledOnSecondaryVariant
+        selected -> MiuixTheme.colorScheme.primary
+        else -> MiuixTheme.colorScheme.onSurface
+    }
     TooltipBox(text = label) {
-        IconButton(
-            onClick = { if (active && alive) action() },
-            enabled = enabled,
-            backgroundColor = Color.Transparent,
-            modifier = modifier.size(48.dp).semantics {
-                role=Role.Button
-                if(!enabled)disabled()
-                if(selected)stateDescription="已选中"
-            },
-        ) {
-            Icon(
-                icon,
-                label,
-                tint = when {
-                    !enabled -> MiuixTheme.colorScheme.disabledOnSecondaryVariant
-                    selected -> MiuixTheme.colorScheme.primary
-                    else -> MiuixTheme.colorScheme.onSurface
+        if (LocalInTopAppBar.current && LocalAppearance.current.usesGlass) {
+            TopBarIconButton(
+                onClick = { if (active && alive) action() },
+                contentDescription = label,
+                enabled = enabled,
+                modifier = modifier.semantics {
+                    if (selected) stateDescription = "已选中"
                 },
-            )
+            ) {
+                Icon(icon, label, Modifier.size(28.dp), tint = tint)
+            }
+        } else {
+            IconButton(
+                onClick = { if (active && alive) action() },
+                enabled = enabled,
+                backgroundColor = Color.Transparent,
+                modifier = modifier.size(48.dp).semantics {
+                    role=Role.Button
+                    if(!enabled)disabled()
+                    if(selected)stateDescription="已选中"
+                },
+            ) {
+                Icon(icon, label, tint = tint)
+            }
         }
     }
 }

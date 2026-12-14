@@ -94,7 +94,8 @@ internal class ScreenshotFeedbackWindow(
                     }
                 }
                 add(notice, WindowManager.LayoutParams(-2, -2, type, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
-                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED, PixelFormat.TRANSLUCENT)
+                    WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT)
                     .apply { gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL; y = statusBarInset + (14 * density).toInt() })
             }
             if (options.preview && bitmap != null && result != null) {

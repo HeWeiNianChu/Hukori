@@ -8,7 +8,9 @@ import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyItemScope
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -56,6 +58,7 @@ val LocalPageActive = compositionLocalOf { true }
     scroll: ScrollBehavior = MiuixScrollBehavior(), actions: @Composable RowScope.() -> Unit = {},
     bottom: @Composable () -> Unit = {}, floating: @Composable () -> Unit = {}, fixedTitle: Boolean = false,
     contentOwnsScrollConnection: Boolean = false,
+    isContentScrolled: Boolean? = null,
     content: @Composable (PaddingValues) -> Unit) {
     val backdrop = rememberHukoriBackdrop()
     val appearance = LocalAppearance.current
@@ -66,7 +69,7 @@ val LocalPageActive = compositionLocalOf { true }
         containerColor = MiuixTheme.colorScheme.surface,
         topBar = { HukoriBlurredBar(backdrop) { blurred ->
             val barColor = if (blurred) Color.Transparent else MiuixTheme.colorScheme.surface
-            AdaptiveTopAppBar(title = title, scrollBehavior = scroll, color = barColor,
+            AdaptiveTopAppBar(title = title, scrollBehavior = scroll, isContentScrolled = isContentScrolled, color = barColor,
                 navigationIcon = navigation, actions = actions, bottomContent = bottom, fixedTitle = fixedTitle)
         } }, floatingActionButton = floating) { padding ->
         CompositionLocalProvider(LocalBarBackdrop provides backdrop) {
@@ -77,16 +80,19 @@ val LocalPageActive = compositionLocalOf { true }
 }
 @Composable internal fun PageList(title: String, back: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {}, overlay: @Composable () -> Unit = {},
+    listState: LazyListState = rememberLazyListState(),
+    topBarBottom: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit) {
     val bottom = if(back == null) LocalFloatingBarInset.current else pageBottomInset + 12.dp
     val scroll = MiuixScrollBehavior()
     val onOverscroll: (Float) -> Unit = remember(scroll.state) { { scroll.state.overscrollOffset = it } }
-    HukoriPage(title, back, scroll = scroll, actions = actions, contentOwnsScrollConnection = true) { padding ->
+    val contentScrolled by remember(listState) { derivedStateOf { listState.canScrollBackward } }
+    HukoriPage(title, back, scroll = scroll, actions = actions, bottom = topBarBottom, contentOwnsScrollConnection = true, isContentScrolled = contentScrolled) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize()
             .windowInsetsPadding(WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal)).imePadding()) {
             val side = if (rememberIsWideScreen()) ((maxWidth - 800.dp) / 2).coerceAtLeast(12.dp) else 12.dp
             LazyColumn(Modifier.fillMaxSize().scrollEndHaptic().overScrollVertical(onOffsetChanged = onOverscroll)
-                .nestedScroll(scroll.nestedScrollConnection), overscrollEffect = null,
+                .nestedScroll(scroll.nestedScrollConnection), state = listState, overscrollEffect = null,
                 contentPadding = PaddingValues(
                     start = side,
                     end = side,
@@ -203,7 +209,7 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
             keyboardOptions
         }
     }
-    if (reference && LocalReferenceEditor.current != null) ReferenceInput(label, value, multiline, referenceKey, referenceHistory, referenceActive, guarded)
+    if (reference && LocalReferenceEditor.current != null) ReferenceInput(label, value, multiline, referenceKey, referenceHistory, referenceActive, resolvedKeyboardOptions, guarded)
     else com.hewei.hukori.ui.design.HukoriLabelledInputLayout(
         label = label,
         modifier = Modifier.fillMaxWidth()
@@ -236,6 +242,10 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
     }
 }
 @Composable internal fun ConfirmDialog(show: Boolean,title: String,summary: String,dismiss: ()->Unit,confirm: ()->Unit) {
+    var mounted by remember { mutableStateOf(show) }
+    val currentShow by rememberUpdatedState(show)
+    if (show && !mounted) mounted = true
+    if (!mounted) return
     val snapshot = rememberPopupSnapshot(show, title to summary)
     val action = rememberPopupAction(show)
     val currentAction by rememberUpdatedState(action)
@@ -245,7 +255,7 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
     fun acceptsInput() = alive && active && currentAction === action
     fun cancel() { if(acceptsInput())action.execute(dismiss) }
     FormOverlayDialog(show = show && !action.pending, title = snapshot.first, summary = snapshot.second,
-        onDismissRequest = ::cancel, onDismissFinished = action::finish) {
+        onDismissRequest = ::cancel, onDismissFinished = { action.finish(); if (!currentShow) mounted = false }) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             HukoriDialogButton("取消", ::cancel, Modifier.weight(1f), enabled = !action.pending)
             HukoriDialogButton("确认", { if (acceptsInput() && action.execute(confirm)) dismiss() }, Modifier.weight(1f),
@@ -336,12 +346,17 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
     stationary: Boolean = false, showSearchAction: Boolean = true,
     searchScrollOffset: () -> Float = { 0f },
     showSearchBar: Boolean = true,
+    scrollBehavior: ScrollBehavior? = null,
+    isContentScrolled: Boolean? = null,
+    contentOwnsScrollConnection: Boolean = false,
     content: @Composable (PaddingValues, Boolean)->Unit) {
     SearchPage(title = title, query = { query }, onQueryChange = onQueryChange,
         searchLabel = searchLabel, actions = actions, back = back, extra = extra,
         onSearchVisibility = onSearchVisibility, showEmptyQuery = showEmptyQuery,
         stationary = stationary, showSearchAction = showSearchAction,
-        searchScrollOffset = searchScrollOffset, showSearchBar = showSearchBar, content = content)
+        searchScrollOffset = searchScrollOffset, showSearchBar = showSearchBar,
+        scrollBehavior = scrollBehavior, isContentScrolled = isContentScrolled,
+        contentOwnsScrollConnection = contentOwnsScrollConnection, content = content)
 }
 
 /** Read query text in the search surface so edits do not invalidate the page chrome. */
@@ -352,6 +367,9 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
     stationary: Boolean = false, showSearchAction: Boolean = true,
     searchScrollOffset: () -> Float = { 0f },
     showSearchBar: Boolean = true,
+    scrollBehavior: ScrollBehavior? = null,
+    isContentScrolled: Boolean? = null,
+    contentOwnsScrollConnection: Boolean = false,
     content: @Composable (PaddingValues, Boolean)->Unit) {
     var alive by remember { mutableStateOf(true) }
     DisposableEffect(Unit) { onDispose { alive = false } }
@@ -362,8 +380,10 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
         com.hewei.hukori.ui.design.LocalHukoriContentActive.current)
     if (stationary) {
         var expanded by rememberSaveable { mutableStateOf(false) }
+        val barScroll = scrollBehavior ?: MiuixScrollBehavior()
         LaunchedEffect(Unit) { notifySearchVisibility(false) }
-        HukoriPage(title = title, back = back, actions = actions, fixedTitle = true, bottom = {
+        HukoriPage(title = title, back = back, scroll = barScroll, actions = actions, fixedTitle = true,
+            contentOwnsScrollConnection = contentOwnsScrollConnection, isContentScrolled = isContentScrolled, bottom = {
             Column {
                 HukoriReveal(showSearchBar, scene = HukoriDisclosureScene.DependentField) {
                     AppSearchBar(
@@ -390,7 +410,7 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     val pageActive by rememberUpdatedState(active)
     val setChrome = LocalSearchVisibility.current
-    val scroll = MiuixScrollBehavior()
+    val scroll = scrollBehavior ?: MiuixScrollBehavior()
     val backdrop = rememberHukoriBackdrop()
     val appearance = LocalAppearance.current
     val useGlass = appearance.usesGlass
@@ -419,7 +439,7 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
                 .fillMaxSize()
                 .graphicsLayer { alpha = if (useGlass) barAlpha.value else 1f }
                 .then(if (searchExpanded) Modifier.clearAndSetSemantics { } else Modifier)
-                .nestedScroll(scroll.nestedScrollConnection),
+                .then(if (contentOwnsScrollConnection) Modifier else Modifier.nestedScroll(scroll.nestedScrollConnection)),
             containerColor = MiuixTheme.colorScheme.surface,
             topBar = {
                 HukoriBlurredBar(backdrop) { blurred ->
@@ -434,6 +454,7 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
                             Modifier
                         },
                         scrollBehavior = scroll,
+                        isContentScrolled = isContentScrolled,
                         color = if (blurred) Color.Transparent else MiuixTheme.colorScheme.surface,
                         navigationIcon = { if (back != null) BackNavigationIcon(onClick = back) },
                         actions = {
@@ -469,6 +490,18 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
         val horizontalCutout = Modifier.windowInsetsPadding(
             WindowInsets.displayCutout.union(WindowInsets.navigationBars).only(WindowInsetsSides.Horizontal),
         )
+        // Defer mounting the hidden search overlay (and its extra LayerBackdrop/TextFieldState)
+        // until after the first two frames settle, or immediately if search is opened earlier.
+        var searchOverlayMounted by rememberSaveable { mutableStateOf(searchExpanded) }
+        if (searchExpanded && !searchOverlayMounted) searchOverlayMounted = true
+        LaunchedEffect(active) {
+            if (active && !searchOverlayMounted) {
+                withFrameNanos { }
+                withFrameNanos { }
+                searchOverlayMounted = true
+            }
+        }
+        if (searchOverlayMounted) {
         if (useGlass) {
             GlassSearchOverlay(
                 expanded = searchExpanded,
@@ -513,6 +546,7 @@ internal val DescriptionBlock = SemanticsPropertyKey<Boolean>("HukoriDescription
                     Box(Modifier.fillMaxSize()) { content(searchContentPadding, true) }
                 }
             }
+        }
         }
     }
 }

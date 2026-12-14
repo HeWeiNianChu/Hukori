@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.hewei.hukori.model.*
 import top.yukonga.miuix.kmp.basic.*
@@ -90,13 +91,13 @@ private val commonSystemContextKeys = setOf(
                         onClick = { copyText(field.key, field.expression) },
                         modifier = Modifier.weight(1f).testTag("copy_template_${field.key}"),
                     ) {
-                        Text("复制 ${field.expression}（模板）")
+                        Text("复制模板", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Button(
                         onClick = { copyText(field.key, field.key) },
                         modifier = Modifier.weight(1f).testTag("copy_script_${field.key}"),
                     ) {
-                        Text("复制 ${field.key}（脚本）")
+                        Text("复制脚本名", maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -126,12 +127,12 @@ private val commonSystemContextKeys = setOf(
                 if (fields.size > 3) {
                     AppSearchBar(
                         query = query,
-                        onQueryChange = { query = it },
+                        onQueryChange = { if (active && alive) query = it },
                         expanded = searchExpanded,
-                        onExpandedChange = { searchExpanded = it },
+                        onExpandedChange = { if (active && alive) searchExpanded = it },
                         label = "搜索变量名或说明",
                         onSearch = {},
-                        onCancel = { query = ""; searchExpanded = false },
+                        onCancel = { if (active && alive) { query = ""; searchExpanded = false } },
                         modifier = Modifier.padding(bottom = 10.dp),
                         inputModifier = Modifier.testTag("node_context_search"),
                     )

@@ -1,7 +1,6 @@
 package com.hewei.hukori.screenshot.selection
 
 import android.content.Context
-import android.content.res.Resources
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.R
 
@@ -25,4 +24,3 @@ internal class SelectionPalette(private val context: Context) {
 }
 internal fun Context.dp2px(dp: Float): Float = dp * resources.displayMetrics.density
 internal fun android.view.View.dp2px(dp: Float): Float = dp * resources.displayMetrics.density
-internal val Number.dp2px: Float get() = toFloat() * Resources.getSystem().displayMetrics.density

@@ -1,1 +1,9 @@
-<paths xmlns:android="http://schemas.android.com/apk/res/android"><cache-path name="shares" path="shares/" /></paths>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <cache-path name="shares" path="shares/" />
+    <files-path name="app_downloads" path="Downloads/" />
+    <external-files-path name="ext_downloads" path="Downloads/" />
+    <external-path name="public_downloads" path="Download/" />
+    <external-path name="public_pictures" path="Pictures/" />
+    <external-path name="public_dcim" path="DCIM/" />
+    <external-path name="public_screenshots" path="Screenshots/" />
+</paths>

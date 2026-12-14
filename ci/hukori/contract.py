@@ -12,11 +12,12 @@ MODULES = frozenset('app core-files core-ipc core-model core-network core-runtim
                     'core-ui dialog-ui discovery engine-adapters hook-xposed screen-tools-ui '
                     'screen-tools-worker screenshot-ui test-target'.split())
 APP = 'com.hewei.hukori'
-EDITORS = {*SUITES.values(), 'controlwait', 'controlwaithewei', 'applicationsetshewei'}
+# app/build.gradle.kts permits lowercase letters and digits in a single editor segment.
+EDITOR_ID = re.compile(r'com\.hewei\.hukori(?:\.[a-z][a-z0-9]{0,47})?\.editorcheck')
 REVIEWS = ('OwnedBackend', 'Capability', 'Frozen', 'Predictive', 'GestureSystem', 'CapabilityTextSystem',
            'ApplicationDirectory', 'ApplicationSetBenchmark', 'Editor', 'Signed')
 PROPERTIES = {'hukoriAndroidTestSuite': {'all', *SUITES}, 'hukoriTestBuildType': {'debug', 'release'},
-              'hukoriEditorReviewId': {APP + '.editorcheck', *(f'{APP}.{part}.editorcheck' for part in EDITORS)},
+              'hukoriAndroidAbis': {'arm64-v8a'}, 'hukoriSqlAbis': {'arm64-v8a'},
               **{f'hukori{name}Review': {'true'} for name in REVIEWS}}
 
 
@@ -28,8 +29,10 @@ def packages(props):
         package = APP + '.capabilitycheck'
     if 'hukoriFrozenReview' in props:
         package = APP + '.frozencheck'
-    if 'hukoriEditorReview' in props:
+    if props.get('hukoriEditorReview') == 'true':
         package = props.get('hukoriEditorReviewId', APP + '.editorcheck')
+        if not isinstance(package, str) or not EDITOR_ID.fullmatch(package):
+            raise ValueError('Unsupported editor package')
     elif 'hukoriEditorReviewId' in props:
         raise ValueError('Editor ID requires an editor review')
     if 'hukoriPredictiveReview' in props:
@@ -66,7 +69,8 @@ def validate(request):
         if match[2].startswith('assemble') and task not in (':app:assembleDebug', ':app:assembleRelease',
                 ':app:assembleDebugAndroidTest', ':app:assembleReleaseAndroidTest', ':test-target:assembleDebug'):
             raise ValueError('No reviewed output mapping for this task')
-    if not isinstance(props, dict) or any(v not in PROPERTIES.get(k, ()) for k, v in props.items()):
+    if not isinstance(props, dict) or any(not isinstance(v, str) or
+            (k != 'hukoriEditorReviewId' and v not in PROPERTIES.get(k, ())) for k, v in props.items()):
         raise ValueError('Unsupported public build property')
     package, _ = packages(props)
     for variant in ('Debug', 'Release'):
@@ -79,19 +83,24 @@ def validate(request):
             raise ValueError('Ordinary Debug builds cannot use the release certificate')
         if props.get('hukoriAndroidTestSuite', 'all') != 'all' and len(debug) != 2:
             raise ValueError('Both signed UI APKs are required')
-    if request['mode'] == 'delivery' and (props != DELIVERY['properties'] or not set(DELIVERY['tasks']) <= set(tasks)):
+    delivery_props = {k: v for k, v in props.items() if k not in ('hukoriAndroidAbis', 'hukoriSqlAbis')}
+    if request['mode'] == 'delivery' and (delivery_props != DELIVERY['properties'] or not set(DELIVERY['tasks']) <= set(tasks)):
         raise ValueError('Incomplete delivery')
     return request
 
 
 def parts(request):
-    """One job for a scoped build, all three disjoint checks for a delivery."""
-    if request['mode'] != 'delivery':
+    """Partition heavy mixed requests without changing the requested mode or tasks."""
+    if request['mode'] == 'smoke':
         return {'scoped': request['tasks']}
     validate(request)
+    tasks = request['tasks']
+    if len(tasks) <= 3 and not any(t.startswith((':app:assemble', ':app:lint')) for t in tasks):
+        return {'scoped': tasks}
     result = {'unit-tests': [], 'release-apks': [], 'lint-release': []}
-    for task in request['tasks']:
+    for task in tasks:
         name = task.rsplit(':', 1)[1]
         part = 'release-apks' if name.startswith('assemble') else 'lint-release' if name.startswith('lint') else 'unit-tests'
         result[part].append(task)
-    return result
+    groups = {name: group for name, group in result.items() if group}
+    return groups if len(groups) > 1 else {'scoped': tasks}

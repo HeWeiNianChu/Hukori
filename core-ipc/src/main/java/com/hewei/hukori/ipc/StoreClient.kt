@@ -17,6 +17,36 @@ class StoreClient(val remote: IHukoriStore,val user: Int,private val useFileDesc
     }
     fun variables(query:com.hewei.hukori.model.VariableRequest):com.hewei.hukori.model.VariableReply = com.hewei.hukori.model.Wire.json.decodeFromString(
         request("variables") { payload=ByteString.copyFromUtf8(com.hewei.hukori.model.Wire.json.encodeToString(query)) }.payload.toStringUtf8())
+    fun clipboard(query: com.hewei.hukori.model.GlobalClipboardRequest): com.hewei.hukori.model.GlobalClipboardReply =
+        com.hewei.hukori.model.Wire.json.decodeFromString(request("clipboard") {
+            payload = ByteString.copyFromUtf8(com.hewei.hukori.model.Wire.json.encodeToString(query))
+        }.payload.toStringUtf8())
+    fun clipboardEntry(id: String): com.hewei.hukori.model.GlobalClipboardEntry {
+        check(transport >= 4) { "剪贴板运行时需要更新" }
+        android.os.ParcelFileDescriptor.AutoCloseInputStream(remote.openClipboard(id, "entry")).use { input ->
+            val output = java.io.ByteArrayOutputStream()
+            val buffer = ByteArray(16384)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                require(output.size() + count <= 1024 * 1024) { "clipboard_body_too_large" }
+                output.write(buffer, 0, count)
+            }
+            val bytes = output.toByteArray()
+            return com.hewei.hukori.model.Wire.json.decodeFromString(bytes.toString(Charsets.UTF_8))
+        }
+    }
+    fun observeClipboard(changed: (Long) -> Unit): AutoCloseable {
+        check(transport >= 4) { "剪贴板运行时需要更新" }
+        val listener = object : IHukoriClipboardListener.Stub() {
+            override fun onClipboardChanged(generation: Long) = changed(generation)
+        }
+        remote.registerClipboardListener(listener)
+        return AutoCloseable {
+            try { remote.unregisterClipboardListener(listener) }
+            catch (_: android.os.DeadObjectException) { /* The owning process and its callback list are gone. */ }
+        }
+    }
     fun query(q:P.Query)=request("query") { query=q }.page
     fun rule(id:String): P.Rule {
         var generation=0L;val result=java.io.ByteArrayOutputStream();var readToken:ByteString?=null

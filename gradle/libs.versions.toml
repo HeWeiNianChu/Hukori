@@ -1,5 +1,5 @@
 [versions]
-miuix = "0.9.5-rc05-16612b4c"
+miuix = "0.9.5-rc06-5c732e11"
 compose = "1.13.0"
 rhino = "1.9.2"
 mvel = "2.6.0.Final"

@@ -8,7 +8,13 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** A pending external action owns its cancellation; awaiting never occupies an engine worker. */
-class PendingAction(val future: CompletableFuture<Any?>, private val cancel: () -> Unit) {
+class PendingAction(
+    val future: CompletableFuture<Any?>,
+    /** Present only when the producer supplies a separate, actual resource retirement barrier. */
+    val retirement: CompletableFuture<Unit>?,
+    private val cancel: () -> Unit,
+) {
+    constructor(future: CompletableFuture<Any?>, cancel: () -> Unit) : this(future, null, cancel)
     private val cancelled = AtomicBoolean()
     suspend fun await(): Any? {
         val resumed = suspendCancellableCoroutine<Any?> { continuation ->

@@ -98,13 +98,13 @@ object DeviceCapabilities {
             outputs = if(kind == CapabilityKind.CONDITION) "Boolean" else if(provider == TOUCH_READ) "result：按所选单位取整的空闲时长，可修改输出键" else "result：操作结果",
             script = ScriptNode(source = "", provider = provider), createdAt = 0)
         listOf(
-            definition(SCREEN_CONTROL, CapabilityKind.ACTION, "息屏运行", "开启或关闭所选屏幕的息屏运行；自动管理控制状态，不额外保活",
+            definition(SCREEN_CONTROL, CapabilityKind.ACTION, "息屏运行", "关闭所选屏幕显示但保持后台继续运行，适合听剧、挂机等场景",
                 listOf(choice("operation", "操作", ScreenOperation.entries.map { it.name }, ScreenOperation.ENABLE.name)) + display(DisplayScope.MAIN)),
-            definition(SCREEN_MATCH, CapabilityKind.CONDITION, "息屏运行状态", "判断所选屏幕在应弦中的息屏运行状态；异常或离线时报告不可用",
+            definition(SCREEN_MATCH, CapabilityKind.CONDITION, "息屏运行状态", "判断所选屏幕当前是否处于息屏运行状态",
                 listOf(choice("state", "状态", ScreenRunState.entries.map { it.name }, ScreenRunState.ON.name)) + display(DisplayScope.MAIN) +
                     choice("matchMode", "多屏判断", ScreenMatchMode.entries.map { it.name }, ScreenMatchMode.ALL.name)),
-            definition(TOUCH_READ, CapabilityKind.ACTION, "获取触摸空闲时长", "按需读取最近触摸时间；不含深度休眠，设备原始来源需要原生快照", touch),
-            definition(TOUCH_MATCH, CapabilityKind.CONDITION, "触摸空闲时长", "按所选单位取整后比较；等于 5 秒表示 5.000～5.999 秒", touch + listOf(choice("comparison", "比较", DurationComparison.entries.map { it.name }, DurationComparison.GE.name), ParameterField("threshold", "阈值", ParameterType.INTEGER, defaultValue = JsonPrimitive(5))))
+            definition(TOUCH_READ, CapabilityKind.ACTION, "获取触摸空闲时长", "读取距上次触摸已过去的时长（不含深度休眠时间）", touch),
+            definition(TOUCH_MATCH, CapabilityKind.CONDITION, "触摸空闲时长", "判断屏幕未触摸的空闲时长是否满足阈值（按所选单位向下取整）", touch + listOf(choice("comparison", "比较", DurationComparison.entries.map { it.name }, DurationComparison.GE.name), ParameterField("threshold", "阈值", ParameterType.INTEGER, defaultValue = JsonPrimitive(5))))
         )
     }
 }

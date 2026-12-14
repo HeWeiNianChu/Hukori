@@ -11,6 +11,7 @@ import com.hewei.hukori.ui.design.HukoriReveal
 import kotlinx.serialization.json.*
 
 @Composable internal fun SystemControlFields(vm:HukoriViewModel,provider:String,values:Map<String,JsonElement>,change:(Map<String,JsonElement>)->Unit) {
+    if (provider in GlobalClipboardCapabilities.providers) { GlobalClipboardFields(vm, provider, values, change); return }
     if (provider in DeviceAppControls.providers) { DeviceAppControlFields(provider, values, change); return }
     if(provider in CommandControls.providers) { CommandControlFields(vm,provider,values,change);return }
     if(provider in ApplicationServices.providers) { ApplicationServiceFields(provider,values,change);return }

@@ -41,6 +41,7 @@ internal class SystemScreenToolBridge(
     private val platform: () -> ScreenshotPlatformAccess,
     private val checkScope: (RunToken) -> Unit,
     private val report: (Throwable) -> Unit,
+    private val appearance: () -> AppearancePreferences = { AppearancePreferences() },
 ) : ScreenToolPort, AutoCloseable {
     private val lock = Any()
     private val entries = LinkedHashMap<String, Entry>()
@@ -61,7 +62,7 @@ internal class SystemScreenToolBridge(
         HukoriToolWorkerBinding(app.uid, app.component,
             { connection -> app.context.bindService(Intent().setComponent(app.component), connection, Context.BIND_AUTO_CREATE) },
             app.context::unbindService)
-    }, { require(Binder.getCallingUid() == Process.SYSTEM_UID) }, report, ::changed)
+    }, { require(Binder.getCallingUid() == Process.SYSTEM_UID) }, report, ::changed, appearance)
 
     private data class Application(val context: Context, val uid: Int, val component: ComponentName)
 

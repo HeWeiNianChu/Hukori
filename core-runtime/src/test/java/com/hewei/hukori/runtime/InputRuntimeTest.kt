@@ -53,6 +53,101 @@ class InputRuntimeTest {
     private fun port(session:Session)=object:InputPort{override fun open(spec:InputActionSpec,token:RunToken)=session}
     private fun await(action:PendingAction)=action.future.get(5,TimeUnit.SECONDS) as Map<*,*>
     private fun spec(provider:String,method:InputMethod)=InputActionSpec(provider,method,InputTargetSpec(),pressMs=1,durationMs=2,intervalMinMs=0,intervalMaxMs=0)
+    @Test fun preservedClipboardInputRejectsPasteBeforeTextSubmission() {
+        val session = Session()
+        val runtime = InputRuntime(port(session))
+        try {
+            val failure = assertThrows(ExecutionException::class.java) {
+                await(runtime.execute(spec(InputActions.TEXT, InputMethod.PASTE).copy(text = "held"),
+                    RunToken(), preserveClipboard = true))
+            }
+            assertTrue(failure.cause is CapabilityUnavailable)
+            assertTrue(session.texts.isEmpty())
+            assertTrue(session.closed.await(2, TimeUnit.SECONDS))
+        } finally { runtime.close(); assertTrue(runtime.awaitClosed(2000)) }
+    }
+
+    @Test fun preservedClipboardInputUsesOnlyConnectionOrSetText() {
+        for (methods in listOf(setOf(InputMethod.CONNECTION, InputMethod.PASTE), setOf(InputMethod.SET_TEXT, InputMethod.PASTE))) {
+            val session = Session(methods)
+            val runtime = InputRuntime(port(session))
+            try {
+                await(runtime.execute(spec(InputActions.TEXT, InputMethod.AUTO).copy(text = "held"),
+                    RunToken(), preserveClipboard = true))
+                assertEquals(1, session.texts.size)
+                assertTrue(session.closed.await(2, TimeUnit.SECONDS))
+            } finally { runtime.close(); assertTrue(runtime.awaitClosed(2000)) }
+        }
+    }
+
+    @Test fun preparedClipboardUsesConnectionThenPasteThenSetText() {
+        val candidates = listOf(
+            setOf(InputMethod.CONNECTION, InputMethod.PASTE, InputMethod.SET_TEXT) to InputMethod.CONNECTION,
+            setOf(InputMethod.PASTE, InputMethod.SET_TEXT) to InputMethod.PASTE,
+            setOf(InputMethod.SET_TEXT) to InputMethod.SET_TEXT,
+        )
+        for ((available, expected) in candidates) {
+            val normal = Session(available)
+            val methods = CopyOnWriteArrayList<InputMethod>()
+            val session = object : InputSession by normal {
+                override suspend fun prepareClipboardPaste() = InputMethod.PASTE in available
+                override suspend fun pasteClipboard(expectedToken: String, text: String): Boolean {
+                    assertEquals("written-token", expectedToken)
+                    assertEquals("held", text)
+                    methods += InputMethod.PASTE
+                    return true
+                }
+                override suspend fun text(method: InputMethod, text: String, operation: InputTextOperation,
+                    cursor: InputCursor, editorAction: String, restoreClipboard: Boolean, selectionLength: Int): Boolean {
+                    methods += method
+                    return true
+                }
+            }
+            val runtime = InputRuntime(object : InputPort {
+                override fun open(spec: InputActionSpec, token: RunToken) = session
+            })
+            try {
+                await(runtime.execute(spec(InputActions.TEXT, InputMethod.AUTO).copy(text = "held", restoreClipboard = false),
+                    RunToken(), clipboardToken = "written-token"))
+                assertEquals(listOf(expected), methods)
+            } finally { runtime.close(); assertTrue(runtime.awaitClosed(2000)) }
+        }
+    }
+
+    @Test fun rejectedPreparedPasteIsNotRetriedWithSetText() {
+        val normal = Session(setOf(InputMethod.PASTE, InputMethod.SET_TEXT))
+        val pasted = AtomicInteger()
+        val session = object : InputSession by normal {
+            override suspend fun prepareClipboardPaste() = true
+            override suspend fun pasteClipboard(expectedToken: String, text: String): Boolean {
+                pasted.incrementAndGet()
+                return false
+            }
+        }
+        val runtime = InputRuntime(object : InputPort {
+            override fun open(spec: InputActionSpec, token: RunToken) = session
+        })
+        try {
+            val failure = assertThrows(ExecutionException::class.java) {
+                await(runtime.execute(spec(InputActions.TEXT, InputMethod.AUTO).copy(text = "held", restoreClipboard = false),
+                    RunToken(), clipboardToken = "written-token"))
+            }
+            assertTrue(failure.cause is InputActionFailure)
+            assertEquals(1, pasted.get())
+            assertTrue(normal.texts.isEmpty())
+        } finally { runtime.close(); assertTrue(runtime.awaitClosed(2000)) }
+    }
+
+    @Test fun legacyPortSkipsPreparedPasteAndKeepsOrdinaryAutoSelection() {
+        val normal = Session(setOf(InputMethod.PASTE, InputMethod.SET_TEXT))
+        val runtime = InputRuntime(port(normal))
+        try {
+            await(runtime.execute(spec(InputActions.TEXT, InputMethod.AUTO).copy(text = "held", restoreClipboard = false),
+                RunToken(), clipboardToken = "written-token"))
+            assertEquals(1, normal.texts.size)
+        } finally { runtime.close(); assertTrue(runtime.awaitClosed(2000)) }
+    }
+
     @Test fun allNineEditorOperationsUseTheSelectedInputSessionAndRetireIt() {
         for(provider in InputActions.editors) for(operation in InputActions.editOperations) {
             val s=Session();val runtime=InputRuntime(port(s))
@@ -331,10 +426,12 @@ class InputRuntimeTest {
                 assertTrue(entered.await(2,TimeUnit.SECONDS))
                 if(!fail)parent.cancelled=true
                 assertTrue(runCatching { action.future.get(2,TimeUnit.SECONDS) }.isFailure)
+                assertFalse(requireNotNull(action.retirement).isDone)
                 val next=runtime.execute(spec(InputActions.CLICK,InputMethod.TOUCH),RunToken())
                 await(runtime.execute(spec(InputActions.CLICK,InputMethod.TOUCH).copy(target=InputTargetSpec(displayId=1)),RunToken()))
                 assertEquals(2,opens.get());assertFalse(next.future.isDone);assertFalse(runtime.isIdle())
                 retired.complete(Unit);await(next);assertEquals(3,opens.get())
+                requireNotNull(action.retirement).get(2,TimeUnit.SECONDS)
             }
         }
     }

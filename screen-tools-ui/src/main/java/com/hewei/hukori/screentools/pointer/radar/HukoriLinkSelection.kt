@@ -93,16 +93,15 @@ internal class HukoriLinkSelection(
         .put("url", link.url).put("sourcePackage", link.sourcePackage)
 
     private fun applyAppearance() {
-        val wantsBackground = host.preferences.optBoolean("key_screen_content_background_blur", false)
-        val wantsCard = host.preferences.optBoolean("key_screen_content_card_background_blur", false)
-        if (wantsBackground || wantsCard) blur.prepare()
-        val background = wantsBackground && blur.available
-        val card = wantsCard && blur.available
+        val wantsBlur = host.glassBlurEnabled
+        if (wantsBlur) blur.prepare()
+        val background = wantsBlur && blur.available
+        val card = wantsBlur && blur.available
         glass.applyCardStyle(binding.sheetCard, HukoriToolPalette(host.context).surfaceContainerColor, card,
             backgroundBlurEnabled = background, blurRegion = glass.usesCardRegionBlur(background, card))
         binding.sheetCard.strokeWidth = 0
         binding.scrim.setBackgroundColor(if (background) 0x66000000 else 0x99000000.toInt())
-        blur.progress(if (wantsBackground) 1f else 0f)
+        blur.progress(if (wantsBlur) 1f else 0f)
     }
 
     private fun updateButtons() {

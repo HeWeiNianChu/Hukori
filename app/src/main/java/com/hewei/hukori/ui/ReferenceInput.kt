@@ -1,6 +1,7 @@
 package com.hewei.hukori.ui
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.SaveableStateHolder
@@ -41,13 +42,13 @@ internal fun referenceContext(scope: ReferenceEditorScope): List<ContextFieldDes
     return fields.distinctBy { it.key }
 }
 
-@Composable internal fun ReferenceInput(label: String, text: String, multiline: Boolean, fieldKey: String, sharedHistory: InputEditHistory? = null, inputActive: () -> Boolean = { true }, change: (String) -> Unit) {
+@Composable internal fun ReferenceInput(label: String, text: String, multiline: Boolean, fieldKey: String, sharedHistory: InputEditHistory? = null, inputActive: () -> Boolean = { true }, keyboardOptions: KeyboardOptions = KeyboardOptions.Default, change: (String) -> Unit) {
     val editor=LocalReferenceEditor.current
-    if(editor!=null)editor.inputState.SaveableStateProvider("${editor.nodeId}:$fieldKey") { ReferenceInputContent(label,text,multiline,sharedHistory,inputActive,change) }
-    else ReferenceInputContent(label,text,multiline,sharedHistory,inputActive,change)
+    if(editor!=null)editor.inputState.SaveableStateProvider("${editor.nodeId}:$fieldKey") { ReferenceInputContent(label,text,multiline,sharedHistory,inputActive,keyboardOptions,change) }
+    else ReferenceInputContent(label,text,multiline,sharedHistory,inputActive,keyboardOptions,change)
 }
 
-@Composable private fun ReferenceInputContent(label: String, text: String, multiline: Boolean, sharedHistory: InputEditHistory?, inputActive: () -> Boolean, change: (String) -> Unit) {
+@Composable private fun ReferenceInputContent(label: String, text: String, multiline: Boolean, sharedHistory: InputEditHistory?, inputActive: () -> Boolean, keyboardOptions: KeyboardOptions, change: (String) -> Unit) {
     val editor=LocalReferenceEditor.current
     val active by rememberUpdatedState(LocalEntryActive.current && LocalHukoriContentActive.current)
     var alive by remember { mutableStateOf(true) }
@@ -84,7 +85,7 @@ internal fun referenceContext(scope: ReferenceEditorScope): List<ContextFieldDes
         }
     }
     val clipboard=LocalClipboardManager.current
-    var continuousInsert by rememberSaveable { mutableStateOf(true) }
+    var continuousInsert by rememberSaveable { mutableStateOf(false) }
     fun changed() { if (acceptsInput()) change(history.value.text) }
     fun insert(value: String) {
         if (acceptsInput()) {
@@ -107,9 +108,9 @@ internal fun referenceContext(scope: ReferenceEditorScope): List<ContextFieldDes
             // Synchronous model publication is separate from native selection/history observation.
             if (acceptsInput()) change(next)
         }, modifier = Modifier.fillMaxWidth().formContent(FormContentKind.FIELD).focusRequester(focus).testTag("reference_input_$label").semantics { this[FormGeometryKey]="field" },
-            label=label,singleLine=!multiline,geometry=geometry,trailingIcon={
+            label=label,singleLine=!multiline,keyboardOptions=keyboardOptions,geometry=geometry,trailingIcon={
                 IconButton(onClick={if(acceptsInput()) {if(closing)reopen=true else panel="tools"}},modifier=Modifier.padding(start=4.dp,end=8.dp).size(48.dp).testTag("input_tools_$label"), backgroundColor=androidx.compose.ui.graphics.Color.Transparent) {
-                    Icon(controlIcon("material:DataObject"),"变量与输入工具",Modifier.size(22.dp))
+                    Icon(controlIcon("material:TextFields"),"输入工具",Modifier.size(22.dp))
                 }
             })
     }

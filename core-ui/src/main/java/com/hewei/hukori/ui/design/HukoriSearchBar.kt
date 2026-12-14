@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
@@ -86,6 +87,7 @@ fun HukoriInputSearchBar(
     consumeBack: Boolean = false,
     supportingContent: @Composable ColumnScope.() -> Unit = {},
     backHandler: @Composable (Boolean, () -> Unit) -> Unit = { _, _ -> },
+    compact: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -142,23 +144,26 @@ fun HukoriInputSearchBar(
                 onExpandedChange = { next -> if (alive && currentActive) currentOnExpandedChange(next) },
                 modifier = inputModifier
                     .fillMaxWidth()
+                    .then(if (compact) Modifier.heightIn(max = 38.dp) else Modifier)
                     .focusRequester(focusRequester)
                     .focusProperties { canFocus = alive && currentActive },
                 label = label,
                 enabled = currentActive,
-                textStyle = hcInputTextStyle(),
+                textStyle = hcInputTextStyle().let { style ->
+                    if (compact) style.copy(fontSize = 13.5.sp, lineHeight = 18.5.sp) else style
+                },
                 leadingIcon = {
                     Icon(
                         painter = rememberSymbolPainter(MiuixIcons.Symbol.Search, defaultSize = 20.dp),
                         contentDescription = null,
                         modifier = Modifier
-                            .size(44.dp)
-                            .padding(start = 16.dp, end = 8.dp),
+                            .size(if (compact) 38.dp else 44.dp)
+                            .padding(start = if (compact) 8.dp else 16.dp, end = 8.dp),
                         tint = MiuixTheme.colorScheme.onSurfaceContainerHigh,
                     )
                 },
                 trailingIcon = {
-                    Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(if (compact) 38.dp else 44.dp), contentAlignment = Alignment.Center) {
                         if (query.isNotEmpty()) {
                             SearchClearButton(
                                 onClick = {
@@ -168,8 +173,8 @@ fun HukoriInputSearchBar(
                                     }
                                 },
                                 modifier = Modifier
-                                    .size(44.dp)
-                                    .padding(start = 8.dp, end = 16.dp)
+                                    .size(if (compact) 38.dp else 44.dp)
+                                    .padding(start = 8.dp, end = if (compact) 8.dp else 16.dp)
                                     .hukoriContentInteraction(currentActive),
                                 contentDescription = "清除搜索",
                             )
@@ -188,13 +193,14 @@ fun HukoriInputSearchBar(
             IconButton(
                 onClick = ::cancel,
                 enabled = currentActive,
-                modifier = cancelModifier.padding(start = 4.dp).heightIn(min = 44.dp),
+                modifier = cancelModifier.padding(start = 4.dp).heightIn(min = if (compact) 38.dp else 44.dp),
+                minHeight = if (compact) 38.dp else top.yukonga.miuix.kmp.basic.IconButtonDefaults.MinHeight,
             ) {
                 Text(
                     text = "取消",
                     fontWeight = FontWeight.Bold,
                     color = MiuixTheme.colorScheme.primary,
-                    style = MiuixTheme.textStyles.body1,
+                    style = if (compact) hcInputTextStyle().copy(fontSize = 13.5.sp, lineHeight = 18.5.sp) else MiuixTheme.textStyles.body1,
                 )
             }
         }

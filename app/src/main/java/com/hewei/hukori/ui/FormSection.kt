@@ -35,7 +35,7 @@ private val LocalFormSectionDepth = staticCompositionLocalOf { 0 }
 @Composable internal fun DisclosureHeading(
     title: String, state: HukoriDisclosureState, onToggle: () -> Unit,
     modifier: Modifier = Modifier, summary: String? = null, nested: Boolean = false,
-    chevronModifier: Modifier = Modifier,
+    chevronModifier: Modifier = Modifier, errorSummary: Boolean = false,
 ) {
     val active by rememberUpdatedState(LocalEntryActive.current && LocalHukoriContentActive.current)
     var alive by remember { mutableStateOf(true) }
@@ -50,7 +50,8 @@ private val LocalFormSectionDepth = staticCompositionLocalOf { 0 }
             Text(title, fontSize = if (nested) 14.sp else 16.sp, fontWeight = FontWeight.SemiBold,
                 color = MiuixTheme.colorScheme.onSurface)
             summary?.takeIf(String::isNotBlank)?.let {
-                Text(it, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text(it, style = MiuixTheme.textStyles.body2,
+                    color = if (errorSummary) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.onSurfaceVariantSummary)
             }
         }
         Spacer(Modifier.width(12.dp))
@@ -61,6 +62,7 @@ private val LocalFormSectionDepth = staticCompositionLocalOf { 0 }
 @Composable internal fun FormSection(
     title: String, initial: Boolean = false, collapsible: Boolean = true, summary: String? = null,
     modifier: Modifier = Modifier, expanded: Boolean? = null, onExpandedChange: ((Boolean) -> Unit)? = null,
+    errorSummary: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     var savedExpanded by rememberSaveable { mutableStateOf(initial || !collapsible) }
@@ -77,6 +79,7 @@ private val LocalFormSectionDepth = staticCompositionLocalOf { 0 }
                 modifier = Modifier.testTag("form_section_$title"),
                 summary = summary,
                 nested = depth > 0,
+                errorSummary = errorSummary,
             )
         } else {
             Column(
@@ -92,7 +95,8 @@ private val LocalFormSectionDepth = staticCompositionLocalOf { 0 }
                     color = MiuixTheme.colorScheme.onSurface,
                 )
                 summary?.takeIf(String::isNotBlank)?.let {
-                    Text(it, style = MiuixTheme.textStyles.body2, color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                    Text(it, style = MiuixTheme.textStyles.body2,
+                        color = if (errorSummary) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.onSurfaceVariantSummary)
                 }
             }
         }

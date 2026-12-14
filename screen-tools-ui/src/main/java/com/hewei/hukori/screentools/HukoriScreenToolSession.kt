@@ -103,7 +103,7 @@ class HukoriScreenToolSession(
     /** Call only after retaining this session, including failures during window initialization. */
     fun start() {
         checkUi(); check(!started && !closing); started = true
-        windowsValue = HukoriToolWindows(lease, request.spec.windowType, request.id, ui, io, ::fail, ::scheduleAdvance)
+        windowsValue = HukoriToolWindows(lease, request.spec.windowType, request.id, ui, io, ::fail, ::scheduleAdvance, appearance)
         root = object : FrameLayout(context) {
             override fun dispatchKeyEvent(event: KeyEvent): Boolean {
                 if (event.keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_UP) {

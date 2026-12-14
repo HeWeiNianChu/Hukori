@@ -1,8 +1,16 @@
 package com.hewei.hukori.model
 
 enum class PaletteStyle(val label: String) {
-    TONAL_SPOT("Tonal Spot"), NEUTRAL("Neutral"), VIBRANT("Vibrant"), EXPRESSIVE("Expressive"),
-    RAINBOW("Rainbow"), FRUIT_SALAD("FruitSalad"), MONOCHROME("Monochrome"), FIDELITY("Fidelity"), CONTENT("Content"), CMF("Cmf");
+    TONAL_SPOT("色调点（TonalSpot）"),
+    NEUTRAL("中性（Neutral）"),
+    VIBRANT("鲜明（Vibrant）"),
+    EXPRESSIVE("表现力（Expressive）"),
+    RAINBOW("彩虹（Rainbow）"),
+    FRUIT_SALAD("水果沙拉（FruitSalad）"),
+    MONOCHROME("单色（Monochrome）"),
+    FIDELITY("保真（Fidelity）"),
+    CONTENT("内容（Content）"),
+    CMF("CMF（2026）");
 
     val supports2025: Boolean get() = when (this) {
         TONAL_SPOT, NEUTRAL, VIBRANT, EXPRESSIVE -> true
@@ -10,7 +18,7 @@ enum class PaletteStyle(val label: String) {
     }
 }
 
-enum class ColorSpecification(val label: String) { SPEC_2021("Material 3 (2021)"), SPEC_2025("Expressive (2025)") }
+enum class ColorSpecification(val label: String) { SPEC_2021("标准（2021）"), SPEC_2025("表现力（2025）") }
 
 enum class TopBarBlurStyle(val label: String) { GAUSSIAN("高斯模糊"), PROGRESSIVE("渐进模糊") }
 

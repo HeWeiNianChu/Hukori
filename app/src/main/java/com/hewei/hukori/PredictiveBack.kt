@@ -22,14 +22,20 @@ import java.lang.reflect.Method
 @SuppressLint("NewApi")
 internal fun Application.restorePredictiveBack(): PredictiveBackState {
     // The app's direct-boot providers can start this process before credential storage unlocks.
-    val preferences = createDeviceProtectedStorageContext().getSharedPreferences("predictive_back_startup", Context.MODE_PRIVATE)
+    val preloaded = com.hewei.hukori.data.StartupSnapshotStore.peekPreloaded()
+    val preferences by lazy { createDeviceProtectedStorageContext().getSharedPreferences("predictive_back_startup", Context.MODE_PRIVATE) }
     var setter: Method? = null
+    // AndroidManifest declares android:enableOnBackInvokedCallback="true"; avoid loading
+    // HiddenApiBypass on cold start when the saved preference already matches the manifest default.
+    var platformApplied = true
     return PredictiveBackState(
         supported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
-        initialEnabled = preferences.getBoolean("enabled", true),
+        initialEnabled = preloaded?.appearance?.predictiveBack ?: preferences.getBoolean("enabled", true),
         saveStartupValue = { preferences.edit().putBoolean("enabled", it).apply() },
         setPlatformEnabled = { enabled ->
-            try {
+            if (setter == null && enabled == platformApplied) {
+                true
+            } else try {
                 val method = setter ?: run {
                     HiddenApiBypass.addHiddenApiExemptions(
                         "Landroid/content/pm/ApplicationInfo;->setEnableOnBackInvokedCallback",
@@ -39,6 +45,7 @@ internal fun Application.restorePredictiveBack(): PredictiveBackState {
                     ).apply { isAccessible = true }.also { setter = it }
                 }
                 method.invoke(applicationInfo, enabled)
+                platformApplied = enabled
                 true
             } catch (error: ReflectiveOperationException) {
                 Log.w("PredictiveBack", "System back setting unavailable", error)

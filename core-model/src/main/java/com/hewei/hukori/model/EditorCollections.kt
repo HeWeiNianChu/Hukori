@@ -4,6 +4,22 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
 import java.util.UUID
 
+private fun intentExtraTypeLabel(raw: String): String = when (raw) {
+    IntentExtraType.STRING.name -> "文本"
+    IntentExtraType.BOOLEAN.name -> "布尔"
+    IntentExtraType.INT.name -> "整数"
+    IntentExtraType.LONG.name -> "长整数"
+    IntentExtraType.FLOAT.name -> "小数"
+    IntentExtraType.DOUBLE.name -> "双精度"
+    IntentExtraType.STRING_ARRAY.name -> "文本数组"
+    IntentExtraType.BOOLEAN_ARRAY.name -> "布尔数组"
+    IntentExtraType.INT_ARRAY.name -> "整数数组"
+    IntentExtraType.LONG_ARRAY.name -> "长整数数组"
+    IntentExtraType.FLOAT_ARRAY.name -> "小数数组"
+    IntentExtraType.DOUBLE_ARRAY.name -> "双精度数组"
+    else -> raw
+}
+
 /** Stable editor addresses use identities, never array offsets or user-facing labels. */
 object EditorCollections {
     enum class Type(val title: String, val limit: Int) {
@@ -17,7 +33,7 @@ object EditorCollections {
     data class Entry(val id: String, val value: JsonObject, val type: Type) {
         val name: String get() = if(type==Type.BRANCH) value.text("name") else value["editor"]?.jsonObject?.text("name").orEmpty()
         val typeHint: String get() = when(type) {
-            Type.INTENT_EXTRA -> value.text("type") + " / " + value.text("key")
+            Type.INTENT_EXTRA -> intentExtraTypeLabel(value.text("type")) + " / " + value.text("key")
             Type.HTTP_REQUEST -> value.text("method")+" / "+value.text("url").ifBlank { "请求地址" }
             Type.HTTP_FIELD -> value.text("name").ifBlank { "请求字段" }
             Type.HTTP_PART -> value.text("name").ifBlank { "表单部分" }
@@ -33,7 +49,7 @@ object EditorCollections {
             Type.CONDITION -> if(value["node"] is JsonObject) "条件" else "条件组合"
             Type.STEP -> if(value["node"] is JsonObject) "内嵌动作" else "执行已有指令"
             Type.ACTION -> value.text("provider").ifBlank { value.text("language") }
-            Type.EVENT -> Wire.json.decodeFromJsonElement<TriggerInstance>(value).spec.provider
+            Type.EVENT -> runCatching { Wire.json.decodeFromJsonElement<TriggerInstance>(value).spec.displaySummary() }.getOrElse { Wire.json.decodeFromJsonElement<TriggerInstance>(value).spec.provider }
             Type.PARAMETER -> value.text("key")
             Type.EXPRESSION -> "MVEL / "+value.text("contextKey").ifBlank{"不保存结果"}
         }
@@ -81,7 +97,7 @@ object EditorCollections {
                 parts.joinToString(" / ")
             }
             Type.INTENT_EXTRA -> {
-                val parts = listOf(value.text("type"), value.text("value").trim().take(60)).filter(String::isNotBlank)
+                val parts = listOf(intentExtraTypeLabel(value.text("type")), value.text("value").trim().take(60)).filter(String::isNotBlank)
                 parts.joinToString(" / ")
             }
             Type.HTTP_REQUEST -> {

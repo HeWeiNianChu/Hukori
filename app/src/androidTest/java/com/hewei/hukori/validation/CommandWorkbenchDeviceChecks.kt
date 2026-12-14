@@ -142,6 +142,9 @@ object CommandWorkbenchDeviceChecks {
             val legacy=object:com.hewei.hukori.ipc.IHukoriStore.Stub() {
                 override fun openGesture(id:String):android.os.ParcelFileDescriptor=error("legacy fixture")
                 override fun commitGesture(mutation:android.os.ParcelFileDescriptor):ByteArray=error("legacy fixture")
+                override fun registerClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun unregisterClipboardListener(listener: com.hewei.hukori.ipc.IHukoriClipboardListener) {}
+        override fun openClipboard(id: String, kind: String): android.os.ParcelFileDescriptor = error("not supported in this fixture")
                 override fun getTransportVersion()=2
                 override fun request(bytes:ByteArray):ByteArray {
                     val operation=P.Request.parseFrom(bytes).operation;legacyCalls.add(operation)

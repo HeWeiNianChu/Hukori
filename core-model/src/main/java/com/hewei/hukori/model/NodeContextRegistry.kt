@@ -23,13 +23,14 @@ object NodeContextRegistry {
         "ssid" to "Wi-Fi 名称", "bssid" to "Wi-Fi 接入点地址", "deviceName" to "设备名称", "deviceAddress" to "设备地址", "mode" to "具体模式", "cameraId" to "摄像头 ID", "slotIndex" to "SIM 卡槽（从 0 开始）", "subscriptionId" to "订阅 ID", "defaultDataSim" to "是否默认上网卡",
         "temperature" to "电池温度（摄氏度）", "oldTemperature" to "此前电池温度（摄氏度）", "temperatureTenths" to "电池温度（十分之一摄氏度）", "oldTemperatureTenths" to "此前温度（十分之一摄氏度）", "plugType" to "供电类型", "oldPlugType" to "此前供电类型",
         "kind" to "连接类型", "productName" to "设备产品名称", "manufacturerName" to "设备制造商", "vendorId" to "设备厂商 ID", "productId" to "设备产品 ID", "metadataTruncated" to "设备信息是否截断",
+        "sourceAppName" to "写入应用名称，无法确认时为空", "foregroundPackage" to "捕获时前台应用包名，无法确认时为空", "foregroundAppName" to "捕获时前台应用名称，无法确认时为空", "historyEntryId" to "已关联的历史条目 ID，未保存或尚未关联时为空", "sensitive" to "是否带系统敏感内容标记", "historySelfWrite" to "是否为按当前设置忽略的全局剪贴板回写",
         "contentChanged" to "本次写入是否改变内容", "cleared" to "是否清空剪贴板", "oldText" to "此前剪贴板首条文本", "sourcePackage" to "写入剪贴板的应用包名", "itemCount" to "剪贴板条目数量", "mimeTypes" to "剪贴板内容类型", "items" to "剪贴板条目，含 text、html、uri、intent",
         "bootId" to "本次开机标识", "orientation" to "当前设备方向", "oldOrientation" to "此前设备方向", "thresholdMillis" to "设定时长（毫秒）", "durationMillis" to "已亮屏时长（毫秒）", "reachedElapsedMillis" to "达到时长时的开机计时（毫秒）",
         "firstInBoot" to "是否本次开机首次解锁", "deviceType" to "音频设备类型", "address" to "耳机设备地址", "name" to "耳机名称", "method" to "身份验证方式", "result" to "验证结果", "change" to "凭据变更类型", "oldType" to "此前凭据类型", "newType" to "当前凭据类型",
         "action" to "广播 Action", "broadcastMode" to "广播阶段：RECEIVER 普通接收 / PRIVILEGED 接受发送", "senderPackage" to "发送方包名（平台未提供时为空）", "senderUid" to "发送方 UID（平台未提供时为空）", "targetPackage" to "目标包名", "extras" to "已采集的广播附加字段", "namespace" to "系统设置命名空间", "oldValue" to "此前设置值", "newValue" to "当前设置值", "oldExists" to "此前设置是否存在", "newExists" to "当前设置是否存在",
     )
     private val numbers = setOf("uid", "appId", "taskId", "displayId", "visibleActivityCount", "pid", "startSequence", "notificationId", "oldVersionCode", "versionCode", "focusChange", "oldFocusChange", "activePlayers", "oldLevel", "level", "rssi", "slotIndex", "subscriptionId", "temperatureTenths", "oldTemperatureTenths", "plugType", "oldPlugType", "vendorId", "productId", "itemCount", "thresholdMillis", "durationMillis", "reachedElapsedMillis", "deviceType", "senderUid")
-    private val booleans = setOf("foregroundService", "ongoing", "enabled", "previousEnabled", "oldState", "newState", "defaultDataSim", "metadataTruncated", "contentChanged", "cleared", "firstInBoot", "oldExists", "newExists")
+    private val booleans = setOf("foregroundService", "ongoing", "enabled", "previousEnabled", "oldState", "newState", "defaultDataSim", "metadataTruncated", "contentChanged", "cleared", "sensitive", "historySelfWrite", "firstInBoot", "oldExists", "newExists")
     private val arrays = setOf("packages", "displayScopes", "mimeTypes", "items")
     private fun describe(key: String) = field(key, descriptions.getValue(key), when(key) {
         in numbers -> "Integer"; in booleans -> "Boolean"; in arrays -> "List"; "oldNotification", "newNotification", "extras" -> "Map"
@@ -100,7 +101,7 @@ object NodeContextRegistry {
             DeviceTriggers.BATTERY_TEMPERATURE -> "temperature oldTemperature temperatureTenths oldTemperatureTenths"
             DeviceTriggers.POWER -> "enabled previousEnabled plugType oldPlugType"
             DeviceTriggers.USB -> "enabled previousEnabled kind deviceName productName manufacturerName vendorId productId metadataTruncated"
-            DeviceTriggers.CLIPBOARD -> "contentChanged cleared text oldText sourcePackage itemCount mimeTypes items"
+            DeviceTriggers.CLIPBOARD -> "contentChanged cleared text oldText sourcePackage sourceAppName foregroundPackage foregroundAppName historyEntryId sensitive historySelfWrite itemCount mimeTypes items"
             DeviceTriggers.IME -> "enabled previousEnabled displayId"
             DeviceTriggers.BOOT -> "bootId"
             ScreenTriggers.ORIENTATION -> "oldOrientation orientation displayId"
@@ -195,6 +196,7 @@ object NodeContextRegistry {
             in ApplicationServices.providers -> ApplicationServices.output(body.provider)
             in SystemStateCapabilities.providers -> SystemStateCapabilities.output(body.provider)
             in ApplicationActions.providers -> ApplicationActions.output(body.provider)
+            in GlobalClipboardCapabilities.providers -> GlobalClipboardCapabilities.output(body.provider)
             in DeviceInteractions.providers -> DeviceInteractions.output(body.provider)
             in NotificationPanels.actions -> "面板动作结果：status（CONFIRMED / SUBMITTED）、notificationOpen、quickSettingsOpen。状态不可观察时字段为空；已提交不表示动画完成。"
             in NotificationPanels.conditions -> "面板实际可见展开状态的匹配结果；紧凑快捷开关行不算快捷面板，未知状态报告不可用。"

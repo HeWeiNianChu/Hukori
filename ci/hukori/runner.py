@@ -72,7 +72,12 @@ def main():
     os.chdir(ROOT)
     if (ROOT / 'signing.properties').exists() or (ROOT / 'local.properties').exists():
         raise ValueError('Unexpected private build configuration')
+    matrix = sys.argv[1:] == ['--matrix']
+    # The plan job only checks out ci/hukori. Inspect the commit tree without
+    # fetching app blobs, and still require a complete checkout to compile.
     product = (ROOT / 'app/build.gradle.kts').is_file()
+    if matrix:
+        product = bool(subprocess.check_output(['git', 'ls-tree', '--name-only', 'HEAD', 'app/build.gradle.kts']))
     request = json.loads(REQUEST.read_text()) if REQUEST.exists() else (DELIVERY if product else SMOKE)
     if product:
         validate(request)
@@ -81,7 +86,7 @@ def main():
     if subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() != os.environ['GITHUB_SHA']:
         raise ValueError('Checkout differs from the requested revision')
     plan = parts(request)
-    if sys.argv[1:] == ['--matrix']:
+    if matrix:
         print(json.dumps(list(plan)))
         return 0
     part = os.environ['HUKORI_PART']

@@ -266,7 +266,7 @@ fun HukoriDropdownPreference(
     DisposableEffect(Unit) { onDispose { alive = false } }
 
     val glass = LocalAppearance.current.menusUseGlass && !window
-    if (glass) {
+    if (glass && (!showValue || items.all { it.length <= 10 })) {
         val source = LocalOverlayBackdrop.current ?: LocalBarBackdrop.current
         val visuals = GlassPopupDefaults.visuals().let { it.copy(stroke = glassStroke(it.stroke, usesGlass = true)) }
         GlassDropdownPreference(

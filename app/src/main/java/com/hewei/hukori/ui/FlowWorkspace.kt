@@ -47,9 +47,14 @@ internal fun flowBranchLabel(isIf: Boolean, index: Int, branch: FlowBranch): Str
 internal data class FlowListRow(val id: String, val node: ScriptNode?, val group: FlowCondition?, val alias: String)
 private data class FlowRename(val rowId: String, val name: String, val target: InsertionTarget? = null, val collection: Boolean = false)
 
-@Composable internal fun FlowWorkspace(vm: HukoriViewModel, edit: NodeEditSession, node: ScriptNode,
+@Composable internal fun FlowWorkspace(
+    vm: HukoriViewModel, edit: NodeEditSession, node: ScriptNode,
     initialBranch: String, groupId: String, back: () -> Unit, save: () -> Unit, busy: Boolean,
-    open: (Route) -> Unit, overlay: @Composable () -> Unit, acceptsInput: () -> Boolean = { true }) {
+    open: (Route) -> Unit, overlay: @Composable () -> Unit, acceptsInput: () -> Boolean = { true },
+    extraActions: (@Composable RowScope.() -> Unit)? = null,
+    testBanner: (@Composable () -> Unit)? = null,
+    onTestRun: ((RuleDefinition, Boolean) -> Unit)? = null,
+) {
     val spec = remember(node) { FlowCapabilities.parse(node) }
     val isIf = FlowCapabilities.providerOf(node) == FlowCapabilities.IF
     val isApplicationSet = FlowCapabilities.providerOf(node) == FlowCapabilities.APPLICATION_SET
@@ -78,7 +83,7 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
         if (!canEdit()) return false
         return runCatching { edit.child.transform { rule -> rule.updateNode(CapabilityKind.ACTION, node.id) { current ->
             current.copy(node = transform(requireNotNull(current.node)))
-        } } }.onFailure { vm.notice.value = it.message ?: "分支已改变" }.isSuccess
+        } } }.onFailure { vm.postNotice(it.message ?: "分支已改变") }.isSuccess
     }
     fun removeWithTargetedUndo(
         label: String,
@@ -126,7 +131,7 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
                     if (next != original) child.update(value.copy(node = next))
                 }) { child -> open(Route.NodeCollection(child.key, address, itemId, order)) }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (failure: Exception) { vm.notice.value = failure.message ?: "无法打开草稿" }
+            catch (failure: Exception) { vm.postNotice(failure.message ?: "无法打开草稿") }
             finally { opening = false }
         }
     }
@@ -176,36 +181,14 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
     val tabBar: @Composable () -> Unit = {
         Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (!isIf && !isApplicationSet && groupId.isEmpty()) {
-                Row(
-                    Modifier.fillMaxWidth().testTag("flow_switch_global_bar"),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    val modeText = if (spec.mode == FlowMode.CONDITIONS) "按条件" else "按值"
-                    val policyText = if (spec.policy == FlowPolicy.FIRST) "首个命中" else "多个命中"
-                    Box(
-                        Modifier
-                            .clip(CircleShape)
-                            .background(MiuixTheme.colorScheme.secondaryContainer)
-                            .clickable(enabled = active && !opening) {
-                                setSpec { it.copy(mode = if (it.mode == FlowMode.CONDITIONS) FlowMode.VALUE else FlowMode.CONDITIONS) }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                            .testTag("flow_switch_mode_chip"),
-                    ) {
-                        Text("匹配：$modeText", style = MiuixTheme.textStyles.footnote1, fontWeight = FontWeight.Medium, color = MiuixTheme.colorScheme.onSecondaryContainer)
+                FormPreferences(Modifier.fillMaxWidth().testTag("flow_switch_global_bar")) {
+                    CapabilityChoice("匹配方式", if (spec.mode == FlowMode.CONDITIONS) "按条件" else "按值",
+                        listOf("按条件", "按值"), enabled = active && !opening) { selected ->
+                        setSpec { it.copy(mode = if (selected == "按条件") FlowMode.CONDITIONS else FlowMode.VALUE) }
                     }
-                    Box(
-                        Modifier
-                            .clip(CircleShape)
-                            .background(MiuixTheme.colorScheme.secondaryContainer)
-                            .clickable(enabled = active && !opening) {
-                                setSpec { it.copy(policy = if (it.policy == FlowPolicy.FIRST) FlowPolicy.ALL else FlowPolicy.FIRST) }
-                            }
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
-                            .testTag("flow_switch_policy_chip"),
-                    ) {
-                        Text("命中：$policyText", style = MiuixTheme.textStyles.footnote1, fontWeight = FontWeight.Medium, color = MiuixTheme.colorScheme.onSecondaryContainer)
+                    CapabilityChoice("命中方式", if (spec.policy == FlowPolicy.FIRST) "首个命中" else "多个命中",
+                        listOf("首个命中", "多个命中"), enabled = active && !opening) { selected ->
+                        setSpec { it.copy(policy = if (selected == "首个命中") FlowPolicy.FIRST else FlowPolicy.ALL) }
                     }
                 }
             }
@@ -261,6 +244,7 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
         }
     }
     HukoriPage(title, back, fixedTitle = true, bottom = tabBar, actions = {
+        extraActions?.invoke(this)
         EditorIcon("Check", "保存", enabled = !busy && !opening, tag = if (groupId.isEmpty()) "node_config_save" else "collection_item_save") {
             if (groupId.isEmpty()) FlowEditorLists.invalidBranch(node)?.let { selection = it }
             save()
@@ -309,6 +293,9 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
                     LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag("flow_branch_editor")
                         .commandNodeSurfaces(list, MiuixTheme.colorScheme.surfaceContainer, side),
                         contentPadding = PaddingValues(start = side, end = side, bottom = pageBottomInset + 12.dp)) {
+                        if (testBanner != null) item("flow_test_banner") {
+                            Box(Modifier.padding(bottom = 12.dp)) { testBanner() }
+                        }
                         if (isApplicationSet && groupId.isEmpty()) item("application-set") {
                             CompositionLocalProvider(LocalNodeEditKey provides edit.key) {
                                 FormBlocks(Modifier.formItemGap(12.dp)) {
@@ -397,7 +384,7 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
                                 }
                             }
                             flowNodeRows(vm, draft, target, address, rows, enabled, open, { change(it) }, { label, remove -> removeWithTargetedUndo(label, remove = remove) }, ::renameEntry,
-                                order = { openCollection(address, order = true) }, editGroup = { openCollection(address, it) })
+                                order = { openCollection(address, order = true) }, editGroup = { openCollection(address, it) }, onTestRun = onTestRun)
                         }
                         if (groupId.isEmpty()) {
                             val target = InsertionTarget(CapabilityKind.ACTION, containerId = node.id, branchId = branchId)
@@ -416,7 +403,7 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
                                 if (!isApplicationSet) FlowExecutionHelp(block.execution)
                             }
                             flowNodeRows(vm, draft, target, address, block.actions.map { FlowListRow(it.id, it, null, it.editor.name) }, enabled, open, { change(it) }, { label, remove -> removeWithTargetedUndo(label, remove = remove) }, ::renameEntry,
-                                order = { openCollection(address, order = true) }, editGroup = {})
+                                order = { openCollection(address, order = true) }, editGroup = {}, onTestRun = onTestRun)
                         }
                     }
                 }
@@ -426,26 +413,48 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
         overlay()
         RetainedPopup(rename) { request, visible, finished ->
             var text by rememberSaveable(request) { mutableStateOf(request.name) }
+            var confirmDiscard by remember(request) { mutableStateOf(false) }
             val action = rememberPopupAction(visible)
-            FormOverlayDialog(scrollHeader = true, show = visible, title = "重命名", onDismissRequest = { action.execute { rename = null } }, onDismissFinished = { action.finish(); finished() }) {
+            fun saveRename() {
+                action.execute {
+                    if (change { owner ->
+                            if (request.collection) {
+                                EditorCollections.entries(owner, request.rowId)
+                                val names = owner.editor.collections - request.rowId
+                                owner.copy(editor = owner.editor.copy(collections = if (text.isBlank()) names else names + (request.rowId to text)))
+                            } else if (request.target != null) FlowEditorLists.rename(owner, request.target, request.rowId, text)
+                            else {
+                                val row = EditorCollections.entries(owner, "branches").single { it.id == request.rowId }
+                                EditorCollections.update(owner, "branches", row.id, EditorCollections.named(row, text))
+                            }
+                        }) rename = null
+                }
+            }
+            fun requestDismiss() {
+                if (text != request.name) confirmDiscard = true else action.execute { rename = null }
+            }
+            FormOverlayDialog(scrollHeader = true, show = visible, title = "重命名", onDismissRequest = ::requestDismiss, onDismissFinished = { confirmDiscard = false; action.finish(); finished() }) {
                 FormDialogBody(actions = {
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        HukoriDialogButton("取消", { action.execute { rename = null } }, Modifier.weight(1f))
-                        HukoriDialogButton("确定", {
-                            action.execute { if (change { owner ->
-                                if (request.collection) {
-                                    EditorCollections.entries(owner, request.rowId)
-                                    val names = owner.editor.collections - request.rowId
-                                    owner.copy(editor = owner.editor.copy(collections = if (text.isBlank()) names else names + (request.rowId to text)))
-                                } else if (request.target != null) FlowEditorLists.rename(owner, request.target, request.rowId, text)
-                                else {
-                                    val row = EditorCollections.entries(owner, "branches").single { it.id == request.rowId }
-                                    EditorCollections.update(owner, "branches", row.id, EditorCollections.named(row, text))
-                                }
-                            }) rename = null }
-                        }, Modifier.weight(1f), enabled = text.length <= 256, primary = true)
+                        HukoriDialogButton("取消", ::requestDismiss, Modifier.weight(1f))
+                        HukoriDialogButton("确定", ::saveRename, Modifier.weight(1f), enabled = text.length <= 256, primary = true)
                     }
                 }) { EditorField("名称", text) { text = it } }
+            }
+            FormOverlayDialog(
+                show = confirmDiscard && visible,
+                title = "放弃修改？",
+                summary = "新名称尚未保存。",
+                onDismissRequest = { confirmDiscard = false },
+                renderInRootScaffold = false,
+            ) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    HukoriDialogButton("继续编辑", { confirmDiscard = false }, Modifier.fillMaxWidth(), primary = true)
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HukoriDialogButton("放弃修改", { confirmDiscard = false; action.execute { rename = null } }, Modifier.weight(1f), destructive = true)
+                        HukoriDialogButton("保存", { confirmDiscard = false; if (text.length <= 256) saveRename() }, Modifier.weight(1f), enabled = text.length <= 256)
+                    }
+                }
             }
         }
     }
@@ -467,7 +476,8 @@ private data class FlowRename(val rowId: String, val name: String, val target: I
 internal fun LazyListScope.flowNodeRows(vm: HukoriViewModel, draft: RuleDraft, target: InsertionTarget, address: String,
     rows: List<FlowListRow>, enabled: Boolean, open: (Route) -> Unit, change: ((ScriptNode) -> ScriptNode) -> Unit,
     removeWithUndo: (String, (ScriptNode) -> Pair<ScriptNode, (ScriptNode) -> ScriptNode>?) -> Unit,
-    rename: (InsertionTarget, String, String) -> Unit, order: () -> Unit, editGroup: (String) -> Unit) {
+    rename: (InsertionTarget, String, String) -> Unit, order: () -> Unit, editGroup: (String) -> Unit,
+    onTestRun: ((RuleDefinition, Boolean) -> Unit)? = null) {
     itemsIndexed(rows, key = { _, row -> "${target.kind}:${row.id}" }, contentType = { index, _ -> CommandNodeSurfacePart(target.kind, first = index == 0) }) { _, row ->
         val fragment = row.node?.let { NodeFragment(target.kind, node = it) }
         val itemLabel = row.alias.ifBlank { fragment?.let { nodeTitle(it, vm) } ?: row.group?.editor?.name?.ifBlank { "条件组" } ?: target.kind.editorLabel() }
@@ -496,7 +506,7 @@ internal fun LazyListScope.flowNodeRows(vm: HukoriViewModel, draft: RuleDraft, t
             })
             add(menuItem("重命名", controlIcon("material:Edit")) { rename(target, row.id, row.alias) })
         }
-        if (fragment != null) CommandNodeRow(vm, draft, fragment, Modifier.animateItem(), open, enabled, target, extras, remove, row.alias)
+        if (fragment != null) CommandNodeRow(vm, draft, fragment, Modifier.animateItem(), open, enabled, target, extras, remove, row.alias, onTestRun = onTestRun)
         else row.group?.let { group ->
             val label = group.editor.name.ifBlank { "条件组" }
             Row(Modifier.fillMaxWidth().animateItem().testTag("flow_group_${group.id}").clickable(enabled = enabled) { editGroup(group.id) }.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {

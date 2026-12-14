@@ -266,6 +266,7 @@ class HukoriPicturePin(private val host: com.hewei.hukori.screentools.pin.Hukori
         }
 
         setBorderColor(palette.primaryColor)
+        applyCornerHintDrawable()
         applyControlPanelTheme()
 
         controlBinding.transparencySlider.addOnChangeListener { _, value, _ ->
@@ -1039,15 +1040,68 @@ class HukoriPicturePin(private val host: com.hewei.hukori.screentools.pin.Hukori
                 .build()
             contentBinding.imageView.visibility = View.GONE
             contentBinding.textView.visibility = View.GONE
+            contentBinding.resizeCornerHint.visibility = View.GONE
+            contentBinding.resizeIndicator.visibility = View.GONE
+            contentBinding.dockedBadgeContainer.apply {
+                visibility = View.VISIBLE
+                layoutParams = (layoutParams as FrameLayout.LayoutParams).apply {
+                    gravity = (if (dockedToStart) Gravity.END else Gravity.START) or Gravity.CENTER_VERTICAL
+                }
+            }
+            if (contentType == ContentType.IMAGE) {
+                val bitmap = (content as? ManagedBitmap)?.let { runCatching { it.requireBitmap() }.getOrNull() }
+                if (bitmap != null && !bitmap.isRecycled) {
+                    contentBinding.dockedThumbView.apply {
+                        setImageBitmap(bitmap)
+                        shapeAppearanceModel = shapeAppearanceModel.toBuilder().setAllCornerSizes(6f.dp2px).build()
+                        strokeWidth = 1f.dp2px
+                        val contrast = if (androidx.core.graphics.ColorUtils.calculateLuminance(dockedColor) > 0.5)
+                            android.graphics.Color.argb(140, 0, 0, 0) else android.graphics.Color.argb(170, 255, 255, 255)
+                        strokeColor = ColorStateList.valueOf(contrast)
+                        visibility = View.VISIBLE
+                    }
+                    contentBinding.dockedTextBadge.visibility = View.GONE
+                } else {
+                    contentBinding.dockedThumbView.visibility = View.GONE
+                    contentBinding.dockedTextBadge.apply {
+                        text = "图"
+                        setTextColor(
+                            if (androidx.core.graphics.ColorUtils.calculateLuminance(dockedColor) > 0.5)
+                                android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                        )
+                        visibility = View.VISIBLE
+                    }
+                }
+                contentView.contentDescription = "已贴边图片贴图，点击展开"
+            } else {
+                val raw = (content as? String).orEmpty().trim()
+                val glyph = raw.firstOrNull()?.toString() ?: "文"
+                contentBinding.dockedThumbView.visibility = View.GONE
+                contentBinding.dockedTextBadge.apply {
+                    text = glyph
+                    setTextColor(
+                        if (androidx.core.graphics.ColorUtils.calculateLuminance(dockedColor) > 0.5)
+                            android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                    )
+                    visibility = View.VISIBLE
+                }
+                contentView.contentDescription = if (raw.isNotEmpty()) "已贴边文字贴图：${raw.take(12)}，点击展开" else "已贴边文字贴图，点击展开"
+            }
         } else {
             expandedCardColor?.let { card.setCardBackgroundColor(it) }
             card.shapeAppearanceModel = card.shapeAppearanceModel.toBuilder()
                 .setAllCornerSizes(15f.dp2px)
                 .build()
+            contentBinding.dockedBadgeContainer.visibility = View.GONE
+            contentBinding.dockedThumbView.setImageDrawable(null)
+            contentBinding.dockedThumbView.visibility = View.GONE
+            contentBinding.dockedTextBadge.visibility = View.GONE
+            contentView.contentDescription = null
             contentBinding.imageView.visibility =
                 if (contentType == ContentType.IMAGE) View.VISIBLE else View.GONE
             contentBinding.textView.visibility =
                 if (contentType == ContentType.TEXT) View.VISIBLE else View.GONE
+            contentBinding.resizeCornerHint.visibility = View.VISIBLE
         }
     }
 
@@ -1377,15 +1431,59 @@ class HukoriPicturePin(private val host: com.hewei.hukori.screentools.pin.Hukori
         if (isMinimized) return
         contentBinding.resizeIndicator.visibility = View.VISIBLE
         contentBinding.resizeIndicator.alpha = 1f
+        contentBinding.resizeCornerHint.visibility = View.VISIBLE
+        contentBinding.resizeCornerHint.alpha = 1f
     }
 
     private fun hideResizeIndicator() {
+        contentBinding.resizeIndicator.visibility = View.GONE
         if (isMinimized) {
-            contentBinding.resizeIndicator.visibility = View.GONE
+            contentBinding.resizeCornerHint.visibility = View.GONE
         } else {
-            contentBinding.resizeIndicator.visibility = View.VISIBLE
-            contentBinding.resizeIndicator.alpha = 0.35f
+            contentBinding.resizeCornerHint.visibility = View.VISIBLE
+            contentBinding.resizeCornerHint.alpha = 0.55f
         }
+    }
+
+    private fun applyCornerHintDrawable() {
+        val accent = palette.primaryColor
+        val strokePx = 2.5f.dp2px
+        val insetPx = 5f.dp2px
+        val arcSizePx = 18f.dp2px
+        val cornerPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = strokePx
+            strokeCap = android.graphics.Paint.Cap.ROUND
+            color = accent
+        }
+        val outlinePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            style = android.graphics.Paint.Style.STROKE
+            strokeWidth = strokePx + 2f.dp2px
+            strokeCap = android.graphics.Paint.Cap.ROUND
+            color = if (androidx.core.graphics.ColorUtils.calculateLuminance(accent) > 0.5)
+                android.graphics.Color.argb(110, 0, 0, 0) else android.graphics.Color.argb(110, 255, 255, 255)
+        }
+        val rect = android.graphics.RectF()
+        contentBinding.resizeCornerHint.background = object : android.graphics.drawable.Drawable() {
+            override fun draw(canvas: android.graphics.Canvas) {
+                val b = bounds
+                if (b.width() < arcSizePx * 2 || b.height() < arcSizePx * 2) return
+                // Bottom-right resize grip arc
+                rect.set(b.right - insetPx - arcSizePx, b.bottom - insetPx - arcSizePx, b.right - insetPx, b.bottom - insetPx)
+                canvas.drawArc(rect, 8f, 74f, false, outlinePaint)
+                canvas.drawArc(rect, 8f, 74f, false, cornerPaint)
+                // Bottom-left resize grip arc
+                rect.set(b.left + insetPx, b.bottom - insetPx - arcSizePx, b.left + insetPx + arcSizePx, b.bottom - insetPx)
+                canvas.drawArc(rect, 98f, 74f, false, outlinePaint)
+                canvas.drawArc(rect, 98f, 74f, false, cornerPaint)
+            }
+            override fun setAlpha(alpha: Int) { cornerPaint.alpha = alpha; invalidateSelf() }
+            override fun setColorFilter(colorFilter: android.graphics.ColorFilter?) { cornerPaint.colorFilter = colorFilter; invalidateSelf() }
+            @Deprecated("Deprecated in Java")
+            override fun getOpacity(): Int = android.graphics.PixelFormat.TRANSLUCENT
+        }
+        contentBinding.resizeCornerHint.alpha = 0.55f
+        contentBinding.resizeCornerHint.visibility = if (isMinimized) View.GONE else View.VISIBLE
     }
 
     private fun showDropTarget() {
@@ -1776,6 +1874,7 @@ class HukoriPicturePin(private val host: com.hewei.hukori.screentools.pin.Hukori
         if (!::controlPanelView.isInitialized || !::contentBinding.isInitialized) return@onUi
         applyControlPanelTheme()
         setBorderColor(palette.primaryColor)
+        applyCornerHintDrawable()
         dragTargets?.refreshTheme()
         applyContentTheme()
     }
@@ -1800,6 +1899,11 @@ class HukoriPicturePin(private val host: com.hewei.hukori.screentools.pin.Hukori
     private fun releaseContent() {
         contentBinding.imageView.setImageBitmap(null)
         contentBinding.imageView.visibility = View.GONE
+        contentBinding.dockedThumbView.setImageBitmap(null)
+        contentBinding.dockedThumbView.visibility = View.GONE
+        contentBinding.dockedTextBadge.text = null
+        contentBinding.dockedTextBadge.visibility = View.GONE
+        contentBinding.dockedBadgeContainer.visibility = View.GONE
         contentBinding.textView.text = null
         contentBinding.textView.visibility = View.GONE
         if (contentType == ContentType.IMAGE) {

@@ -8,6 +8,7 @@ import com.hewei.hukori.model.*
 import com.hewei.hukori.ui.design.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.*
@@ -19,6 +20,7 @@ import top.yukonga.miuix.kmp.basic.*
     var listing by remember(runtime) { mutableStateOf<NotificationHideListing?>(null) }
     var revision by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(true) }
+    var showLoading by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var failure by remember { mutableStateOf("") }
     // Null closes the confirmation; empty identifies "restore all". No mutation until confirmation.
@@ -29,6 +31,14 @@ import top.yukonga.miuix.kmp.basic.*
     val latestRuntime by rememberUpdatedState(runtime)
     DisposableEffect(Unit) { onDispose { alive = false } }
     fun acceptsInput() = alive && active
+    LaunchedEffect(loading) {
+        if (loading) {
+            delay(150)
+            showLoading = true
+        } else {
+            showLoading = false
+        }
+    }
 
     LaunchedEffect(runtime, revision, active) {
         if (!acceptsInput()) return@LaunchedEffect
@@ -63,15 +73,27 @@ import top.yukonga.miuix.kmp.basic.*
             }
         }
     }) {
-        item { HintText("临时规则在手机重启后失效，持久规则会重新生效。停用或删除原指令不会解除隐藏；恢复时不重复提醒。") }
-        item { HukoriReveal(loading && listing == null, scene = HukoriDisclosureScene.DependentField) { LoadingPlaceholder() } }
-        item {
-            val message = listOfNotNull(failure.takeIf(String::isNotBlank), listing?.failure).distinct().joinToString("\n")
-            HukoriReveal(message.isNotBlank(), scene = HukoriDisclosureScene.ValidationMessage) { HintText(message, true) }
+        item(key = "notification_hiding_hint") {
+            HintText("临时规则在手机重启后失效，持久规则会重新生效。停用或删除原指令不会解除隐藏；恢复时不重复提醒。")
         }
-        item { HukoriReveal(!loading && listing?.rules?.isEmpty() == true, scene = HukoriDisclosureScene.DependentField) {
-            FormPreferences { BasicComponent(title = "没有隐藏规则") }
-        } }
+        val message = listOfNotNull(failure.takeIf(String::isNotBlank), listing?.failure).distinct().joinToString("\n")
+        val statusMode = when {
+            message.isNotBlank() -> "error"
+            showLoading && listing == null -> "loading"
+            !loading && listing?.rules?.isEmpty() == true -> "empty"
+            else -> "none"
+        }
+        if (statusMode != "none") {
+            item(key = "notification_hiding_status") {
+                HukoriFormSwap(statusMode, animateHeight = false) { mode ->
+                    when (mode) {
+                        "loading" -> LoadingPlaceholder()
+                        "error" -> HintText(message, true)
+                        "empty" -> FormPreferences { BasicComponent(title = "当前没有隐藏规则") }
+                    }
+                }
+            }
+        }
         items(listing?.rules.orEmpty(), key = { "${it.user}:${it.id}" }) { rule ->
             FormPreferences(Modifier.animateItem()) {
                 BasicComponent(title = rule.id, summary = buildString {

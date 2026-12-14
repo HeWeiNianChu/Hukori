@@ -8,6 +8,7 @@ import android.os.Process
 import android.os.UserHandle
 import com.hewei.hukori.model.ApplicationActions
 import com.hewei.hukori.model.DeviceAppControls as D
+import com.hewei.hukori.model.ResolvedApplicationPackages
 import com.hewei.hukori.model.SystemControlPlan
 import com.hewei.hukori.runtime.CapabilityUnavailable
 import com.hewei.hukori.runtime.RunToken
@@ -82,7 +83,11 @@ internal class ApplicationManagementControls(
         if (pkg == context.packageName && app.uid != Binder.getCallingUid()) throw CapabilityUnavailable("目标用户的系统包身份不匹配")
         return inactive.invokeWithArguments(pkg, user) as Boolean
     }
-    fun execute(plan: SystemControlPlan, token: RunToken): Any = applicationServiceBatch(user, ApplicationActions.packages(plan.text("packages")), token) { pkg, submitted ->
+    fun execute(plan: SystemControlPlan, token: RunToken): Any = applicationServiceBatch(
+        user,
+        (plan.content as? ResolvedApplicationPackages)?.packages ?: ApplicationActions.packages(plan.text("packages")),
+        token,
+    ) { pkg, submitted ->
         val app = eligible(pkg)
         if (plan.provider == D.STANDBY) {
             if (Process.myUid() != Process.SYSTEM_UID || Binder.getCallingUid() != Process.SYSTEM_UID ||

@@ -76,7 +76,7 @@ class InputTargetSnapshotsTest {
 
     @Test fun expiryDoesNotRepeatTheFocusLookup() = InputTargetSnapshots().use { source ->
         source.publish(snapshot(1)); val checks = AtomicInteger()
-        assertThrows(TimeoutException::class.java) {
+        assertThrows(InputTargetUnavailable::class.java) {
             source.await(target.copy(waitMs = 20), true, RunToken()) { checks.incrementAndGet(); false }
         }
         assertEquals(1, checks.get())
@@ -85,7 +85,7 @@ class InputTargetSnapshotsTest {
         var now=0L
         InputTargetSnapshots {now}.use { source ->
             source.publish(snapshot(1))
-            val failure=assertThrows(TimeoutException::class.java) {
+            val failure=assertThrows(InputTargetUnavailable::class.java) {
                 source.awaitSelected(target.copy(waitMs=0),RunToken(),InputTargetGuard {true}) { value ->
                     now=TimeUnit.SECONDS.toNanos(4)
                     source.publish(snapshot(2))

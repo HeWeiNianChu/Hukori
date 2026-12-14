@@ -24,6 +24,7 @@ data class ExecutionUiState(
 )
 
 class ExecutionMonitor(context: Context, private val repo: Repository) {
+    private val appContext = context.applicationContext ?: context
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private val lock = Mutex()
@@ -33,7 +34,7 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
     private var binder: IBinder? = null
     private var protocol = 1
     private val history = ConcurrentHashMap<String, ExecutionRecord>()
-    private val historyFile = AtomicFile(File(context.cacheDir, "execution-history-cache.json"))
+    private val historyFile by lazy { AtomicFile(File(appContext.cacheDir, "execution-history-cache.json")) }
     private var lastPersisted = ""
     private var readableHistory = true
     val records = MutableStateFlow<List<ExecutionRecord>>(emptyList())
@@ -41,15 +42,15 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
     val state = MutableStateFlow(RuntimeState())
     val notice = MutableStateFlow("")
     val submissions = MutableStateFlow<Map<String, ExecutionSubmission>>(emptyMap())
-    private val bootCount = android.provider.Settings.Global.getInt(context.contentResolver, "boot_count", -1)
-    private val submissionFile = AtomicFile(File(context.cacheDir, "execution-submissions.json"))
+    private val bootCount by lazy { android.provider.Settings.Global.getInt(appContext.contentResolver, "boot_count", -1) }
+    private val submissionFile by lazy { AtomicFile(File(appContext.cacheDir, "execution-submissions.json")) }
     private val submissionDiskLock = Any()
     private val detailCache = SharedResultCache<String, ExecutionDetail>(scope, 8L * 1024 * 1024) { detail ->
         detail.sections.sumOf { (it.text.length + it.label.length + it.nodeId.length).toLong() * 2 + 128 }
     }
     private val diskWrites = Channel<Unit>(Channel.CONFLATED)
     private var historyReadAt = 0L
-    private val detailDirectory = File(context.cacheDir, "execution-details").apply { mkdirs() }
+    private val detailDirectory by lazy { File(appContext.cacheDir, "execution-details").apply { mkdirs() } }
     private fun writeSubmissions() = synchronized(submissionDiskLock) {
         runCatching {
             val bytes = Wire.json.encodeToString(submissions.value.values.toList()).toByteArray()
@@ -71,7 +72,9 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
         try { stream.write(encoded.toByteArray()); historyFile.finishWrite(stream); lastPersisted = encoded }
         catch (error: Throwable) { historyFile.failWrite(stream); throw error }
     }
-    init {
+    private val restoreStarted = java.util.concurrent.atomic.AtomicBoolean(false)
+    private fun ensureRestored() {
+        if (!restoreStarted.compareAndSet(false, true)) return
         val restore = scope.launch { lock.withLock {
             runCatching { Wire.json.decodeFromString<List<ExecutionSubmission>>(submissionFile.openRead().bufferedReader().use { it.readText() }) }
                 .onSuccess { saved -> submissions.update { current -> saved.associate { item ->
@@ -90,6 +93,7 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
         scope.launch { restore.join(); for (ignored in diskWrites) { writeSubmissions(); runCatching { writeHistory() } } }
     }
     @Synchronized fun observe(): AutoCloseable {
+        ensureRestored()
         if (observers.incrementAndGet() == 1) observerJob = scope.launch {
             try {
                 while (isActive) {
@@ -109,7 +113,9 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
         remote=null;binder=null;protocol=1;state.value=RuntimeState()
         running.update{old->old.mapValues{(_,run)->run.copy(unknown=true)}}
     }
-    suspend fun refresh() = lock.withLock {
+    suspend fun refresh() {
+        ensureRestored()
+        lock.withLock {
         try {
             val next = repo.runtime.value
             if (binder != next?.asBinder()) {
@@ -182,8 +188,10 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
             state.value = RuntimeState()
             running.update { entries -> entries.mapValues { (_, run) -> run.copy(unknown = true) } }
         }
+        }
     }
     fun runStored(id: String, actionsOnly: Boolean = false): Job {
+        ensureRestored()
         if(actionsOnly)return scope.launch {
             try {run(repo.getRule(id),true).join()}catch(e:Exception){notice.value=e.message.orEmpty()}
         }
@@ -203,6 +211,7 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
         }
     }
     fun run(rule: RuleDefinition, actionsOnly: Boolean = false, waitForConnection: Boolean = false): Job {
+        ensureRestored()
         synchronized(this) {
             if (running.value.containsKey(rule.id)) return cancelRule(rule.id)
             running.update { it + (rule.id to ExecutionUiState(submitting = true)) }
@@ -228,6 +237,7 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
     }
     /** Ownership is the monitor's: closing a page cannot cancel the submission or execution. */
     fun submitEditor(ruleId: String, onAlreadyRunning: () -> Unit = {}, definition: suspend () -> RuleDefinition): String {
+        ensureRestored()
         val request = ExecutionSubmission(java.util.UUID.randomUUID().toString(), ruleId,
             startedElapsedNs = android.os.SystemClock.elapsedRealtimeNanos(), bootCount = bootCount)
         synchronized(this) {
@@ -265,8 +275,9 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
     }
 
     fun cachedDetail(id: String): ExecutionDetail? = detailCache.peek(id)
-    suspend fun detail(id: String): ExecutionDetail? = detailCache.get(id) { readDetail(id) }
+    suspend fun detail(id: String): ExecutionDetail? { ensureRestored(); return detailCache.get(id) { readDetail(id) } }
     fun resultDrawn(requestId: String, drawnElapsedNs: Long = android.os.SystemClock.elapsedRealtimeNanos()) {
+        ensureRestored()
         var changed = false
         submissions.update { all ->
             val item = all[requestId] ?: return@update all
@@ -306,6 +317,7 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
     }
 
     fun cancelRule(ruleId: String): Job {
+        ensureRestored()
         running.update { old -> old[ruleId]?.let { old + (ruleId to it.copy(cancelling = true)) } ?: old }
         return scope.launch {
             try {
@@ -316,6 +328,7 @@ class ExecutionMonitor(context: Context, private val repo: Repository) {
         }
     }
     fun cancel(record: ExecutionRecord) = scope.launch {
+        ensureRestored()
         try { (repo.runtime.value ?: error("系统运行时未连接")).cancel(record.id); refresh() }
         catch (e: Throwable) { notice.value = e.message ?: "取消失败" }
     }

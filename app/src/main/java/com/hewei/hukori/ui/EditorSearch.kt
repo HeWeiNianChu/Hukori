@@ -123,14 +123,20 @@ internal fun CodeEditor.searchPosition(): Pair<Int, Int> = if (!isReleased && se
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val scale=androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
                     val cellWidth=(40f * scale).dp
-                    val twoRows=maxWidth < (328f * scale + 8f).dp
+                    val modeWidth=(56f * scale).dp
+                    val twoRows=maxWidth < (344f * scale + 8f).dp
                     val modes: @Composable () -> Unit = {
                         Row(verticalAlignment=Alignment.CenterVertically) {
-                            Box(Modifier.width(cellWidth).height(40.dp).testTag("editor_search_mode")) {
-                                HukoriIconDropdownMenu(modifier=Modifier.fillMaxSize(),minWidth=40.dp,minHeight=40.dp,
+                            Box(Modifier.width(modeWidth).height(40.dp).testTag("editor_search_mode")) {
+                                HukoriIconDropdownMenu(modifier=Modifier.fillMaxSize(),minWidth=56.dp,minHeight=40.dp,
                                     entry=DropdownEntry(listOf("普通","整词","正则").mapIndexed { i,label ->
                                         menuItem(label,AppSymbols.Search,selected=mode==i) {if(alive && currentActive)mode=i}
-                                    })) { Text(listOf("普通","整词","正则")[mode],style=MiuixTheme.textStyles.footnote1) }
+                                    })) {
+                                    Row(horizontalArrangement=Arrangement.spacedBy(2.dp),verticalAlignment=Alignment.CenterVertically) {
+                                        Text(listOf("普通","整词","正则")[mode],style=MiuixTheme.textStyles.footnote1,maxLines=1)
+                                        Icon(AppSymbols.ExpandMore,"切换搜索模式",Modifier.size(14.dp),tint=MiuixTheme.colorScheme.onSurfaceVariantActions)
+                                    }
+                                }
                             }
                             Box(Modifier.width(cellWidth).height(40.dp).testTag("editor_search_case")) {
                                 IconButton(onClick={if(alive && currentActive)caseSensitive=!caseSensitive},enabled=true,holdDownState=caseSensitive,minWidth=40.dp,minHeight=40.dp,

@@ -24,7 +24,7 @@ object RuleCodec {
             providerTitles[action.provider]?.let { return it }
             return action.provider.substringAfterLast('.')
         }
-        return action.language.name
+        return action.language.displayName()
     }
 
     private fun triggerLabel(trigger: TriggerInstance): String {

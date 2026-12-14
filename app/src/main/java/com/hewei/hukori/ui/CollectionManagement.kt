@@ -237,6 +237,7 @@ internal data class ManagedRow(
     orderOnly: Boolean = false,
     showRename: Boolean = false,
     emptyHint: String = "",
+    testRun: ((String) -> Unit)? = null,
     overlay: @Composable () -> Unit = {},
 ) {
     val list = rememberLazyListState()
@@ -245,6 +246,8 @@ internal data class ManagedRow(
     var pointerY by remember { mutableFloatStateOf(0f) }
     var naming by rememberSaveable { mutableStateOf(false) }
     var name by rememberSaveable { mutableStateOf("") }
+    var initialRenameName by rememberSaveable { mutableStateOf("") }
+    var confirmRenameDiscard by remember { mutableStateOf(false) }
     val renameAction = rememberPopupAction(naming && active)
     val currentRenameAction by rememberUpdatedState(renameAction)
     var renameAlive by remember { mutableStateOf(true) }
@@ -309,7 +312,9 @@ internal data class ManagedRow(
                                 }
                                 if (showRename) {
                                     add(hukoriMenuItem("重命名分组", AppSymbols.Edit) {
-                                        name = title.takeUnless { it == originalTitle }.orEmpty()
+                                        val start = title.takeUnless { it == originalTitle }.orEmpty()
+                                        initialRenameName = start
+                                        name = start
                                         naming = true
                                     })
                                 }
@@ -424,7 +429,7 @@ internal data class ManagedRow(
                             ) {
                                 Icon(
                                     controlIcon("material:DragHandle"),
-                                    "长按拖动${row.title}",
+                                    "拖动排序${row.title}",
                                     modifier = Modifier.size(20.dp),
                                     tint = MiuixTheme.colorScheme.onSurfaceVariantActions,
                                 )
@@ -485,6 +490,9 @@ internal data class ManagedRow(
                                     entries = listOf(
                                         DropdownEntry(
                                             buildList {
+                                                if (testRun != null) {
+                                                    add(hukoriMenuItem("试运行", AppSymbols.Play) { testRun(row.id) })
+                                                }
                                                 add(hukoriMenuItem("生成副本", AppSymbols.AddCircle, enabled = canAdd) { copy(row.id) })
                                                 row.enabled?.let { enabled ->
                                                     add(
@@ -523,14 +531,37 @@ internal data class ManagedRow(
                 }
             }
         }
-        FormOverlayDialog(scrollHeader = true, show = naming && active, title = "分组名称", summary = "仅用于编辑时辨认，留空恢复原名称。", onDismissRequest = { naming = false }) {
+        fun requestCloseRename() {
+            if (name != initialRenameName) confirmRenameDiscard = true else naming = false
+        }
+        fun commitRename() {
+            if (active && renameAlive && naming && currentRenameAction === renameAction) {
+                renameAction.execute { rename(name); naming = false }
+            }
+        }
+        FormOverlayDialog(scrollHeader = true, show = naming && active, title = "分组名称", summary = "仅用于编辑时辨认，留空恢复原名称。", onDismissRequest = ::requestCloseRename, onDismissFinished = { confirmRenameDiscard = false }) {
             FormDialogBody(actions = {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HukoriDialogButton("取消", { naming = false }, Modifier.weight(1f))
-                    HukoriDialogButton("确定", { if (active && renameAlive && naming && currentRenameAction === renameAction) renameAction.execute { rename(name); naming = false } }, Modifier.weight(1f), primary = true)
+                    HukoriDialogButton("取消", ::requestCloseRename, Modifier.weight(1f))
+                    HukoriDialogButton("确定", ::commitRename, Modifier.weight(1f), primary = true)
                 }
             }) {
                 EditorField("名称", name) { if (it.length <= 256) name = it }
+            }
+        }
+        FormOverlayDialog(
+            show = confirmRenameDiscard && naming && active,
+            title = "放弃修改？",
+            summary = "新分组名称尚未保存。",
+            onDismissRequest = { confirmRenameDiscard = false },
+            renderInRootScaffold = false,
+        ) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HukoriDialogButton("继续编辑", { confirmRenameDiscard = false }, Modifier.fillMaxWidth(), primary = true)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HukoriDialogButton("放弃修改", { confirmRenameDiscard = false; naming = false }, Modifier.weight(1f), destructive = true)
+                    HukoriDialogButton("保存", { confirmRenameDiscard = false; commitRename() }, Modifier.weight(1f))
+                }
             }
         }
         overlay()
@@ -792,7 +823,16 @@ internal fun collectionBody(node:ScriptNode,vm:HukoriViewModel):ScriptNode {
     }
     LiveEditBackHandler(edit.child.working,{edit.modified},busy=busy,onBack=::leave)
     val overlay:@Composable ()->Unit={
-        FormOverlayDialog(show=error.isNotEmpty(),title="请检查配置",summary=error,onDismissRequest={error=""}){TextButton("继续编辑",{error=""})}
+        FormOverlayDialog(show=error.isNotEmpty(),title="请检查配置",summary=error,onDismissRequest={error=""}){
+            if (edit.modified) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HukoriDialogButton("放弃修改", { error = ""; if (!opening) editorActions.finish(false) }, Modifier.weight(1f), destructive = true)
+                    HukoriDialogButton("继续编辑", { error = "" }, Modifier.weight(1f), primary = true)
+                }
+            } else {
+                HukoriDialogButton("继续编辑", { error = "" }, Modifier.fillMaxWidth(), primary = true)
+            }
+        }
         RecoveryDialog(recovery!=null,{scope.launch{edit.restoreRecovery()}},{scope.launch{edit.child.declineRecovery()}}, recovery = recovery)
         DiscardNodeDialog(ask && LocalEntryActive.current,{edit.confirmExit.value=false}, discard = {if(!opening)editorActions.finish(false)}, save = { edit.confirmExit.value = false; save() })
         CollectionQuickEntryDialog(
@@ -886,6 +926,25 @@ internal fun collectionBody(node:ScriptNode,vm:HukoriViewModel):ScriptNode {
                     allowBulkAdd -> "暂无选项。点击右上角加号逐条添加，或在更多菜单中「批量添加选项」。"
                     else -> ""
                 },
+                testRun = if (type == EditorCollections.Type.STEP) { stepId ->
+                    val targetRow = rows.firstOrNull { it.id == stepId } ?: return@CollectionListPage
+                    val embedded = targetRow.value["node"] as? JsonObject
+                    if (embedded != null) {
+                        runCatching { Wire.json.decodeFromJsonElement<ScriptNode>(embedded) }.onSuccess { childNode ->
+                            val snap = observed.copy(name = observed.name.ifBlank { "未命名测试指令" })
+                                .singleNodeSnapshot(CapabilityKind.ACTION, childNode)
+                            vm.executions.run(snap, actionsOnly = true)
+                            vm.postNotice("已提交试运行：${rowTitle(targetRow)}")
+                        }.onFailure { vm.postNotice(it.message ?: "无法试运行该动作") }
+                    } else {
+                        val cmdId = (targetRow.value["commandId"] as? JsonPrimitive)?.contentOrNull.orEmpty()
+                        if (cmdId.isBlank()) vm.postNotice("请先绑定一个目标指令")
+                        else {
+                            vm.executions.runStored(cmdId, actionsOnly = true)
+                            vm.postNotice("已提交试运行：${rowTitle(targetRow)}")
+                        }
+                    }
+                } else null,
                 overlay = overlay,
             )
         } else {

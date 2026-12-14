@@ -167,7 +167,16 @@ internal class SystemInputPort(private val context:Context,loader:ClassLoader,pr
                 put("command","edit");put("editAction",action)
             },inputScope,token)["accepted"]?.jsonPrimitive?.boolean ?: error("实际输入连接已失效")
         }
-        override suspend fun text(method:InputMethod,text:String,operation:InputTextOperation,cursor:InputCursor,editorAction:String,restoreClipboard:Boolean,selectionLength:Int):Boolean {
+        override suspend fun prepareClipboardPaste(): Boolean = available(InputMethod.PASTE) &&
+            supports(131072) && node?.password == false && node?.let {
+                it.selectionStart in 0..it.text.orEmpty().length && it.selectionEnd in 0..it.text.orEmpty().length
+            } == true
+        override suspend fun pasteClipboard(expectedToken: String, text: String): Boolean =
+            performText(InputMethod.PASTE, text, InputTextOperation.INSERT, InputCursor.AFTER, "NONE", false, text.length, expectedToken)
+        override suspend fun text(method:InputMethod,text:String,operation:InputTextOperation,cursor:InputCursor,editorAction:String,restoreClipboard:Boolean,selectionLength:Int):Boolean =
+            performText(method, text, operation, cursor, editorAction, restoreClipboard, selectionLength)
+        private suspend fun performText(method:InputMethod,text:String,operation:InputTextOperation,cursor:InputCursor,editorAction:String,
+            restoreClipboard:Boolean,selectionLength:Int,preparedClipboardToken:String? = null):Boolean {
             check();if(method!=InputMethod.SET_TEXT || spec.focus || editorAction!="NONE")focus()
             if(method==InputMethod.CONNECTION){
                 val ref=requireNotNull(target)
@@ -186,7 +195,19 @@ internal class SystemInputPort(private val context:Context,loader:ClassLoader,pr
             val accepted=when(method){
                 InputMethod.SET_TEXT->nodeAction(2097152,mapOf("ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE" to expected))
                 InputMethod.KEYBOARD->{selection(start,end);events.keys(text,requireNotNull(route)){check();check(refresh().focused){"输入目标已失去焦点"}}}
-                InputMethod.PASTE->{selection(start,end);paste(text,restoreClipboard)}
+                InputMethod.PASTE -> {
+                    selection(start,end)
+                    if (preparedClipboardToken == null) paste(text,restoreClipboard)
+                    else {
+                        check()
+                        fun isCurrent() = clipboard.primaryClipDescription?.extras
+                            ?.getString(ClipboardHistoryCapture.SELF_WRITE_KEY) == preparedClipboardToken
+                        check(isCurrent()) { "系统剪贴板已改变，未提交粘贴" }
+                        val result = nodeAction(32768)
+                        check(isCurrent()) { "粘贴期间系统剪贴板已改变，结果未确认；停止后续输入" }
+                        result
+                    }
+                }
                 else->error("输入方式不可用")
             }
             if(!accepted)return false

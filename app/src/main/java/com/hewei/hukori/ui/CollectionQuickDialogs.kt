@@ -16,6 +16,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 import top.yukonga.miuix.kmp.basic.*
 import top.yukonga.miuix.kmp.preference.ArrowPreference
+import java.util.UUID
 
 /** Collection entry types that edit comfortably inside a bottom FormDialog without pushing a full page. */
 internal fun usesQuickDialogEditor(type: EditorCollections.Type, node: ScriptNode, address: String): Boolean = when (type) {
@@ -36,7 +37,12 @@ internal fun usesQuickAddDialog(type: EditorCollections.Type): Boolean = type in
     EditorCollections.Type.DOWNLOAD_OUTPUT,
 )
 
-@Composable private fun QuickDiscardConfirmDialog(show: Boolean, onKeep: () -> Unit, onDiscard: () -> Unit) {
+@Composable private fun QuickDiscardConfirmDialog(
+    show: Boolean,
+    onKeep: () -> Unit,
+    onDiscard: () -> Unit,
+    onSave: (() -> Unit)? = null,
+) {
     val action = rememberPopupAction(show)
     FormDialog(
         show = show,
@@ -45,9 +51,19 @@ internal fun usesQuickAddDialog(type: EditorCollections.Type): Boolean = type in
         onDismissRequest = { action.execute(onKeep) },
         onDismissFinished = action::finish,
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            HukoriDialogButton("放弃修改", { action.execute(onDiscard) }, Modifier.weight(1f), destructive = true)
-            HukoriDialogButton("继续编辑", { action.execute(onKeep) }, Modifier.weight(1f), primary = true)
+        if (onSave != null) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                HukoriDialogButton("继续编辑", { action.execute(onKeep) }, Modifier.fillMaxWidth(), primary = true)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HukoriDialogButton("放弃修改", { action.execute(onDiscard) }, Modifier.weight(1f), destructive = true)
+                    HukoriDialogButton("保存", { action.execute(onSave) }, Modifier.weight(1f))
+                }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                HukoriDialogButton("放弃修改", { action.execute(onDiscard) }, Modifier.weight(1f), destructive = true)
+                HukoriDialogButton("继续编辑", { action.execute(onKeep) }, Modifier.weight(1f), primary = true)
+            }
         }
     }
 }
@@ -142,6 +158,26 @@ internal data class QuickEntryDialogState(
             show = confirmDiscard && visible,
             onKeep = { confirmDiscard = false },
             onDiscard = { confirmDiscard = false; action.execute(onDismiss) },
+            onSave = {
+                confirmDiscard = false
+                if (acceptsInput()) {
+                    if (request.type == EditorCollections.Type.ITEM && (working["title"] as? JsonPrimitive)?.contentOrNull.isNullOrBlank()) {
+                        error = "请输入选项名称"
+                    } else {
+                        var failure: String? = null
+                        if (action.execute {
+                                failure = onConfirm(request, working)
+                                if (failure == null) onDismiss()
+                            }
+                        ) {
+                            failure?.let {
+                                action.finish()
+                                error = it
+                            }
+                        }
+                    }
+                }
+            },
         )
     }
 }
@@ -509,6 +545,19 @@ internal fun intentExtraTypeLabel(type: IntentExtraType): String = when (type) {
             show = confirmDiscard && visible,
             onKeep = { confirmDiscard = false },
             onDiscard = { confirmDiscard = false; action.execute(onDismiss) },
+            onSave = {
+                confirmDiscard = false
+                if (acceptsInput()) {
+                    if (working.commandId.isBlank() || working.commandId == "请选择指令") {
+                        error = "请先选择一个目标指令"
+                    } else {
+                        action.execute {
+                            onConfirm(working)
+                            onDismiss()
+                        }
+                    }
+                }
+            },
         )
     }
 }
@@ -527,6 +576,9 @@ private fun bindingTextToElement(text: String, previous: JsonElement?): JsonElem
     }
     return JsonPrimitive(text)
 }
+
+private data class CustomArgRow(val rowId: String, val key: String, val valueText: String)
+private data class ReturnMappingRow(val rowId: String, val childVar: String, val parentVar: String)
 
 /** Structured key-value editor for bound command arguments and return mappings (replaces fragile raw JsonValueField). */
 @Composable internal fun CommandBindingMappingsEditor(
@@ -552,16 +604,67 @@ private fun bindingTextToElement(text: String, previous: JsonElement?): JsonElem
         targetRule?.commandParameters?.forEach { (k, v) -> if (k !in out) out[k] = v.type.name }
         out
     }
-    val extraArgKeys = remember(arguments, declaredParams) {
-        arguments.keys.filter { it !in declaredParams }
+    val extraArgEntries = remember(arguments, declaredParams) {
+        arguments.entries.filter { it.key !in declaredParams }
     }
-    var customArgKeys by remember(commandId) { mutableStateOf(extraArgKeys) }
-    LaunchedEffect(extraArgKeys) {
-        val missing = extraArgKeys.filter { it !in customArgKeys }
-        if (missing.isNotEmpty()) customArgKeys = customArgKeys + missing
+    var customRows by remember(commandId) {
+        mutableStateOf(
+            extraArgEntries.map { (k, v) ->
+                CustomArgRow(UUID.randomUUID().toString(), k, bindingElementToText(v))
+            },
+        )
+    }
+    LaunchedEffect(extraArgEntries) {
+        val knownKeys = customRows.mapTo(mutableSetOf()) { it.key }
+        val missing = extraArgEntries.filter { it.key !in knownKeys }
+        if (missing.isNotEmpty()) {
+            customRows = customRows + missing.map { (k, v) ->
+                CustomArgRow(UUID.randomUUID().toString(), k, bindingElementToText(v))
+            }
+        }
+    }
+    fun emitArguments(rows: List<CustomArgRow>) {
+        val nextMap = linkedMapOf<String, JsonElement>()
+        declaredParams.keys.forEach { paramKey -> arguments[paramKey]?.let { nextMap[paramKey] = it } }
+        val counts = rows.groupingBy { it.key }.eachCount()
+        rows.forEach { row ->
+            if (row.key.isNotBlank() && row.key !in declaredParams && (counts[row.key] ?: 0) == 1) {
+                nextMap[row.key] = bindingTextToElement(row.valueText, arguments[row.key])
+            }
+        }
+        onArgumentsChange(nextMap)
+    }
+    var returnRows by remember(commandId) {
+        mutableStateOf(returns.entries.map { (k, v) -> ReturnMappingRow(UUID.randomUUID().toString(), k, v) })
+    }
+    LaunchedEffect(returns) {
+        val knownPairs = returnRows.mapTo(mutableSetOf()) { it.childVar to it.parentVar }
+        val missing = returns.entries.filter { (k, v) -> (k to v) !in knownPairs && returnRows.none { it.childVar == k } }
+        if (missing.isNotEmpty()) {
+            returnRows = returnRows + missing.map { (k, v) -> ReturnMappingRow(UUID.randomUUID().toString(), k, v) }
+        }
+    }
+    fun emitReturns(rows: List<ReturnMappingRow>) {
+        val counts = rows.groupingBy { it.childVar }.eachCount()
+        val out = linkedMapOf<String, String>()
+        rows.forEach { row ->
+            if (row.childVar.isNotBlank() && row.parentVar.isNotBlank() && (counts[row.childVar] ?: 0) == 1) {
+                out[row.childVar] = row.parentVar
+            }
+        }
+        onReturnsChange(out)
     }
     val hasContent = arguments.isNotEmpty() || returns.isNotEmpty() || declaredParams.isNotEmpty()
-    FormSection("参数与结果映射", initial = hasContent) {
+    var mappingsExpanded by rememberSaveable(commandId) { mutableStateOf(hasContent) }
+    LaunchedEffect(declaredParams.isNotEmpty()) {
+        if (declaredParams.isNotEmpty()) mappingsExpanded = true
+    }
+    FormSection(
+        title = "参数与结果映射",
+        initial = hasContent,
+        expanded = mappingsExpanded,
+        onExpandedChange = { mappingsExpanded = it },
+    ) {
         FormBlocks {
             if (declaredParams.isNotEmpty()) {
                 MetaText("目标指令声明的参数")
@@ -584,37 +687,40 @@ private fun bindingTextToElement(text: String, previous: JsonElement?): JsonElem
                     }
                 }
             }
-            if (customArgKeys.isNotEmpty()) {
+            if (customRows.isNotEmpty()) {
                 MetaText("自定义参数")
+                val keyCounts = remember(customRows) { customRows.groupingBy { it.key }.eachCount() }
                 FormBlocks {
-                    customArgKeys.forEachIndexed { index, argKey ->
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                EditorField("参数名", argKey) { nextKey ->
-                                    val trimmed = nextKey.trim()
-                                    val updatedKeys = customArgKeys.toMutableList().apply { set(index, trimmed) }
-                                    customArgKeys = updatedKeys
-                                    val existingVal = arguments[argKey] ?: JsonPrimitive("")
-                                    val nextMap = linkedMapOf<String, JsonElement>().apply {
-                                        arguments.forEach { (k, v) -> if (k != argKey) put(k, v) }
-                                        if (trimmed.isNotBlank()) put(trimmed, existingVal)
+                    customRows.forEach { row ->
+                        key(row.rowId) {
+                            val duplicate = row.key.isNotBlank() && (row.key in declaredParams || (keyCounts[row.key] ?: 0) > 1)
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    EditorField("参数名", row.key) { nextKey ->
+                                        val trimmed = nextKey.trim()
+                                        val updated = customRows.map { if (it.rowId == row.rowId) it.copy(key = trimmed) else it }
+                                        customRows = updated
+                                        emitArguments(updated)
                                     }
-                                    onArgumentsChange(nextMap)
-                                }
-                                EditorField(
-                                    label = "参数值",
-                                    value = bindingElementToText(arguments[argKey]),
-                                    reference = true,
-                                    referenceKey = "binding.custom.$commandId.$index",
-                                ) { nextVal ->
-                                    if (argKey.isNotBlank()) {
-                                        onArgumentsChange(arguments + (argKey to bindingTextToElement(nextVal, arguments[argKey])))
+                                    if (duplicate) {
+                                        HintText("参数名「${row.key}」重复，修改后生效", true)
+                                    }
+                                    EditorField(
+                                        label = "参数值",
+                                        value = row.valueText,
+                                        reference = true,
+                                        referenceKey = "binding.custom.$commandId.${row.rowId}",
+                                    ) { nextVal ->
+                                        val updated = customRows.map { if (it.rowId == row.rowId) it.copy(valueText = nextVal) else it }
+                                        customRows = updated
+                                        emitArguments(updated)
                                     }
                                 }
-                            }
-                            EditorIcon("Delete", "删除参数") {
-                                customArgKeys = customArgKeys.filterIndexed { i, _ -> i != index }
-                                if (argKey.isNotBlank()) onArgumentsChange(arguments - argKey)
+                                EditorIcon("Delete", "删除参数") {
+                                    val updated = customRows.filterNot { it.rowId == row.rowId }
+                                    customRows = updated
+                                    emitArguments(updated)
+                                }
                             }
                         }
                     }
@@ -622,49 +728,52 @@ private fun bindingTextToElement(text: String, previous: JsonElement?): JsonElem
             }
             Button(
                 onClick = {
-                    val newKey = generateSequence(1) { it + 1 }.map { "arg$it" }.first { it !in declaredParams && it !in customArgKeys && it !in arguments }
-                    customArgKeys = customArgKeys + newKey
-                    onArgumentsChange(arguments + (newKey to JsonPrimitive("")))
+                    val existingKeys = customRows.mapTo(mutableSetOf()) { it.key }
+                    val newKey = generateSequence(1) { it + 1 }.map { "arg$it" }.first { it !in declaredParams && it !in existingKeys && it !in arguments }
+                    val updated = customRows + CustomArgRow(UUID.randomUUID().toString(), newKey, "")
+                    customRows = updated
+                    emitArguments(updated)
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("添加自定义参数")
             }
             if (!notification) {
-                val returnEntries = remember(returns) { returns.entries.toList() }
-                var returnRows by remember(commandId) { mutableStateOf(returnEntries.map { it.key to it.value }) }
-                LaunchedEffect(returns) {
-                    val currentMap = returnRows.filter { it.first.isNotBlank() }.toMap()
-                    if (currentMap != returns) returnRows = returns.entries.map { it.key to it.value }
-                }
                 if (returnRows.isNotEmpty()) {
                     MetaText("结果映射（子链变量 -> 父链变量）")
+                    val childCounts = remember(returnRows) { returnRows.groupingBy { it.childVar }.eachCount() }
                     FormBlocks {
-                        returnRows.forEachIndexed { index, (childVar, parentVar) ->
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    EditorField("子链变量名", childVar) { nextChild ->
-                                        val updated = returnRows.toMutableList().apply { set(index, nextChild.trim() to parentVar) }
-                                        returnRows = updated
-                                        onReturnsChange(updated.filter { it.first.isNotBlank() && it.second.isNotBlank() }.toMap())
+                        returnRows.forEach { row ->
+                            key(row.rowId) {
+                                val duplicate = row.childVar.isNotBlank() && (childCounts[row.childVar] ?: 0) > 1
+                                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                        EditorField("子链变量名", row.childVar) { nextChild ->
+                                            val updated = returnRows.map { if (it.rowId == row.rowId) it.copy(childVar = nextChild.trim()) else it }
+                                            returnRows = updated
+                                            emitReturns(updated)
+                                        }
+                                        if (duplicate) {
+                                            HintText("子链变量「${row.childVar}」重复，修改后生效", true)
+                                        }
+                                        EditorField("父链变量名", row.parentVar) { nextParent ->
+                                            val updated = returnRows.map { if (it.rowId == row.rowId) it.copy(parentVar = nextParent.trim()) else it }
+                                            returnRows = updated
+                                            emitReturns(updated)
+                                        }
                                     }
-                                    EditorField("父链变量名", parentVar) { nextParent ->
-                                        val updated = returnRows.toMutableList().apply { set(index, childVar to nextParent.trim()) }
+                                    EditorIcon("Delete", "删除结果映射") {
+                                        val updated = returnRows.filterNot { it.rowId == row.rowId }
                                         returnRows = updated
-                                        onReturnsChange(updated.filter { it.first.isNotBlank() && it.second.isNotBlank() }.toMap())
+                                        emitReturns(updated)
                                     }
-                                }
-                                EditorIcon("Delete", "删除结果映射") {
-                                    val updated = returnRows.filterIndexed { i, _ -> i != index }
-                                    returnRows = updated
-                                    onReturnsChange(updated.filter { it.first.isNotBlank() && it.second.isNotBlank() }.toMap())
                                 }
                             }
                         }
                     }
                 }
                 Button(
-                    onClick = { returnRows = returnRows + ("" to "") },
+                    onClick = { returnRows = returnRows + ReturnMappingRow(UUID.randomUUID().toString(), "", "") },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text("添加结果映射")

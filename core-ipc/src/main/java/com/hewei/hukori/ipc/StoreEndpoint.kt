@@ -16,12 +16,85 @@ class StoreEndpoint(private val users: UserStores,private val authorize: ()->Int
     private val variableCommit:((Int,P.Mutation,()->P.Commit)->P.Commit)?=null,
     private val flushVariables:((Int)->Unit)?=null,
     private val resetVariables:((Int,()->Unit)->Unit)?=null,
+    private val clipboardRequest: ((Int, com.hewei.hukori.model.GlobalClipboardRequest) -> com.hewei.hukori.model.GlobalClipboardReply)? = null,
+    private val clipboardFile: ((Int, String, String) -> ParcelFileDescriptor)? = null,
     private val changed: (Int,P.Commit)->Unit = { _,_-> }) : IHukoriStore.Stub() {
     companion object { const val VERSION=1;const val MAX_BYTES=256*1024;const val MAX_UPLOAD=64*1024*1024 }
     private val listeners=RemoteCallbackList<IHukoriStoreListener>()
     private val notify=Executors.newSingleThreadExecutor { r->Thread(r,"hukori-store-notify").apply { isDaemon=true } }
     private data class Upload(val uid:Int,val user:Int,val file:File,val touched:Long,val generation:Long)
     private val uploads=java.util.concurrent.ConcurrentHashMap<String,Upload>()
+    private val clipboardListenerKeys = java.util.concurrent.ConcurrentHashMap.newKeySet<IBinder>()
+    private val clipboardListeners = object : RemoteCallbackList<IHukoriClipboardListener>() {
+        override fun onCallbackDied(callback: IHukoriClipboardListener, cookie: Any?) {
+            // Binder death may run under RemoteCallbackList's own lock.
+            clipboardListenerKeys.remove(callback.asBinder())
+        }
+    }
+    private val clipboardChanges = java.util.concurrent.ConcurrentHashMap<Int, Long>()
+    private val clipboardQueued = java.util.concurrent.atomic.AtomicBoolean()
+    private val clipboardClosed = java.util.concurrent.atomic.AtomicBoolean()
+    private val clipboardNotify = java.util.concurrent.ThreadPoolExecutor(1, 1, 30, java.util.concurrent.TimeUnit.SECONDS,
+        java.util.concurrent.ArrayBlockingQueue<Runnable>(1), { runnable ->
+            Thread(runnable, "hukori-clipboard-notify").apply {
+                isDaemon = true
+                uncaughtExceptionHandler = Thread.UncaughtExceptionHandler { _, failure ->
+                    android.util.Log.e("HukoriClipboard", "Clipboard listener delivery failed", failure)
+                }
+            }
+        }).apply { allowCoreThreadTimeOut(true) }
+    override fun registerClipboardListener(listener: IHukoriClipboardListener) = gate.withLease {
+        val user = authorize()
+        synchronized(clipboardListeners) {
+            check(!clipboardClosed.get()) { "clipboard_closed" }
+            // Re-registering the same Binder replaces its cookie without consuming a slot.
+            val key = listener.asBinder()
+            val existing = key in clipboardListenerKeys
+            check(existing || clipboardListenerKeys.size < 32) { "clipboard_listener_limit" }
+            clipboardListenerKeys.add(key)
+            try { check(clipboardListeners.register(listener, user)) }
+            catch (failure: Throwable) {
+                if (!existing) clipboardListenerKeys.remove(key)
+                throw failure
+            }
+        }
+    }
+    override fun unregisterClipboardListener(listener: IHukoriClipboardListener) {
+        // Retirement blocks new work, but must still allow an owner to release its listener.
+        if (!clipboardClosed.get()) authorize()
+        synchronized(clipboardListeners) {
+            clipboardListeners.unregister(listener)
+            clipboardListenerKeys.remove(listener.asBinder())
+        }
+    }
+    override fun openClipboard(id: String, kind: String): ParcelFileDescriptor = gate.withLease {
+        val user = authorize()
+        require(id.matches(Regex("[A-Za-z0-9-]{1,64}")) && kind in setOf("image", "thumbnail", "entry"))
+        val identity = Binder.clearCallingIdentity()
+        try { requireNotNull(clipboardFile) { "clipboard_unavailable" }(user, id, kind) }
+        finally { Binder.restoreCallingIdentity(identity) }
+    }
+    fun notifyClipboard(user: Int, generation: Long) {
+        if (clipboardClosed.get()) return
+        clipboardChanges[user] = generation
+        if (!clipboardQueued.compareAndSet(false, true)) return
+        try { clipboardNotify.execute {
+            try {
+                while (clipboardChanges.isNotEmpty()) {
+                    val changes = clipboardChanges.toMap()
+                    changes.forEach { (user, generation) -> clipboardChanges.remove(user, generation) }
+                    val count = clipboardListeners.beginBroadcast()
+                    try { for (i in 0 until count) {
+                        val selected = clipboardListeners.getBroadcastCookie(i) as Int
+                        changes[selected]?.let { revision -> runCatching { clipboardListeners.getBroadcastItem(i).onClipboardChanged(revision) } }
+                    } } finally { clipboardListeners.finishBroadcast() }
+                }
+            } finally {
+                clipboardQueued.set(false)
+                clipboardChanges.entries.firstOrNull()?.let { notifyClipboard(it.key, it.value) }
+            }
+        } } catch (_: java.util.concurrent.RejectedExecutionException) { clipboardQueued.set(false) }
+    }
     private val serial=Any()
     private val transfers=java.util.concurrent.ThreadPoolExecutor(1,2,30,java.util.concurrent.TimeUnit.SECONDS,
         java.util.concurrent.ArrayBlockingQueue<Runnable>(4),{r->Thread(r,"hukori-transfer").apply{isDaemon=true}})
@@ -33,12 +106,12 @@ class StoreEndpoint(private val users: UserStores,private val authorize: ()->Int
         synchronized(uploads) {uploads.entries.removeAll{(_,u)->if(now-u.touched>300000){u.file.delete();true}else false}}
         return outgoing.isEmpty()&&uploads.isEmpty()&&transfers.activeCount==0
     }
-    fun close(){gate.pause();transfers.shutdownNow();transferTimer.shutdownNow();notify.shutdownNow();outgoing.forEach{runCatching{it.close()}};outgoing.clear();listeners.kill()}
+    fun close(){gate.pause();clipboardClosed.set(true);transfers.shutdownNow();transferTimer.shutdownNow();notify.shutdownNow();clipboardNotify.shutdownNow();clipboardListeners.kill();clipboardListenerKeys.clear();clipboardChanges.clear();outgoing.forEach{runCatching{it.close()}};outgoing.clear();listeners.kill()}
     fun awaitClosed(timeoutMs:Long):Boolean {
         val deadline=System.nanoTime()+java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(timeoutMs)
-        return listOf(transfers,transferTimer,notify).all{it.awaitTermination((deadline-System.nanoTime()).coerceAtLeast(0),java.util.concurrent.TimeUnit.NANOSECONDS)}
+        return listOf(transfers,transferTimer,notify,clipboardNotify).all{it.awaitTermination((deadline-System.nanoTime()).coerceAtLeast(0),java.util.concurrent.TimeUnit.NANOSECONDS)}
     }
-    override fun getTransportVersion():Int=gate.withLease{authorize();3}
+    override fun getTransportVersion():Int=gate.withLease{authorize();4}
     override fun openRule(bytes:ByteArray):ParcelFileDescriptor=gate.withLease {
         val user=authorize();require(bytes.size<=2048)
         val q=P.Request.parseFrom(bytes);require(q.version==VERSION&&q.userId==user&&q.operation=="rule")
@@ -114,7 +187,7 @@ class StoreEndpoint(private val users: UserStores,private val authorize: ()->Int
                         val perform={response=users.withUser(user,true){execute(user,caller,request)}}
                         resetVariables?.invoke(user,perform) ?: perform()
                     }
-                    "variables","commit","finish_upload" -> response=execute(user,caller,request)
+                    "clipboard","variables","commit","finish_upload" -> response=execute(user,caller,request)
                     else -> {
                         if(request.operation=="backup")flushVariables?.invoke(user)
                         response=users.withUser(user,request.operation=="select_engine"){execute(user,caller,request)}
@@ -144,6 +217,17 @@ class StoreEndpoint(private val users: UserStores,private val authorize: ()->Int
                 require(q.key=="DELETE_HUKORI_SYSTEM_DATA") { "confirmation_required" }
                 uploads.entries.removeAll { (_,u)->if(u.user==user){u.file.delete();true}else false }
                 users.clear(user);out.generation=0;changed(user,P.Commit.getDefaultInstance());broadcast(user,0);return out
+        }
+        if(q.operation=="clipboard") {
+            val handler = clipboardRequest ?: throw StoreException("clipboard_unavailable")
+            val body = q.payload.toStringUtf8()
+            com.hewei.hukori.model.DictionaryValues.checkJsonDepth(body)
+            val request = com.hewei.hukori.model.Wire.json.decodeFromString<com.hewei.hukori.model.GlobalClipboardRequest>(body)
+            val reply = try { handler(user, request) }
+                catch (failure: android.database.sqlite.SQLiteException) { throw StoreException("clipboard_storage_failed", failure.message ?: "剪贴板存储不可用") }
+            val encoded = com.hewei.hukori.model.Wire.json.encodeToString(reply).toByteArray(Charsets.UTF_8)
+            require(encoded.size <= MAX_BYTES - 4096) { "剪贴板结果超过传输预算，请分页或按 ID 读取完整内容" }
+            return out.setPayload(ByteString.copyFrom(encoded))
         }
         if(q.operation=="variables") {
             val handler=variableRequest ?: throw StoreException("variables_unavailable")

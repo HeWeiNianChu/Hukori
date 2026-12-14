@@ -48,7 +48,7 @@ class RuntimeAbiTest {
         assertTrue(com.hewei.hukori.model.HukoriNetworkActions.MIN_RUNTIME_VERSION > 57)
         assertTrue(Protocol.RUNTIME_VERSION >= com.hewei.hukori.model.HukoriNetworkActions.MIN_RUNTIME_VERSION)
         listOf(IHukoriTileTelephonyPeer.Stub::class.java to listOf("read","readActiveSubscription"),
-            IHukoriStore.Stub::class.java to listOf("request","registerListener","unregisterListener","getTransportVersion","openRule","openGesture","commitGesture"),
+            IHukoriStore.Stub::class.java to listOf("request","registerListener","unregisterListener","getTransportVersion","openRule","openGesture","commitGesture","registerClipboardListener","unregisterClipboardListener","openClipboard"),
             IHukoriScreenshotHost.Stub::class.java to listOf("getState","capture","cancel","open","release","captureHeadless","captureConfigured"),
             IHukoriScreenshotCaptureResult.Stub::class.java to listOf("complete","retired"),
             IHukoriDialogHost.Stub::class.java to listOf("getState","show","dismiss","pick","dismissPick"),

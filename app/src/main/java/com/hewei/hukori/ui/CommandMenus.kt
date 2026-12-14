@@ -89,14 +89,60 @@ internal fun commandMenuMaxHeight(): Dp {
     return with(density) { minOf((height * .8f).roundToInt(), available).coerceAtLeast(0).toDp() }
 }
 
+private class AnchorBoundsRef(var rect: IntRect = IntRect.Zero)
+
 /**
  * Dual-mode contextual menu anchored to cards, rows or paste areas:
  * - Glass mode: native [GlassPopup] hosted in [TopLayer] with native [GlassPopupItem] and [HukoriGlassMenuDivider].
  * - Ordinary mode: native [OverlayListPopup] with [DropdownImpl] and draggable [verticalScrollBar].
  */
-@OptIn(ExperimentalScrollBarApi::class)
 @Composable
 internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<DropdownEntry>, expandAll: Boolean = false) {
+    CommandPopupImpl(show, dismiss, { entries }, expandAll)
+}
+
+@Composable
+internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: () -> List<DropdownEntry>, expandAll: Boolean = false) {
+    CommandPopupImpl(show, dismiss, entries, expandAll)
+}
+
+@Composable
+private fun CommandPopupImpl(show: Boolean, dismiss: () -> Unit, entries: () -> List<DropdownEntry>, expandAll: Boolean) {
+    val anchorRef = remember { AnchorBoundsRef() }
+    Box(Modifier.onGloballyPositioned { coordinates ->
+        coordinates.parentLayoutCoordinates?.takeIf { it.isAttached }?.boundsInWindow()?.let { bounds ->
+            anchorRef.rect = IntRect(
+                bounds.left.roundToInt(),
+                bounds.top.roundToInt(),
+                bounds.right.roundToInt(),
+                bounds.bottom.roundToInt(),
+            )
+        }
+    })
+    var hostMounted by remember { mutableStateOf(show) }
+    val currentShow by rememberUpdatedState(show)
+    if (show && !hostMounted) hostMounted = true
+    if (!hostMounted) return
+    CommandPopupHost(
+        show = show,
+        dismiss = dismiss,
+        entries = entries,
+        anchorRef = anchorRef,
+        expandAll = expandAll,
+        onHostFinished = { if (!currentShow) hostMounted = false },
+    )
+}
+
+@OptIn(ExperimentalScrollBarApi::class)
+@Composable
+private fun CommandPopupHost(
+    show: Boolean,
+    dismiss: () -> Unit,
+    entries: () -> List<DropdownEntry>,
+    anchorRef: AnchorBoundsRef,
+    expandAll: Boolean,
+    onHostFinished: () -> Unit,
+) {
     val active by rememberUpdatedState(LocalEntryActive.current && LocalHukoriContentActive.current)
     val currentDismiss by rememberUpdatedState(dismiss)
     var alive by remember { mutableStateOf(true) }
@@ -105,19 +151,9 @@ internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<Drop
         if (!active && show) currentDismiss()
     }
     val action = rememberPopupAction(show)
-    val snapshot = rememberPopupSnapshot(show && !action.pending, entries)
-    var anchor by remember { mutableStateOf(IntRect.Zero) }
-    val retainedAnchor = rememberPopupSnapshot(show && !action.pending, anchor)
-    Box(Modifier.onGloballyPositioned { coordinates ->
-        coordinates.parentLayoutCoordinates?.takeIf { it.isAttached }?.boundsInWindow()?.let { bounds ->
-            anchor = IntRect(
-                bounds.left.roundToInt(),
-                bounds.top.roundToInt(),
-                bounds.right.roundToInt(),
-                bounds.bottom.roundToInt(),
-            )
-        }
-    })
+    val open = show && !action.pending
+    val snapshot = rememberPopupSnapshot(open, if (open) entries() else emptyList())
+    val retainedAnchor = rememberPopupSnapshot(open, anchorRef.rect)
     val scroll = rememberScrollState()
     LaunchedEffect(show) { if (show) scroll.scrollTo(0) }
     val glass = rememberPopupGlass(show, LocalAppearance.current.menusUseGlass)
@@ -158,6 +194,9 @@ internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<Drop
         val mounted = remember { mutableStateOf(false) }
         if (visible && !mounted.value) mounted.value = true
         val shown by rememberUpdatedState(visible)
+        LaunchedEffect(show, mounted.value) {
+            if (!show && !mounted.value) onHostFinished()
+        }
         if (mounted.value) {
             MiuixPopupUtils.PopupLayout(
                 visible = mounted,
@@ -174,6 +213,7 @@ internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<Drop
                     } else if (!entered) {
                         action.finish()
                         mounted.value = false
+                        onHostFinished()
                     } else {
                         entered = false
                     }
@@ -206,6 +246,7 @@ internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<Drop
                                 if (!shown) {
                                     action.finish()
                                     mounted.value = false
+                                    onHostFinished()
                                 }
                             }
                         }
@@ -236,6 +277,11 @@ internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<Drop
         return
     }
 
+    var everShown by remember { mutableStateOf(visible) }
+    if (visible && !everShown) everShown = true
+    LaunchedEffect(show, everShown) {
+        if (!show && !everShown) onHostFinished()
+    }
     val palette = DropdownDefaults.dropdownColors()
     val position = remember(retainedAnchor, viewport) {
         object : PopupPositionProvider by ListPopupDefaults.DropdownPositionProvider {
@@ -263,7 +309,7 @@ internal fun CommandPopup(show: Boolean, dismiss: () -> Unit, entries: List<Drop
         alignment = if (popupAlignment == Alignment.Start) PopupPositionProvider.Align.TopStart else PopupPositionProvider.Align.TopEnd,
         popupModifier = Modifier.testTag("command_ordinary_popup"),
         maxHeight = maxHeight,
-        onDismissFinished = action::finish,
+        onDismissFinished = { action.finish(); onHostFinished() },
         renderInRootScaffold = true,
     ) {
         Box(

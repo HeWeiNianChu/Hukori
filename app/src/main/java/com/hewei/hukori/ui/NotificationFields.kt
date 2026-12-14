@@ -59,7 +59,7 @@ import java.util.UUID
                 if (spec.vibration != NotificationAlert.CHANNEL_DEFAULT) add("自定义振动")
             }.joinToString(" / ").takeIf(String::isNotBlank)
         }
-        FormSection("图标与外观", summary = appearanceSummary) { FormBlocks {
+        FormSection("图标与外观", initial = "显示时间" in spec.invalidInputs, summary = appearanceSummary, errorSummary = "显示时间" in spec.invalidInputs) { FormBlocks {
             HukoriReveal(spec.publisher==NotificationPublisher.SYSTEM_UI, scene = HukoriDisclosureScene.DependentField) { FormFields {
                 EditorField("发布显示名称（留空使用系统名称）",spec.publisherName,reference=true) { update(spec.copy(publisherName=it)) }
             } }
@@ -136,53 +136,82 @@ import java.util.UUID
             FormPreferences { FormSwitchPreference(title="不确定进度",checked=spec.indeterminate,onCheckedChange={update(spec.copy(indeterminate=it))}) }
         } } }
         HukoriReveal(spec.template==NotificationTemplate.TIMER, scene = HukoriDisclosureScene.FormSection) { FormSection("计时器",initial=true) { FormBlocks {
-            var timerMode by rememberSaveable(node.id) { mutableStateOf(if (spec.timerEndMillis.isBlank()) "DURATION" else "TIMESTAMP") }
-            var durHours by rememberSaveable(node.id) { mutableStateOf(0) }
-            var durMinutes by rememberSaveable(node.id) { mutableStateOf(5) }
-            var durSeconds by rememberSaveable(node.id) { mutableStateOf(0) }
+            val initialRelativeMs = remember(node.id) { NotificationSpecs.parseRelativeTimerMs(spec.timerEndMillis) }
+            val initialDurationEditable = remember(node.id) {
+                spec.timerEndMillis.isBlank() || (initialRelativeMs != null && initialRelativeMs <= 86_399_000L)
+            }
+            val initialTotalSec = remember(node.id) {
+                initialRelativeMs?.takeIf { it <= 86_399_000L }?.let { (it / 1000L).coerceAtLeast(1L) } ?: 300L
+            }
+            var timerMode by rememberSaveable(node.id) { mutableStateOf(if (initialDurationEditable) "DURATION" else "TIMESTAMP") }
+            var durHours by rememberSaveable(node.id) { mutableStateOf((initialTotalSec / 3600L).toInt().coerceIn(0, 23)) }
+            var durMinutes by rememberSaveable(node.id) { mutableStateOf(((initialTotalSec % 3600L) / 60L).toInt().coerceIn(0, 59)) }
+            var durSeconds by rememberSaveable(node.id) { mutableStateOf((initialTotalSec % 60L).toInt().coerceIn(0, 59)) }
+            fun applyRelativeDuration(h: Int, m: Int, s: Int) {
+                val totalMs = (h * 3600L + m * 60L + s) * 1000L
+                update(spec.copy(timerEndMillis = if (totalMs > 0L) "+$totalMs" else ""))
+            }
+            LaunchedEffect(node.id, spec.template) {
+                if (spec.template == NotificationTemplate.TIMER && timerMode == "DURATION" && spec.timerEndMillis.isBlank()) {
+                    val totalMs = (durHours * 3600L + durMinutes * 60L + durSeconds) * 1000L
+                    if (totalMs > 0L) update(spec.copy(timerEndMillis = "+$totalMs"))
+                }
+            }
             FormPreferences {
                 CapabilityChoice("计时方式", timerMode, listOf("DURATION", "TIMESTAMP"), { if (it == "DURATION") "倒计时时长（时/分/秒）" else "目标时间（Unix 毫秒 / 引用）" }) {
                     timerMode = it
+                    if (it == "DURATION") applyRelativeDuration(durHours, durMinutes, durSeconds)
                 }
             }
             HukoriFormSwap(timerMode) { mode ->
                 if (mode == "DURATION") {
+                    val totalMs = (durHours * 3600L + durMinutes * 60L + durSeconds) * 1000L
+                    val durationLabel = listOfNotNull(
+                        durHours.takeIf { it > 0 }?.let { "$it 时" },
+                        durMinutes.takeIf { it > 0 }?.let { "$it 分" },
+                        durSeconds.takeIf { it > 0 }?.let { "$it 秒" },
+                    ).joinToString(" ")
                     FormBlocks {
                         Row(Modifier.fillMaxWidth()) {
                             NumberPicker(durHours, { h ->
                                 durHours = h
-                                val totalMs = (h * 3600L + durMinutes * 60L + durSeconds) * 1000L
-                                if (totalMs > 0L) update(spec.copy(timerEndMillis = (System.currentTimeMillis() + totalMs).toString()))
+                                applyRelativeDuration(h, durMinutes, durSeconds)
                             }, range = 0..23, label = { "$it 时" }, modifier = Modifier.weight(1f))
                             NumberPicker(durMinutes, { m ->
                                 durMinutes = m
-                                val totalMs = (durHours * 3600L + m * 60L + durSeconds) * 1000L
-                                if (totalMs > 0L) update(spec.copy(timerEndMillis = (System.currentTimeMillis() + totalMs).toString()))
+                                applyRelativeDuration(durHours, m, durSeconds)
                             }, range = 0..59, label = { "$it 分" }, modifier = Modifier.weight(1f))
                             NumberPicker(durSeconds, { s ->
                                 durSeconds = s
-                                val totalMs = (durHours * 3600L + durMinutes * 60L + s) * 1000L
-                                if (totalMs > 0L) update(spec.copy(timerEndMillis = (System.currentTimeMillis() + totalMs).toString()))
+                                applyRelativeDuration(durHours, durMinutes, s)
                             }, range = 0..59, label = { "$it 秒" }, modifier = Modifier.weight(1f))
                         }
-                        val targetTs = spec.timerEndMillis.toLongOrNull()
-                        val formattedTarget = remember(targetTs) {
-                            targetTs?.let { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(it)) }
+                        if (totalMs <= 0L) {
+                            HintText("倒计时时长须大于 0 秒。", true)
+                        } else {
+                            HintText("每次执行时从当前时刻开始倒计时：$durationLabel（相对时长 +$totalMs ms）。如需固定时刻或变量引用，可切至「目标时间」。")
                         }
-                        HintText(
-                            if (formattedTarget != null) "已换算目标时刻：$formattedTarget（${spec.timerEndMillis}）。如需每次执行动态计算，请切至「目标时间」并引用变量。"
-                            else "调整时/分/秒滚轮将自动换算目标时间戳。",
-                        )
                     }
                 } else {
+                    val trimmedTimer = spec.timerEndMillis.trim()
+                    val relativePreviewMs = NotificationSpecs.parseRelativeTimerMs(trimmedTimer)
+                    val absoluteTs = if (trimmedTimer.startsWith("+")) null else trimmedTimer.toLongOrNull()?.takeIf { it > 0L }
+                    val formattedTarget = remember(absoluteTs) {
+                        absoluteTs?.let { SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault()).format(Date(it)) }
+                    }
                     FormFields {
                         EditorField(
-                            label = "目标时间（Unix 毫秒）",
+                            label = "目标时间（Unix 毫秒 / +毫秒时长）",
                             value = spec.timerEndMillis,
                             reference = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                             imeAction = ImeAction.Done,
                         ) { update(spec.copy(timerEndMillis = it)) }
+                        if (relativePreviewMs != null) {
+                            HintText("相对时长：每次执行时在当前时刻基础上加 ${relativePreviewMs} ms。")
+                        } else if (formattedTarget != null) {
+                            HintText("固定目标时刻：$formattedTarget")
+                        }
                     }
                 }
             }
@@ -203,7 +232,7 @@ import java.util.UUID
             spec.extras.isNotEmpty() -> "${spec.extras.size} 项"
             else -> null
         }
-        FormSection("扩展字段", summary = extrasSummary) {
+        FormSection("扩展字段", initial = "扩展字段" in spec.invalidInputs, summary = extrasSummary, errorSummary = "扩展字段" in spec.invalidInputs) {
             FormFields {
                 EditorField("JSON 标量字段（留空按 {}）", spec.invalidInputs["扩展字段"] ?: JsonObject(spec.extras).toString(), multiline = true) { raw ->
                     parsed("扩展字段", raw) {
@@ -242,26 +271,40 @@ import java.util.UUID
             finally { loading=false }
         }
     } }
+    var showCustomUri by rememberSaveable(node, field) { mutableStateOf(value.isNotBlank() && !value.startsWith("data:image/")) }
+    LaunchedEffect(value) {
+        if (value.startsWith("data:image/")) showCustomUri = false
+    }
     FormBlocks {
         FormPreferences {
             ArrowPreference(title=title,summary=if(value.startsWith("data:image/"))"已选本地图片" else value.ifBlank { "使用默认" },onClick={open(Route.NotificationIcon(edit,node,field))})
         }
-        HukoriReveal(!value.startsWith("data:image/"), scene = HukoriDisclosureScene.DependentField){FormFields { EditorField("$title URI / app://包名",value,reference=true,referenceKey="notification.$node.$field",change=change) } }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(
-                text = if (loading) "读取中..." else "选择本地图片",
+                text = if (loading) "读取中..." else "本地图片",
                 onClick = { image.launch(arrayOf("image/*")) },
                 modifier = Modifier.weight(1f),
                 enabled = !loading,
             )
-            if (value.isNotBlank()) {
+            if (!value.startsWith("data:image/")) {
                 TextButton(
-                    text = "恢复默认",
-                    onClick = { error = ""; latest("") },
+                    text = if (showCustomUri) "收起 URI" else "自定义 URI",
+                    onClick = { showCustomUri = !showCustomUri },
                     modifier = Modifier.weight(1f),
                     enabled = !loading,
                 )
             }
+            if (value.isNotBlank()) {
+                TextButton(
+                    text = "恢复默认",
+                    onClick = { error = ""; showCustomUri = false; latest("") },
+                    modifier = Modifier.weight(1f),
+                    enabled = !loading,
+                )
+            }
+        }
+        HukoriReveal(showCustomUri && !value.startsWith("data:image/"), scene = HukoriDisclosureScene.DependentField) {
+            FormFields { EditorField("$title URI / app://包名", value, reference = true, referenceKey = "notification.$node.$field", change = change) }
         }
         HukoriReveal(error.isNotEmpty(), scene = HukoriDisclosureScene.ValidationMessage){HintText(error,true)}
     }

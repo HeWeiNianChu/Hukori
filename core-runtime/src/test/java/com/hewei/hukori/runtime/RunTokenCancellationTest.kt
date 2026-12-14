@@ -5,6 +5,12 @@ import org.junit.Test
 import java.util.concurrent.CancellationException
 
 class RunTokenCancellationTest {
+    @Test fun independentOperationKeepsItsExplicitScope() {
+        val token = RunToken.forScope(10)
+        assertEquals(10L, token.executionScope)
+        assertFalse(token.cancelled)
+        assertThrows(IllegalArgumentException::class.java) { RunToken.forScope(-1) }
+    }
     @Test fun cancellationNotifiesOnceAndClosingRemovesOnlyItsOwnListener() {
         val token=RunToken();var first=0;var second=0
         val a=token.onCancellation {first++};val b=token.onCancellation {second++}

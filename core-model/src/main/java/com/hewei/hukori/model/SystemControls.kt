@@ -42,11 +42,11 @@ object SystemControls {
     const val AWAKE_MATCH = "system.screen.awake.match"
     val notificationFilters = setOf(NOTIFICATIONS, REMOVE, CLICK, BUTTON, REPLY, HAS_NOTIFICATION)
     val smsQueries = setOf(SMS, HAS_SMS)
-    val pages = setOf(DeviceAppControls.REMOVE_TASKS) + notificationFilters + smsQueries + setOf(POST, UPDATE, FINISH, SEND_SMS, SMS_TEXT, NotificationHiding.HIDE) + DeviceInteractions.pages + ApplicationActions.pages + TextCapabilities.providers + ShareContent.ID + ApplicationServices.pages + AppInfoAction.PROVIDER
+    val pages = setOf(DeviceAppControls.REMOVE_TASKS) + notificationFilters + smsQueries + setOf(POST, UPDATE, FINISH, SEND_SMS, SMS_TEXT, NotificationHiding.HIDE) + GlobalClipboardCapabilities.pages + DeviceInteractions.pages + ApplicationActions.pages + TextCapabilities.providers + ShareContent.ID + ApplicationServices.pages + AppInfoAction.PROVIDER
     val conditions = DeviceAppControls.conditions + setOf(HAS_NOTIFICATION, SMS_TEXT, HAS_SMS, BRIGHTNESS_MATCH, AUTO_MATCH, VOLUME_MATCH,
-        MUTE_MATCH, RINGER_MATCH, DND_MATCH, SCREEN_MATCH, LOCK_MATCH, TIMEOUT_MATCH, AWAKE_MATCH) + SystemBars.conditions + SensorCapabilities.conditions + NotificationPanels.conditions + DeviceInteractions.conditions + StateConditions.providers + TextCapabilities.conditions + ScreenTimeControls.conditions + QuickSettingsTiles.conditions + ApplicationCapabilities.conditions + SystemStateCapabilities.conditions + ApplicationServices.conditions
+        MUTE_MATCH, RINGER_MATCH, DND_MATCH, SCREEN_MATCH, LOCK_MATCH, TIMEOUT_MATCH, AWAKE_MATCH) + SystemBars.conditions + SensorCapabilities.conditions + NotificationPanels.conditions + GlobalClipboardCapabilities.conditions + DeviceInteractions.conditions + StateConditions.providers + TextCapabilities.conditions + ScreenTimeControls.conditions + QuickSettingsTiles.conditions + ApplicationCapabilities.conditions + SystemStateCapabilities.conditions + ApplicationServices.conditions
     val actions = DeviceAppControls.actions + setOf(POST, UPDATE, FINISH, NOTIFICATIONS, REMOVE, CLICK, BUTTON, REPLY, SEND_SMS, SMS, BRIGHTNESS, AUTO,
-        VOLUME, ADJUST, MUTE, RINGER, DND, WAKE, SLEEP, LOCK, TIMEOUT, AWAKE) + SystemBars.actions + SensorCapabilities.actions + NotificationPanels.actions + NotificationHiding.providers + DeviceInteractions.actions + ApplicationActions.providers + TextCapabilities.actions + CommandControls.providers + ScreenTimeControls.actions + QuickSettingsTiles.actions + ShareContent.ID + ApplicationCapabilities.actions + SystemStateCapabilities.actions + ApplicationServices.actions + AppInfoAction.PROVIDER
+        VOLUME, ADJUST, MUTE, RINGER, DND, WAKE, SLEEP, LOCK, TIMEOUT, AWAKE) + SystemBars.actions + SensorCapabilities.actions + NotificationPanels.actions + NotificationHiding.providers + GlobalClipboardCapabilities.actions + DeviceInteractions.actions + ApplicationActions.providers + TextCapabilities.actions + CommandControls.providers + ScreenTimeControls.actions + QuickSettingsTiles.actions + ShareContent.ID + ApplicationCapabilities.actions + SystemStateCapabilities.actions + ApplicationServices.actions + AppInfoAction.PROVIDER
     val providers = actions + conditions
     val definitions: List<CapabilityDefinition> by lazy {
         fun text(key: String, label: String, default: String = "", multiline: Boolean = false) =
@@ -124,6 +124,7 @@ object SystemControls {
             addAll(SystemStateCapabilities.definitions)
             addAll(NotificationPanels.definitions)
             addAll(DeviceInteractions.definitions)
+            addAll(GlobalClipboardCapabilities.definitions)
             addAll(ApplicationActions.definitions)
             add(AppInfoAction.definition)
             addAll(ApplicationServices.definitions)
@@ -150,6 +151,7 @@ object SystemControls {
         if (node.provider in ApplicationServices.providers) return ApplicationServices.parse(node, deferred, template)
         if (node.provider in SystemStateCapabilities.providers) return SystemStateCapabilities.parse(node, deferred, template)
         if (node.provider in ApplicationActions.providers) return ApplicationActions.parse(node, deferred, template)
+        if (node.provider in GlobalClipboardCapabilities.providers) return GlobalClipboardCapabilities.parse(node, deferred, template)
         if (node.provider in DeviceInteractions.providers) return DeviceInteractions.parse(node, deferred, template, content)
         if (node.provider in ApplicationCapabilities.providers) return ApplicationCapabilities.parse(node,deferred,template)
         if (node.provider in NotificationPanels.providers) return NotificationPanels.parse(node)
@@ -208,7 +210,7 @@ object SystemControls {
         val fields=definition(node.provider)!!.parameters.associateBy { it.key }
         val raw=values(node)
         val result=raw.mapValues { (key,value) ->
-            if(fields[key]?.type!=ParameterType.TEXT || !DeviceInteractions.activeField(node.provider,key,raw) || !StateConditions.activeField(node.provider,key,raw) || !DeviceAppControls.activeField(node.provider,key,raw) || !SystemStateCapabilities.activeField(node.provider,key,raw)) value else {
+            if(fields[key]?.type!=ParameterType.TEXT || !GlobalClipboardCapabilities.activeField(node.provider,key,raw) || !DeviceInteractions.activeField(node.provider,key,raw) || !StateConditions.activeField(node.provider,key,raw) || !DeviceAppControls.activeField(node.provider,key,raw) || !SystemStateCapabilities.activeField(node.provider,key,raw)) value else {
                 val resolved=InputReferences.resolve((value as JsonPrimitive).content,source).value
                 if(key=="image" && node.provider==DeviceInteractions.WRITE) { content=DeviceInteractions.imageReference(resolved); JsonPrimitive(content as String) }
                 else if(key=="content" && node.provider==SMS_TEXT) { content=resolved; value }

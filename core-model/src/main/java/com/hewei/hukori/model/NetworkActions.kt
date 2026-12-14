@@ -64,7 +64,7 @@ import java.util.UUID
 @Serializable enum class HukoriDownloadCollision(val label: String) { RENAME("自动改名"), ERROR("同名时失败"), OVERWRITE("明确覆盖同名文件") }
 @Serializable data class HukoriDownloadDestination(
     val identity: HukoriNetworkIdentity = HukoriNetworkIdentity.APPLICATION, val storage: HukoriDownloadStorage = HukoriDownloadStorage.DIRECTORY,
-    val directory: String = "", val fileName: String = "download.bin", val collision: HukoriDownloadCollision = HukoriDownloadCollision.RENAME,
+    val directory: String = "", val fileName: String = "", val collision: HukoriDownloadCollision = HukoriDownloadCollision.RENAME,
 )
 @Serializable enum class HukoriDownloadOutputField(val label: String) { TASK_ID("任务 ID"), STATUS("任务状态"), SUCCESS("已完成"), URI("文件 URI"), PATH("真实路径"), BYTES("已下载字节"), TOTAL("总字节"), SHA256("SHA-256"), ERROR("错误详情") }
 @Serializable data class HukoriDownloadOutput(val id: String = UUID.randomUUID().toString(), val field: HukoriDownloadOutputField = HukoriDownloadOutputField.TASK_ID, val name: String = "downloadTaskId", val editor: EditorMetadata = EditorMetadata())
@@ -238,8 +238,18 @@ object HukoriNetworkActions {
             auth=r.auth.copy(username=text(r.auth.username),password=text(r.auth.password),token=text(r.auth.token)),cookies=r.cookies.copy(session=text(r.cookies.session)),network=r.network.copy(proxy=r.network.proxy.copy(host=text(r.network.proxy.host),username=text(r.network.proxy.username),password=text(r.network.proxy.password)),tls=r.network.tls.copy(caPem=text(r.network.tls.caPem),clientPkcs12=text(r.network.tls.clientPkcs12),clientPassword=text(r.network.tls.clientPassword)))).also { validate(it) }
     }
     fun deriveFileNameFromUrl(url: String): String {
-        val clean = url.substringBefore('#').substringBefore('?').trimEnd('/')
-        val segment = clean.substringAfterLast('/', "")
+        val rawPath = runCatching { java.net.URI(url.trim()).rawPath }.getOrNull()
+            ?: run {
+                val stripped = url.trim().substringBefore('#').substringBefore('?')
+                val schemeEnd = stripped.indexOf("://")
+                if (schemeEnd >= 0) {
+                    val pathStart = stripped.indexOf('/', schemeEnd + 3)
+                    if (pathStart >= 0) stripped.substring(pathStart) else ""
+                } else stripped
+            }
+        val cleanPath = rawPath.trimEnd('/')
+        if (cleanPath.isBlank()) return "download.bin"
+        val segment = cleanPath.substringAfterLast('/', "")
             .let { runCatching { java.net.URLDecoder.decode(it, "UTF-8") }.getOrDefault(it) }
             .filterNot { it == '/' || it == '\\' || it.code < 32 }
             .trim()

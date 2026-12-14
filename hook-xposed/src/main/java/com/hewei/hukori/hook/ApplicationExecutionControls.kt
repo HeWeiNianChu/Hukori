@@ -183,17 +183,38 @@ internal class ApplicationExecutionControls(
             return ApplicationVisibilitySnapshot(rows)
         }
         override fun execute(plan: SystemControlPlan, token: RunToken): Any {
-            val pkg = ApplicationCapabilities.packages(plan).single()
-            val (feature,launch) = launchRoute
-            val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: throw CapabilityUnavailable("应用没有桌面启动入口")
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            token.check()
-            val args = mutableListOf<Any?>(null,context.packageName)
-            if(feature)args.add(null)
-            args.addAll(listOf(intent,intent.resolveTypeIfNeeded(context.contentResolver),null,null,0,0,null,null,user))
-            val result = invoke(launch,atms,*args.toTypedArray()) as Int
-            check(result in 0..99) { "系统未接受应用启动请求：$result" }
-            return mapOf("status" to "ACCEPTED","packageName" to pkg,"userId" to user,"component" to intent.component?.flattenToString(),"startResult" to result)
+            val targets = ApplicationCapabilities.packages(plan)
+            require(targets.isNotEmpty()) { "请选择要启动的应用" }
+            val (feature, launch) = launchRoute
+            fun launchOne(pkg: String): Map<String, Any?> {
+                val intent = context.packageManager.getLaunchIntentForPackage(pkg) ?: throw CapabilityUnavailable("应用没有桌面启动入口")
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                token.check()
+                val args = mutableListOf<Any?>(null, context.packageName)
+                if (feature) args.add(null)
+                args.addAll(listOf(intent, intent.resolveTypeIfNeeded(context.contentResolver), null, null, 0, 0, null, null, user))
+                val result = invoke(launch, atms, *args.toTypedArray()) as Int
+                check(result in 0..99) { "系统未接受应用启动请求：$result" }
+                return mapOf("status" to "ACCEPTED", "packageName" to pkg, "userId" to user, "component" to intent.component?.flattenToString(), "startResult" to result)
+            }
+            if (targets.size == 1) return launchOne(targets.single())
+            val items = targets.map { pkg ->
+                token.check()
+                runCatching { launchOne(pkg) }.getOrElse { failure ->
+                    if (failure is java.util.concurrent.CancellationException ||
+                        failure is DeadlineExceeded ||
+                        failure is Error
+                    ) throw failure
+                    mapOf("status" to "FAILED", "packageName" to pkg, "userId" to user, "error" to (failure.message ?: failure.javaClass.simpleName))
+                }
+            }
+            val succeeded = items.count { it["status"] == "ACCEPTED" }
+            val status = when {
+                succeeded == items.size -> "ACCEPTED"
+                succeeded > 0 -> "PARTIAL"
+                else -> "FAILED"
+            }
+            return mapOf("status" to status, "userId" to user, "count" to items.size, "items" to items)
         }
     }
     companion object {

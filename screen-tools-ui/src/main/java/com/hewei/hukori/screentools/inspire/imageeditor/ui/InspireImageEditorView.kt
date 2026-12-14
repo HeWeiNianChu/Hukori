@@ -41,6 +41,7 @@ import com.google.android.material.color.MaterialColors
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sqrt
 
 class InspireImageEditorView @JvmOverloads constructor(
@@ -173,6 +174,16 @@ class InspireImageEditorView @JvmOverloads constructor(
     private val centerBrushPreviewOutlinePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
+    private val centerBrushBadgeBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
+        color = Color.argb(196, 20, 24, 30)
+    }
+    private val centerBrushBadgeTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.WHITE
+        textAlign = Paint.Align.CENTER
+        isFakeBoldText = true
+    }
+    private val centerBrushBadgeRect = RectF()
     private val minCropTouchTargetPx: Float
         get() = 24f.dp2px
     private val cropHandleRadiusPx: Float
@@ -1138,6 +1149,21 @@ class InspireImageEditorView @JvmOverloads constructor(
         centerBrushPreviewOutlinePaint.strokeWidth = 2f.dp2px
         canvas.drawCircle(width / 2f, height / 2f, previewRadius, centerBrushPreviewFillPaint)
         canvas.drawCircle(width / 2f, height / 2f, previewRadius, centerBrushPreviewOutlinePaint)
+        val label = "${uiState.currentStrokeWidth.roundToInt()} px"
+        centerBrushBadgeTextPaint.textSize = 13f * resources.displayMetrics.scaledDensity
+        val textWidth = centerBrushBadgeTextPaint.measureText(label)
+        val fm = centerBrushBadgeTextPaint.fontMetrics
+        val textHeight = fm.descent - fm.ascent
+        val padH = 10f.dp2px
+        val padV = 5f.dp2px
+        val badgeW = textWidth + padH * 2f
+        val badgeH = textHeight + padV * 2f
+        val cx = width / 2f
+        val top = (height / 2f + previewRadius + 12f.dp2px).coerceAtMost(height - badgeH - 12f.dp2px)
+        centerBrushBadgeRect.set(cx - badgeW / 2f, top, cx + badgeW / 2f, top + badgeH)
+        canvas.drawRoundRect(centerBrushBadgeRect, badgeH / 2f, badgeH / 2f, centerBrushBadgeBgPaint)
+        val baseline = centerBrushBadgeRect.centerY() - (fm.ascent + fm.descent) / 2f
+        canvas.drawText(label, cx, baseline, centerBrushBadgeTextPaint)
     }
 
     private fun applyScale(scaleFactor: Float, focusX: Float, focusY: Float) {

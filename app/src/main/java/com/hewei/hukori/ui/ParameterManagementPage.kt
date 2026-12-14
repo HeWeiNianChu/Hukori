@@ -4,6 +4,7 @@ import com.hewei.hukori.ui.design.HukoriDisclosureScene
 
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.testTag
 import com.hewei.hukori.data.CommandEditSession
 import com.hewei.hukori.model.*
 import com.hewei.hukori.ui.design.HukoriReveal
@@ -100,16 +101,15 @@ import top.yukonga.miuix.kmp.basic.TextButton
             },reorder={ids->fields(ids.map{id->draft.parameters.first{it.editorId==id}})},overlay=overlay)
         else (state.item ?: retained)?.let { field ->
             fun editField(p:ParameterField){update(state.copy(item=p))}
-            PageList(field.editor.name.ifBlank{field.label},::leave,actions={EditorIcon("Check","保存参数",enabled=!busy,tag="parameter_item_save",click={
+            PageList(field.label.ifBlank{field.key}.ifBlank{"参数"},::leave,actions={com.hewei.hukori.ui.design.TopBarIconButton(onClick={
                 runCatching {
                     require(field.key.matches(Regex("[A-Za-z_][A-Za-z0-9_]{0,63}"))){"参数标识需要以字母或下划线开头"}
                     require(draft.parameters.none{it.editorId!=field.editorId && it.key==field.key}){"参数标识重复"}
                     val fields=if(draft.parameters.any{it.editorId==field.editorId})draft.parameters.map{if(it.editorId==field.editorId)field else it}else draft.parameters+field
                     update(state.copy(working=state.working.copy(fields=fields),item=null,itemBaseline=null))
                 }.onFailure{error=it.message.orEmpty()}
-            })},overlay=overlay) {
+            },icon=com.hewei.hukori.ui.design.AppSymbols.Ok,contentDescription="保存参数",enabled=!busy,modifier=androidx.compose.ui.Modifier.testTag("parameter_item_save"))},overlay=overlay) {
                 item { FormBlocks {
-                    EditorField("编辑名称",field.editor.name){if(it.length<=256)editField(field.copy(editor=field.editor.copy(name=it)))}
                     FormFields {
                         EditorField("参数标识",field.key){editField(field.copy(key=it))}
                         EditorField("显示名称",field.label){editField(field.copy(label=it))}

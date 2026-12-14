@@ -97,7 +97,7 @@
     <string name="hukori_tools_pin_pool_share_no_recent_app">未识别到当前应用</string>
     <string name="hukori_tools_pin_pool_share_paste">粘贴</string>
     <string name="hukori_tools_pin_pool_text_not_found">未找到文本内容</string>
-    <string name="hukori_tools_accessibility_blacklist_summary">在名单内的应用中，EVO 不会模拟点击、滑动、自动输入或读取无障碍页面内容，长按拖放也不可用。截图和截图文字识别仍可使用。</string>
+    <string name="hukori_tools_accessibility_blacklist_summary">在名单内的应用中，应弦不会模拟点击、滑动、自动输入或读取无障碍页面内容，长按拖放也不可用。截图和截图文字识别仍可使用。</string>
     <string name="hukori_tools_accessibility_blacklist_title">无障碍黑名单</string>
     <string name="hukori_tools_external_drop_conversion_desc">拖到转换按钮上停留约半秒，将文字生成图片或通过本地 OCR 提取图片文字，保持按住即可继续拖向更新后的搜索引擎或其他工具。移出再拖入可切回原内容。仅支持全局长按拖拽，系统拖拽不显示此按钮。</string>
     <string name="hukori_tools_external_drop_conversion_title">拖拽图文转换</string>
@@ -163,8 +163,8 @@
     <string name="hukori_tools_inspire_settings_notification_icon">在右下角显示通知图标</string>
     <string name="hukori_tools_inspire_settings_notification_permission">检查权限</string>
     <string name="hukori_tools_inspire_settings_notification_permission_summary">前往系统通知监听权限页面进行检查或授权</string>
-    <string name="hukori_tools_inspire_settings_notification_settings_description">管理通知图标、白名单和显示时长</string>
-    <string name="hukori_tools_inspire_settings_notification_settings_title">通知图标设置</string>
+    <string name="hukori_tools_inspire_settings_notification_settings_description">管理图片通知显示时长与系统通知权限</string>
+    <string name="hukori_tools_inspire_settings_notification_settings_title">图片通知设置</string>
     <string name="hukori_tools_inspire_settings_notification_whitelist">要显示哪些应用的通知图标?</string>
     <string name="hukori_tools_inspire_settings_notification_whitelist_summary">选择允许在右下角显示通知图标的应用</string>
     <string name="hukori_tools_inspire_settings_ocr_priority">优先使用OCR识别</string>
@@ -192,8 +192,8 @@
     <string name="hukori_tools_inspire_settings_search_app_title">搜索方式</string>
     <string name="hukori_tools_inspire_settings_selection_vibrate">进入框选时震动</string>
     <string name="hukori_tools_inspire_settings_selection_vibrate_desc">启动屏幕内容进入框选时触发震动反馈</string>
-    <string name="hukori_tools_inspire_settings_share_settings_description">设置默认分享行为、拖放工具、搜索引擎与悬浮窗布局</string>
-    <string name="hukori_tools_inspire_settings_share_settings_title">分享与拖放设置</string>
+    <string name="hukori_tools_inspire_settings_share_settings_description">设置拖放工具、Pin 图与 Pin 池发送面板的显示位置</string>
+    <string name="hukori_tools_inspire_settings_share_settings_title">拖放面板位置</string>
     <string name="hukori_tools_inspire_settings_show_engine">显示搜索引擎</string>
     <string name="hukori_tools_inspire_settings_show_engine_desc">在分词页面显示搜索引擎图标</string>
     <string name="hukori_tools_inspire_settings_show_pointer_trail">显示指针轨迹</string>
@@ -252,7 +252,7 @@
     <string name="hukori_tools_link_settings_behavior_title">分发行为</string>
     <string name="hukori_tools_link_settings_drag_hint">拖动手柄排序，长按规则多选；优先匹配靠前的规则</string>
     <string name="hukori_tools_link_settings_extracts_summary">从文本中找出链接的正则</string>
-    <string name="hukori_tools_link_settings_radar_enabled_desc">指针靠近屏幕链接时高亮并显示打开气泡，指针点击或松手按规则跳转</string>
+    <string name="hukori_tools_link_settings_radar_enabled_desc">框选识屏时自动高亮屏幕中的链接，轻点按规则打开目标应用</string>
     <string name="hukori_tools_link_settings_radar_enabled_title">启用链接雷达</string>
     <string name="hukori_tools_link_settings_search_hint">搜索名称、域名或应用</string>
     <string name="hukori_tools_link_settings_small_window_desc">分发规则触发时用应弦小窗打开链接目标，关闭则全屏打开</string>

@@ -86,7 +86,7 @@ private val zeroConfigDirectAddProviders = setOf(
         val next = if (card.id in favorites) favorites - card.id else listOf(card.id) + favorites
         favorites = next
         vm.repo.setCatalogPreference(favoriteSlotKey, next)
-        vm.notice.value = if (card.id in next) "已将「${card.name}」加入常用" else "已将「${card.name}」移出常用"
+        vm.postNotice(if (card.id in next) "已将「${card.name}」加入常用" else "已将「${card.name}」移出常用")
     }
     val generation by vm.repo.generation.collectAsState()
     val connection by vm.repo.connection.collectAsState()
@@ -173,7 +173,7 @@ private val zeroConfigDirectAddProviders = setOf(
         if(card.id.startsWith("variable-group:")) { categoryNavigation = true; open(route.copy(variableScope=card.id.substringAfter(':')));return }
         if (nestingBlocked(card)) {
             selecting = false
-            vm.notice.value = "已达弹窗 / 通知嵌套层级上限，请返回使用「绑定已有指令」来组织多步交互。"
+            vm.postNotice("已达弹窗 / 通知嵌套层级上限，请返回使用「绑定已有指令」来组织多步交互。")
             return
         }
         focus.clearFocus()
@@ -201,7 +201,7 @@ private val zeroConfigDirectAddProviders = setOf(
                         session.transform { it.insertNode(target, fragment) }
                         vm.repo.setCatalogPreference(recentSlotKey, (listOf(card.id) + vm.repo.catalogPreference(recentSlotKey)).distinct().take(32))
                         vm.repo.setCatalogPreference("recent", (listOf(card.id) + vm.repo.catalogPreference("recent")).distinct().take(64))
-                        vm.notice.value = "已添加「${card.name}」"
+                        vm.postNotice("已添加「${card.name}」")
                         back()
                     }
                     return@launch
@@ -214,7 +214,7 @@ private val zeroConfigDirectAddProviders = setOf(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if(isActive && alive && active) vm.notice.value = failure.message ?: "添加失败，请重试"
+                if(isActive && alive && active) vm.postNotice(failure.message ?: "添加失败，请重试")
             } finally { selecting = false }
         }
     }
@@ -223,8 +223,46 @@ private val zeroConfigDirectAddProviders = setOf(
     val categoryList = remember(catalog) {
         listOf(PICKER_ALL to "全部", PICKER_FAVORITE to "常用", PICKER_RECENT to "最近") + catalog?.categories.orEmpty().map { it.key to it.title }
     }
+    val infoDialog: @Composable () -> Unit = {
+        FormOverlayDialog(scrollHeader=true, show = info != null, title = retainedInfo?.name, onDismissRequest = { info = null }) {
+            val isFav = retainedInfo?.id in favorites
+            FormDialogBody(actions={
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    retainedInfo?.let { card ->
+                        HukoriDialogButton(
+                            if (isFav) "取消常用" else "加入常用",
+                            { toggleFavorite(card) },
+                            modifier = Modifier.weight(1f).testTag("picker_info_favorite"),
+                        )
+                    }
+                    HukoriDialogButton("确定", { info = null }, modifier = Modifier.weight(1f).testTag("picker_info_confirm"),
+                        primary = true)
+                }
+            }) {
+                retainedInfo?.let { card -> meaningfulPickerDescription(card)?.let { HintText(it) } }
+                retainedInfo?.let { card ->
+                    if (nestingBlocked(card)) {
+                        HintText("已达弹窗 / 通知嵌套层级上限（最多 1 层子容器），请返回使用「绑定已有指令」复用复杂流程。", true)
+                    } else {
+                        status(card)?.let { HintText(it.detail, true) }
+                    }
+                }
+            }
+        }
+    }
     if(route.variableScope.isNotEmpty()) {
-        VariableOperationsPage(route.variableScope,catalog?.cards.orEmpty().filter { variablePickerScope(it.provider)==route.variableScope },loading,loadError,back,::select)
+        VariableOperationsPage(
+            scope = route.variableScope,
+            cards = catalog?.cards.orEmpty().filter { variablePickerScope(it.provider) == route.variableScope },
+            loading = loading,
+            error = loadError,
+            favorites = favorites.toSet(),
+            back = back,
+            select = ::select,
+            onToggleFavorite = ::toggleFavorite,
+            onInfo = { card -> if (acceptsInput()) { focus.clearFocus(); keyboard?.hide(); info = card } },
+            overlay = infoDialog,
+        )
     } else HukoriPage("选择${kind.label()}", back, fixedTitle = true, bottom = {
         Column(Modifier.fillMaxWidth()) {
             AppSearchBar(text, { if (acceptsInput()) text = it }, expanded, { if (acceptsInput()) expanded = it }, "搜索",
@@ -328,31 +366,7 @@ private val zeroConfigDirectAddProviders = setOf(
                 }
             }
         }
-        FormOverlayDialog(scrollHeader=true, show = info != null, title = retainedInfo?.name, onDismissRequest = { info = null }) {
-            val isFav = retainedInfo?.id in favorites
-            FormDialogBody(actions={
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    retainedInfo?.let { card ->
-                        HukoriDialogButton(
-                            if (isFav) "取消常用" else "加入常用",
-                            { toggleFavorite(card) },
-                            modifier = Modifier.weight(1f).testTag("picker_info_favorite"),
-                        )
-                    }
-                    HukoriDialogButton("确定", { info = null }, modifier = Modifier.weight(1f).testTag("picker_info_confirm"),
-                        primary = true)
-                }
-            }) {
-                retainedInfo?.let { card -> meaningfulPickerDescription(card)?.let { HintText(it) } }
-                retainedInfo?.let { card ->
-                    if (nestingBlocked(card)) {
-                        HintText("已达弹窗 / 通知嵌套层级上限（最多 1 层子容器），请返回使用「绑定已有指令」复用复杂流程。", true)
-                    } else {
-                        status(card)?.let { HintText(it.detail, true) }
-                    }
-                }
-            }
-        }
+        infoDialog()
     }
 }
 
@@ -480,7 +494,7 @@ private val zeroConfigDirectAddProviders = setOf(
                         Row(Modifier.weight(1f).testTag("picker_tile_${card.id}")
                             .heightIn(min = 48.dp).padding(start = 8.dp, end = if (hasInfo) 0.dp else 8.dp, top = 10.dp, bottom = 10.dp),
                             verticalAlignment = Alignment.CenterVertically) {
-                            Icon(ruleIcon(card.icon), null, Modifier.size(18.dp).testTag("picker_icon_${card.id}"), tint = ruleColor(card.color))
+                            RuleIconGlyph(card.icon, tint = ruleColor(card.color), modifier = Modifier.testTag("picker_icon_${card.id}"), size = 18.dp)
                             Spacer(Modifier.width(4.dp))
                             Column(Modifier.weight(1f)) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -518,7 +532,19 @@ internal fun variablePickerScope(provider: String): String = when {
     else -> ""
 }
 
-@Composable private fun VariableOperationsPage(scope:String,cards:List<CapabilityCard>,loading:Boolean,error:String,back:()->Unit,select:(CapabilityCard)->Unit) {
+@OptIn(ExperimentalFoundationApi::class)
+@Composable private fun VariableOperationsPage(
+    scope: String,
+    cards: List<CapabilityCard>,
+    loading: Boolean,
+    error: String,
+    favorites: Set<String>,
+    back: () -> Unit,
+    select: (CapabilityCard) -> Unit,
+    onToggleFavorite: (CapabilityCard) -> Unit,
+    onInfo: (CapabilityCard) -> Unit,
+    overlay: @Composable () -> Unit = {},
+) {
     var query by rememberSaveable(scope) { mutableStateOf("") }
     var searchExpanded by remember { mutableStateOf(false) }
     val filtered = remember(cards, query) {
@@ -550,11 +576,42 @@ internal fun variablePickerScope(provider: String): String = when {
                     val group=filtered.filter { it.provider.startsWith("dictionary.")==dictionary }
                     if(group.isNotEmpty())item(span={GridItemSpan(maxLineSpan)}) { SectionTitle(if(dictionary)"字典操作" else "变量操作") }
                     items(group,key={it.id}) { card ->
+                        val hasInfo = pickerDescription(card) != null
+                        val isFavorite = card.id in favorites
                         Card(Modifier.fillMaxWidth()) {
-                            Row(Modifier.fillMaxWidth().testTag("picker_select_${card.id}").clickable(enabled=!loading,role=Role.Button,onClick={select(card)})
-                                .heightIn(min=72.dp).padding(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Icon(ruleIcon(card.icon),null,Modifier.size(26.dp),tint=MiuixTheme.colorScheme.onSurfaceContainer)
-                                Text(card.name,Modifier.weight(1f),style=MiuixTheme.textStyles.main)
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 72.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Row(
+                                    Modifier.weight(1f).testTag("picker_select_${card.id}")
+                                        .combinedClickable(
+                                            enabled = !loading,
+                                            role = Role.Button,
+                                            onClick = { select(card) },
+                                            onLongClick = { onToggleFavorite(card) },
+                                        )
+                                        .padding(start = 16.dp, end = if (hasInfo) 4.dp else 16.dp, top = 16.dp, bottom = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    RuleIconGlyph(card.icon, tint = MiuixTheme.colorScheme.onSurfaceContainer, size = 26.dp)
+                                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(card.name, Modifier.weight(1f, fill = false), style = MiuixTheme.textStyles.main)
+                                        if (isFavorite) {
+                                            Icon(AppSymbols.FavoritesFill, "已收藏", Modifier.size(14.dp), tint = MiuixTheme.colorScheme.primary)
+                                        }
+                                    }
+                                }
+                                if (hasInfo) {
+                                    IconButton(
+                                        onClick = { onInfo(card) },
+                                        enabled = !loading,
+                                        modifier = Modifier.padding(end = 4.dp).testTag("picker_info_${card.id}"),
+                                    ) {
+                                        Icon(AppSymbols.Info, "${card.name}的说明", Modifier.size(20.dp), tint = MiuixTheme.colorScheme.onSurfaceVariantActions)
+                                    }
+                                }
                             }
                         }
                     }
@@ -562,5 +619,6 @@ internal fun variablePickerScope(provider: String): String = when {
             }
             if(loading && cards.isEmpty())InfiniteProgressIndicator(Modifier.align(Alignment.Center), size = 26.dp, strokeWidth = 2.4.dp)
         }
+        overlay()
     }
 }

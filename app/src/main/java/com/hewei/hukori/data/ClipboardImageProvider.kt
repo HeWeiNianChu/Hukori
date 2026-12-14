@@ -48,7 +48,22 @@ class ClipboardImageProvider : ContentProvider() {
                 }
                 "publish" -> {
                     val uri = Uri.parse(requireNotNull(arg)); val mime = imageType(file(uri))
-                    val clip = ClipData(extras?.getString("label").orEmpty(), arrayOf(mime), ClipData.Item(uri))
+                    @Suppress("DEPRECATION")
+                    val clip = extras?.getParcelable<ClipData>("clip")
+                        ?: ClipData(extras?.getString("label").orEmpty(), arrayOf(mime), ClipData.Item(uri))
+                    require(clip.itemCount in 1..64 && clip.description.mimeTypeCount <= 64)
+                    var imageCount = 0
+                    var includesPrimary = false
+                    for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let { image ->
+                        if (image == uri) includesPrimary = true
+                        if (image.scheme == "content" && image.authority == authority) {
+                            imageType(file(image))
+                            imageCount++
+                        }
+                        // Mixed entries retain external URIs. ClipboardService checks
+                        // this app's grant authority for every URI before committing.
+                    }
+                    require(imageCount > 0 && includesPrimary) { "没有可发布的图片" }
                     // clearCallingIdentity is essential: the app UID owns this grantable provider.
                     requireNotNull(context).getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
                     Bundle.EMPTY

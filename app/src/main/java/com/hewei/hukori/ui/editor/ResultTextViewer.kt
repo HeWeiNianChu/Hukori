@@ -12,7 +12,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.ViewModel
+import com.hewei.hukori.ui.ResultDocumentBlock
 import io.github.rosemoe.sora.event.*
+import io.github.rosemoe.sora.lang.styling.MappedSpans
+import io.github.rosemoe.sora.lang.styling.Styles
+import io.github.rosemoe.sora.lang.styling.TextStyle
+import io.github.rosemoe.sora.lang.styling.inlayHint.InlayHintProvider
+import io.github.rosemoe.sora.lang.styling.inlayHint.TextInlayHint
 import io.github.rosemoe.sora.widget.CodeEditor
 import io.github.rosemoe.sora.widget.component.EditorTextActionWindow
 import io.github.rosemoe.sora.widget.schemes.EditorColorScheme
@@ -21,18 +27,29 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 /** A result document has no script language, autosave, undo history or runtime session. */
 internal class ResultViewerState : ViewModel() {
     var text by mutableStateOf("")
+    var blocks by mutableStateOf<List<ResultDocumentBlock>>(emptyList())
     var selecting by mutableStateOf(false)
     var selection = intArrayOf(0, 0, 0, 0)
     var scroll = intArrayOf(0, 0)
     var jumpToLine by mutableStateOf<Pair<Int, Long>?>(null)
     var selectAllSignal by mutableLongStateOf(0L)
     private var hasFullDocument = false
-    fun accept(value: String, complete: Boolean, force: Boolean = false) {
+    fun accept(value: String, complete: Boolean, force: Boolean = false, documentBlocks: List<ResultDocumentBlock> = blocks) {
         // Late details never replace an active selection, and summaries never downgrade a retained full document.
         if (force || (!selecting && (complete || !hasFullDocument))) {
             if (text != value) text = value
+            if (blocks != documentBlocks) blocks = documentBlocks
             hasFullDocument = complete
         }
+    }
+    fun reset() {
+        text = ""
+        blocks = emptyList()
+        selecting = false
+        selection = intArrayOf(0, 0, 0, 0)
+        scroll = intArrayOf(0, 0)
+        jumpToLine = null
+        hasFullDocument = false
     }
     fun requestScrollToLine(line: Int) {
         jumpToLine = line.coerceAtLeast(0) to System.nanoTime()
@@ -77,6 +94,7 @@ internal class ResultViewerState : ViewModel() {
         editor.onDocumentDrawn = onDocumentDrawn
         if (editor.textSizePx != fontPx) editor.setTextSizePx(fontPx)
         editor.bindDocument()
+        editor.applySectionDecorations()
         editor.ensureSelectionEnabled()
         editor.applyPendingCommands()
         editor.colorScheme.apply {
@@ -85,6 +103,9 @@ internal class ResultViewerState : ViewModel() {
             setColor(EditorColorScheme.LINE_DIVIDER, Color.Transparent.toArgb())
             setColor(EditorColorScheme.TEXT_NORMAL, colors.onSurface.toArgb())
             setColor(EditorColorScheme.TEXT_SELECTED, colors.onSurface.toArgb())
+            setColor(EditorColorScheme.PROBLEM_ERROR, colors.error.toArgb())
+            setColor(EditorColorScheme.TEXT_INLAY_HINT_FOREGROUND, colors.primary.toArgb())
+            setColor(EditorColorScheme.TEXT_INLAY_HINT_BACKGROUND, colors.surfaceContainer.toArgb())
             setColor(EditorColorScheme.TEXT_ACTION_WINDOW_BACKGROUND, colors.surfaceContainer.toArgb())
             setColor(EditorColorScheme.TEXT_ACTION_WINDOW_ICON_COLOR, colors.onSurface.toArgb())
             setColor(EditorColorScheme.LINE_NUMBER_PANEL, colors.surfaceContainer.toArgb())
@@ -105,6 +126,7 @@ internal class ResultCodeEditor(context: Context, private val state: ResultViewe
     var onDocumentDrawn: ((Long) -> Unit)? = null
     private var reportedDocument: String? = null
     private var bound: String? = null
+    private var styledBlocks: List<ResultDocumentBlock>? = null
     private var selectionConfigured = false
     private var handledJumpStamp = 0L
     private var handledSelectAllStamp = 0L
@@ -113,6 +135,20 @@ internal class ResultCodeEditor(context: Context, private val state: ResultViewe
     private var restoreScroll: IntArray? = null
 
     init {
+        registerInlayHintProvider(InlayHintProvider { container ->
+            val maxLine = lineCount - 1
+            if (maxLine < 0) return@InlayHintProvider
+            state.blocks.forEach { block ->
+                if (block.startLine in 0..maxLine) {
+                    val heading = when (block.kind) {
+                        "log" -> "日志"
+                        "error" -> "错误"
+                        else -> "输出 / ${block.label}"
+                    }
+                    container.add(TextInlayHint(block.startLine, 0, heading))
+                }
+            }
+        })
         subscribeEvent(LayoutStateChangeEvent::class.java) { event, _ ->
             layoutReady = !event.isLayoutBusy
             if (layoutReady) post { restorePosition() }
@@ -144,7 +180,32 @@ internal class ResultCodeEditor(context: Context, private val state: ResultViewe
         val longLine = document.any { char -> column = if (char == '\n' || char == '\r') 0 else column + 1; column > 4096 }
         setWordwrap(!longLine, false)
         setText(document)
+        styledBlocks = null
         post { restorePosition() }
+    }
+
+    fun applySectionDecorations() {
+        val blocks = state.blocks
+        if (styledBlocks == blocks) return
+        styledBlocks = blocks
+        if (isReleased || lineCount <= 0) return
+        val errorLines = HashSet<Int>()
+        blocks.forEach { block ->
+            if (block.kind == "error") {
+                for (line in block.startLine..block.endLine) errorLines += line
+            }
+        }
+        val builder = MappedSpans.Builder(lineCount)
+        val normalStyle = TextStyle.makeStyle(EditorColorScheme.TEXT_NORMAL)
+        val errorStyle = TextStyle.makeStyle(EditorColorScheme.PROBLEM_ERROR)
+        for (line in 0 until lineCount) {
+            builder.addIfNeeded(line, 0, if (line in errorLines) errorStyle else normalStyle)
+        }
+        builder.determine(lineCount)
+        val styles = Styles(builder.build())
+        styles.finishBuilding()
+        setStyles(styles)
+        invalidateInlayHints()
     }
 
     private fun restorePosition() {
@@ -152,6 +213,16 @@ internal class ResultCodeEditor(context: Context, private val state: ResultViewe
         val scroll = restoreScroll ?: return
         // Sora computes wrapped rows asynchronously. Restoring before layout completion clamps Y to zero.
         if (isReleased || !layoutReady || width == 0 || height == 0) return
+        val pendingJump = state.jumpToLine?.takeIf { it.second != handledJumpStamp }
+        if (pendingJump != null) {
+            handledJumpStamp = pendingJump.second
+            restoreSelection = null
+            restoreScroll = null
+            restoring = false
+            if (lineCount > 0) jumpToLine(pendingJump.first.coerceIn(0, lineCount - 1))
+            invalidate()
+            return
+        }
         val left = selection[0].coerceIn(0, lineCount - 1)
         val right = selection[2].coerceIn(left, lineCount - 1)
         setSelectionRegion(left, selection[1].coerceIn(0, text.getColumnCount(left)),
@@ -178,7 +249,7 @@ internal class ResultCodeEditor(context: Context, private val state: ResultViewe
 
     fun applyPendingCommands() {
         val jump = state.jumpToLine
-        if (jump != null && jump.second != handledJumpStamp && lineCount > 0) {
+        if (!restoring && jump != null && jump.second != handledJumpStamp && lineCount > 0) {
             handledJumpStamp = jump.second
             val targetLine = jump.first.coerceIn(0, lineCount - 1)
             post {

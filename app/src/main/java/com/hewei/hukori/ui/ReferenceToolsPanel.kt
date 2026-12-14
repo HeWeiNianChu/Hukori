@@ -44,7 +44,13 @@ internal data class ReferenceCandidateState(
 private fun variableValuePreview(value: VariableValue): String = when {
     value.secret -> "••••••"
     !value.isSet -> "未赋值"
-    else -> value.value().toString().replace('\n', ' ').trim().take(60)
+    value.type == VariableType.DICTIONARY -> {
+        val count = value.dictionary?.entries?.size
+        if (count != null) "字典（$count 个键）" else "字典（已设置）"
+    }
+    value.type == VariableType.OBJECT -> "对象实例"
+    value.items != null -> value.items.orEmpty().take(4).joinToString(", ") { it.take(16) }.take(60)
+    else -> value.scalar.take(60).replace('\n', ' ').trim()
 }
 
 /** Request ownership lives outside animated content; outgoing pages never start reads. */
@@ -133,7 +139,8 @@ private data class ReferencePanelSnapshot(val category: String, val candidates: 
                     if (onContinuousInsertChange != null) {
                         Box(
                             Modifier
-                                .clip(RoundedCornerShape(50))
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(16.dp))
                                 .background(if (continuousInsert) MiuixTheme.colorScheme.primaryContainer else MiuixTheme.colorScheme.surfaceContainerHigh)
                                 .clickable { if (acceptsInput()) onContinuousInsertChange(!continuousInsert) }
                                 .padding(horizontal = 10.dp, vertical = 5.dp)

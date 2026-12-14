@@ -121,31 +121,31 @@ internal fun ApplicationSetManagementPage(vm: HukoriViewModel, draftKey: String,
     }) { padding, searching ->
         val needle = if (searching) SearchIndex.fold(query) else ""
         LazyColumn(
-            Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()
+            Modifier.fillMaxSize().imePadding()
                 .testTag(if (searching) "application_set_manager_search_list" else "application_set_manager_browse_list"),
             state = if (searching) searchList else browseList,
-            contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 24.dp + pageBottomInset),
+            contentPadding = searchResultPadding(padding, bottomExtra = 12.dp + pageBottomInset, top = 8.dp),
             verticalArrangement = Arrangement.spacedBy(0.dp),
         ) {
             if (draft == null) {
                 item("loading") {
                     Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
-                        if (error.isBlank()) InfiniteProgressIndicator() else HintText(error, true)
+                        if (error.isBlank()) InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) else HintText(error, true)
                     }
                 }
             } else {
                 item("builtin-heading") { SectionTitle("预设应用集") }
                 items(ApplicationSetCapabilities.builtins.filter { needle.isBlank() || SearchIndex.fold("${it.name} ${it.id}").contains(needle) }, key = { "builtin:${it.id}" }) { set ->
                     val count = builtinCounts[set.id]?.takeIf { catalog.ready && (set.id != ApplicationSetCapabilities.XPOSED || catalog.modulesReady) }
-                    val summaryText = if (count != null) "内置 / 只读 / $count 个应用" else "内置 / 只读"
+                    val summaryText = if (count != null) "预设 / 只读 / $count 个应用" else "预设 / 只读"
                     Card(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp)) {
-                        BasicComponent(
+                        top.yukonga.miuix.kmp.preference.ArrowPreference(
                             title = set.name,
                             summary = summaryText,
                             startAction = {
                                 Box(Modifier.padding(end = 10.dp), contentAlignment = Alignment.Center) {
                                     Icon(
-                                        imageVector = AppSymbols.FolderFill,
+                                        imageVector = builtinApplicationSetIcon(set.id),
                                         contentDescription = null,
                                         tint = MiuixTheme.colorScheme.primary,
                                         modifier = Modifier.size(28.dp),
@@ -155,12 +155,17 @@ internal fun ApplicationSetManagementPage(vm: HukoriViewModel, draftKey: String,
                             endActions = {
                                 MetaText(set.id)
                             },
+                            onClick = { open(Route.BuiltinApplicationSetDetail(set.id)) },
                         )
                     }
                 }
                 item("custom-heading") { SectionTitle("自定义应用集") }
                 val sets = draft.working.sets.filter { needle.isBlank() || SearchIndex.fold("${it.name} ${it.description} ${it.id}").contains(needle) }
-                if (sets.isEmpty()) item("custom-empty") { HintText(if (draft.working.sets.isEmpty()) "暂无自定义应用集" else "没有匹配的应用集") }
+                item("custom-empty") {
+                    HukoriReveal(sets.isEmpty(), scene = HukoriDisclosureScene.DependentField) {
+                        HintText(if (draft.working.sets.isEmpty()) "暂无自定义应用集" else "没有匹配的应用集")
+                    }
+                }
                 items(sets, key = { "custom:${it.id}" }) { set ->
                     Card(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp)) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -262,9 +267,17 @@ internal fun ApplicationSetItemPage(vm: HukoriViewModel, draftKey: String, setId
     val needle = SearchIndex.fold(query)
     val rawShown = rememberApplicationSearch(vm, catalog, needle, active, profile.selected)
     var showSystemApps by rememberSaveable(childKey) { mutableStateOf(false) }
+    var showSelectedOnly by rememberSaveable(childKey) { mutableStateOf(false) }
+    var manualDialogOpen by rememberSaveable(childKey) { mutableStateOf(false) }
+    var manualDraft by rememberSaveable(childKey) { mutableStateOf("") }
     var refreshing by remember { mutableStateOf(false) }
-    val shown = remember(rawShown, showSystemApps, packages, profile.selected) {
-        filterAndSortApplications(rawShown, showSystemApps) { entry ->
+    val shown = remember(rawShown, showSystemApps, showSelectedOnly, packages, profile.selected) {
+        filterAndSortApplications(
+            rawShown,
+            showSystemApps,
+            hasSelection = packages.isNotEmpty(),
+            showSelectedOnly = showSelectedOnly,
+        ) { entry ->
             profile.selectedKey(entry.application.packageName, packages) in packages
         }
     }
@@ -320,6 +333,8 @@ internal fun ApplicationSetItemPage(vm: HukoriViewModel, draftKey: String, setId
                 showSystemApps = showSystemApps,
                 onToggleSystemApps = { showSystemApps = it },
                 enabled = member != null && !busy,
+                showSelectedOnly = showSelectedOnly,
+                onToggleSelectedOnly = { showSelectedOnly = it },
                 onSelectAll = {
                     val current = session?.value ?: return@ApplicationFilterMenu
                     var next: Set<String> = current.workingPackages.toSet()
@@ -341,6 +356,10 @@ internal fun ApplicationSetItemPage(vm: HukoriViewModel, draftKey: String, setId
                         next = profile.toggle(pkg, next, !wasSelected)
                     }
                     updateMember(current.copy(workingPackages = next.toList()))
+                },
+                onManualInput = {
+                    manualDraft = session?.value?.workingPackages.orEmpty().joinToString("\n")
+                    manualDialogOpen = true
                 },
                 onImportPackages = { raw ->
                     val current = session?.value ?: return@ApplicationFilterMenu
@@ -403,23 +422,13 @@ internal fun ApplicationSetItemPage(vm: HukoriViewModel, draftKey: String, setId
             ) {
                 if (member == null) item("loading") {
                     Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) {
-                        if (error.isBlank()) InfiniteProgressIndicator() else HintText(error.ifBlank { directoryError }, true)
+                        if (error.isBlank()) InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) else HintText(error.ifBlank { directoryError }, true)
                     }
                 } else {
                     item("fields") {
                         FormFields(Modifier.formItemGap(6.dp)) {
                             EditorField("应用集名称", name, change = { updateMember(member.copy(workingName = it)) })
                             EditorField("描述", member.workingDescription, multiline = true, change = { updateMember(member.copy(workingDescription = it)) })
-                            EditorField(
-                                "应用包名 / 每行一个",
-                                packages.joinToString("\n"),
-                                multiline = true,
-                                change = { raw ->
-                                    runCatching { ApplicationSetCapabilities.parsePackageDraft(raw) }
-                                        .onSuccess { updateMember(member.copy(workingPackages = it)) }
-                                        .onFailure { error = it.message ?: "应用包名输入无效" }
-                                },
-                            )
                         }
                     }
                     val installed = catalog.rows.byPackage.keys
@@ -460,8 +469,57 @@ internal fun ApplicationSetItemPage(vm: HukoriViewModel, draftKey: String, setId
                             },
                         )
                     }
-                    item("empty") { HukoriReveal(apps != null && shown.isEmpty(), scene = HukoriDisclosureScene.DependentField) { HintText("没有匹配的应用") } }
+                    item("empty") {
+                        HukoriReveal(apps != null && shown.isEmpty(), scene = HukoriDisclosureScene.DependentField) {
+                            HintText(if (showSelectedOnly) "当前没有已选中的应用" else "没有匹配的应用")
+                        }
+                    }
                     item("error") { HukoriReveal((error.isNotBlank() || directoryError.isNotBlank()), scene = HukoriDisclosureScene.ValidationMessage) { HintText(error.ifBlank { directoryError }, true) } }
+                }
+            }
+        }
+        FormOverlayDialog(
+            show = manualDialogOpen && active,
+            title = "手动输入包名",
+            onDismissRequest = { manualDialogOpen = false },
+            scrollHeader = true,
+        ) {
+            FormDialogBody(
+                actions = {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        TextButton(
+                            text = "取消",
+                            onClick = { manualDialogOpen = false },
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(
+                            text = "确定",
+                            onClick = {
+                                val current = session?.value
+                                if (current != null) {
+                                    runCatching { ApplicationSetCapabilities.parsePackageDraft(manualDraft) }
+                                        .onSuccess {
+                                            updateMember(current.copy(workingPackages = it))
+                                            manualDialogOpen = false
+                                        }
+                                        .onFailure { error = it.message ?: "应用包名输入无效" }
+                                } else {
+                                    manualDialogOpen = false
+                                }
+                            },
+                            modifier = Modifier.weight(1f),
+                            colors = ButtonDefaults.textButtonColorsPrimary(),
+                        )
+                    }
+                },
+            ) {
+                FormFields {
+                    EditorField(
+                        "应用包名 / 每行一个",
+                        manualDraft,
+                        multiline = true,
+                        change = { manualDraft = it },
+                    )
                 }
             }
         }
@@ -476,6 +534,128 @@ internal fun ApplicationSetItemPage(vm: HukoriViewModel, draftKey: String, setId
     }
 
 
+}
+
+@Composable
+internal fun BuiltinApplicationSetDetailPage(
+    vm: HukoriViewModel,
+    setId: String,
+    back: () -> Unit,
+) {
+    val builtin = remember(setId) { ApplicationSetCapabilities.builtins.firstOrNull { it.id == setId } }
+    val active by rememberUpdatedState(LocalEntryActive.current && LocalHukoriContentActive.current)
+    var alive by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) { onDispose { alive = false } }
+    fun acceptsInput() = alive && active
+    val scope = rememberCoroutineScope()
+    val profile = rememberPickerProfile(vm)
+    val catalog = rememberProfileCatalog(vm, profile, active, modules = setId == ApplicationSetCapabilities.XPOSED)
+    var query by rememberSaveable(setId) { mutableStateOf("") }
+    var refreshing by remember { mutableStateOf(false) }
+    val needle = SearchIndex.fold(query)
+    val rawEntries = rememberApplicationSearch(vm, catalog, needle, active, profile.selected)
+    val members = remember(rawEntries, setId) {
+        when (setId) {
+            ApplicationSetCapabilities.ALL -> rawEntries
+            ApplicationSetCapabilities.SYSTEM -> rawEntries.filter { it.application.isSystem }
+            ApplicationSetCapabilities.USER -> rawEntries.filter { !it.application.isSystem }
+            ApplicationSetCapabilities.XPOSED -> rawEntries.filter { it.application.isXposedModule }
+            else -> emptyList()
+        }
+    }
+    val browseList = rememberLazyListState()
+    val searchList = rememberLazyListState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+
+    SearchPage(
+        title = builtin?.name ?: setId,
+        query = query,
+        onQueryChange = { if (acceptsInput()) query = it },
+        searchLabel = "搜索应用或包名",
+        back = back,
+        searchScrollOffset = {
+            if (searchList.firstVisibleItemIndex > 0) Float.MAX_VALUE else searchList.firstVisibleItemScrollOffset.toFloat()
+        },
+        actions = {
+            TopBarIconButton(
+                icon = AppSymbols.Copy,
+                contentDescription = "复制全部包名",
+                enabled = active && members.isNotEmpty(),
+                onClick = {
+                    if (!acceptsInput()) return@TopBarIconButton
+                    val text = members.joinToString("\n") { it.application.packageName }
+                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("application_set_packages", text))
+                    vm.notice.value = "已复制 ${members.size} 个包名"
+                },
+            )
+        },
+    ) { padding, searching ->
+        ApplicationRefreshContainer(
+            isRefreshing = refreshing,
+            onRefresh = {
+                if (acceptsInput() && !refreshing) {
+                    refreshing = true
+                    scope.launch {
+                        try { refreshApplicationCatalog(vm, setId == ApplicationSetCapabilities.XPOSED) }
+                        finally { refreshing = false }
+                    }
+                }
+            },
+            topPadding = padding.calculateTopPadding(),
+        ) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize().imePadding(),
+                state = if (searching) searchList else browseList,
+                contentPadding = searchResultPadding(padding, bottomExtra = 12.dp + pageBottomInset, top = 8.dp),
+            ) {
+                item("profile") { PickerProfileChoice(profile, active) }
+                val loadingCatalog = !catalog.ready && catalog.entries.isEmpty()
+                if (loadingCatalog) {
+                    item("loading") {
+                        Box(
+                            modifier = Modifier.fillParentMaxHeight(0.75f).fillMaxWidth(),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp)
+                        }
+                    }
+                } else {
+                    item("count") {
+                        SmallTitle(text = "共 ${members.size} 个应用")
+                    }
+                    items(members, key = { it.application.packageName }) { entry ->
+                        val app = entry.application
+                        Card(Modifier.animateItem().fillMaxWidth().padding(bottom = 12.dp)) {
+                            BasicComponent(
+                                title = app.label,
+                                summary = app.packageName,
+                                startAction = {
+                                    AppIcon(
+                                        packageName = app.packageName,
+                                        size = 40.dp,
+                                        modifier = Modifier.padding(end = 12.dp),
+                                    )
+                                },
+                                enabled = active,
+                                onClick = {
+                                    if (!acceptsInput()) return@BasicComponent
+                                    val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                    cm.setPrimaryClip(android.content.ClipData.newPlainText("package_name", app.packageName))
+                                    vm.notice.value = "已复制包名：${app.packageName}"
+                                },
+                            )
+                        }
+                    }
+                    item("empty") {
+                        HukoriReveal(members.isEmpty(), scene = HukoriDisclosureScene.DependentField) {
+                            HintText(if (needle.isBlank()) "此预设应用集暂无符合条件的应用" else "没有匹配的应用")
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable

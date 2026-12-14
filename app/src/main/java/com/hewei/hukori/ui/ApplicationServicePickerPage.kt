@@ -19,6 +19,7 @@ import com.hewei.hukori.ui.design.*
 import kotlinx.coroutines.*
 import kotlinx.serialization.json.*
 import top.yukonga.miuix.kmp.basic.*
+import top.yukonga.miuix.kmp.preference.CheckboxLocation
 import top.yukonga.miuix.kmp.preference.CheckboxPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 
@@ -54,7 +55,7 @@ private fun pickerValues(node: ScriptNode, packageField: String?) =
     if(draft == null) {
         HukoriPage("选择应用 / 组件", back, fixedTitle = true) { padding ->
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                if(error.isBlank()) InfiniteProgressIndicator() else HintText(error, true)
+                if(error.isBlank()) InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) else HintText(error, true)
             }
         }
         return
@@ -166,9 +167,15 @@ private fun pickerValues(node: ScriptNode, packageField: String?) =
     val needle = SearchIndex.fold(query)
     val rawShown = rememberApplicationSearch(vm, catalog, needle, directoryActive, profile.selected)
     var showSystemApps by rememberSaveable(draft.key) { mutableStateOf(false) }
+    var showSelectedOnly by rememberSaveable(draft.key) { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
-    val shown = remember(rawShown, showSystemApps, selected, app, packagesOnly, profile.selected) {
-        filterAndSortApplications(rawShown, showSystemApps) { entry ->
+    val shown = remember(rawShown, showSystemApps, showSelectedOnly, selected, app, packagesOnly, profile.selected) {
+        filterAndSortApplications(
+            rawShown,
+            showSystemApps,
+            hasSelection = if (packagesOnly) selected.isNotEmpty() else app.isNotBlank(),
+            showSelectedOnly = showSelectedOnly,
+        ) { entry ->
             val pkg = entry.application.packageName
             if (packagesOnly) profile.selectedKey(pkg, selected) in selected else app == pkg
         }
@@ -183,6 +190,8 @@ private fun pickerValues(node: ScriptNode, packageField: String?) =
             showSystemApps = showSystemApps,
             onToggleSystemApps = { showSystemApps = it },
             enabled = accepts(),
+            showSelectedOnly = showSelectedOnly,
+            onToggleSelectedOnly = { showSelectedOnly = it },
             onSelectAll = if (!packagesOnly) null else {
                 {
                     if (accepts() && profile.selected != null) {
@@ -268,19 +277,19 @@ private fun pickerValues(node: ScriptNode, packageField: String?) =
                         HintText(app)
                         Box(Modifier.fillMaxWidth().height(240.dp)) {
                             HukoriFormSwap(candidates == null, animateHeight = false) { loading ->
-                                if (loading) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { InfiniteProgressIndicator() }
+                                if (loading) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) }
                                 else LazyColumn(Modifier.fillMaxSize(), state = candidateList) {
                                     if (candidates.orEmpty().isEmpty()) item { HintText("没有可选组件，可手动填写") }
                                     items(candidates.orEmpty(), key = { it }) { value -> FormPreferences(outlined = false) { PreferenceSurface {
                                         if (single) RadioButtonPreference(title = value, selected = profile.selectedKey(value, selected) in selected, onClick = { if (accepts()) toggle(value, true) })
-                                        else CheckboxPreference(title = value, checked = profile.selectedKey(value, selected) in selected, onCheckedChange = { if (accepts()) toggle(value, it) })
+                                        else CheckboxPreference(title = value, checked = profile.selectedKey(value, selected) in selected, checkboxLocation = CheckboxLocation.End, onCheckedChange = { if (accepts()) toggle(value, it) })
                                     } } }
                                 }
                             }
                         }
                     }
                 } }
-                item("loading") { HukoriReveal(apps == null, scene = HukoriDisclosureScene.DependentField) { Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { InfiniteProgressIndicator() } } }
+                item("loading") { HukoriReveal(apps == null, scene = HukoriDisclosureScene.DependentField) { Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) } } }
                 if (apps != null) {
                     val visibleSelected = shown.count { entry ->
                         val pkg = entry.application.packageName

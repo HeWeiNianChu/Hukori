@@ -1,11 +1,11 @@
 package com.hewei.hukori.model
 
 /** Presentation is independent of runtime shader support. */
-enum class UiAppearance(val label: String) { GLASS("Glass"), ORDINARY("普通") }
+enum class UiAppearance(val label: String) { GLASS("玻璃"), ORDINARY("普通") }
 
 /** A component can follow the application or choose its own presentation. */
 enum class AppearanceOverride(val label: String) {
-    FOLLOW("跟随全局"), GLASS("Glass"), ORDINARY("普通");
+    FOLLOW("跟随全局"), GLASS("玻璃"), ORDINARY("普通");
     fun resolve(global: UiAppearance): UiAppearance = when (this) {
         FOLLOW -> global
         GLASS -> UiAppearance.GLASS
@@ -13,7 +13,7 @@ enum class AppearanceOverride(val label: String) {
     }
 }
 
-enum class MainPagerGesture(val label: String) { CROSS_AXIS("CrossAxis"), NATIVE("Native") }
+enum class MainPagerGesture(val label: String) { CROSS_AXIS("跨轴拦截"), NATIVE("默认") }
 
 /** Null means use the current component's official light/dark recipe verbatim. */
 @kotlinx.serialization.Serializable

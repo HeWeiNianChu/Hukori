@@ -28,17 +28,21 @@ class ShareContentProvider : ContentProvider() {
     private val cleanup = ThreadPoolExecutor(0, 1, 10, TimeUnit.SECONDS, ArrayBlockingQueue(1), { r -> Thread(r,"HukoriShareExpiry") })
     private val authority get() = "${requireNotNull(context).packageName}.share-content"
     private val expiry = Runnable {
-        if (!closed) try { cleanup.execute {
-            synchronized(lock) {
-                if (!closed) {
-                    runCatching { collect(retryFailed = false) }
-                        .onFailure { android.util.Log.e("HukoriShare", "附件到期回收失败", it) }
-                    // An independent attachment still owns its deadline after another cleanup fails.
-                    runCatching { schedule() }
-                        .onFailure { android.util.Log.e("HukoriShare", "附件回收截止安排失败", it) }
+        if (!closed) {
+            val existing = runCatching { File(requireNotNull(context).cacheDir, "hukori-outgoing-shares") }.getOrNull()
+            if (existing != null && (!existing.isDirectory || existing.list().isNullOrEmpty())) return@Runnable
+            try { cleanup.execute {
+                synchronized(lock) {
+                    if (!closed) {
+                        runCatching { collect(retryFailed = false) }
+                            .onFailure { android.util.Log.e("HukoriShare", "附件到期回收失败", it) }
+                        // An independent attachment still owns its deadline after another cleanup fails.
+                        runCatching { schedule() }
+                            .onFailure { android.util.Log.e("HukoriShare", "附件回收截止安排失败", it) }
+                    }
                 }
-            }
-        } } catch (failure: RejectedExecutionException) { if (!closed) throw failure }
+            } } catch (failure: RejectedExecutionException) { if (!closed) throw failure }
+        }
     }
     private fun uri(id: String) = Uri.Builder().scheme("content").authority(authority).appendPath(id).build()
     private fun id(value: Uri): String {

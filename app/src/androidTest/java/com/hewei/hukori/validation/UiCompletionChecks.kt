@@ -1717,14 +1717,23 @@ object UiCompletionChecks {
                         }
                     }
                     SystemClock.sleep(400)
+                    val selectionActions = listOf(
+                        com.hewei.hukori.screenshot.R.id.cancelSelect,
+                        com.hewei.hukori.screenshot.R.id.checkSelect,
+                    )
                     ui {
-                        for(id in listOf(com.hewei.hukori.screenshot.R.id.cancelSelect,com.hewei.hukori.screenshot.R.id.checkSelect,com.hewei.hukori.screenshot.R.id.saveImage)) {
-                            val button=checkNotNull(selection!!.findViewById<View>(id)){"Selection toolbar missing"}
+                        val toolbar = checkNotNull(selection!!.findViewById<android.view.ViewGroup>(com.hewei.hukori.screenshot.R.id.functionLL))
+                        val controls = selectionActions.map { checkNotNull(toolbar.findViewById<View>(it)) }
+                        val actionRow = controls.first().parent as android.view.ViewGroup
+                        check(controls.all { it.parent === actionRow } && actionRow.childCount == controls.size) {
+                            "Selection toolbar actions changed. Review touch and press coverage."
+                        }
+                        for (button in controls) {
                             check(button.isShown && button.width/density>=47.5f && button.height/density>=47.5f){"Undersized selection action: ${button.width} x ${button.height}"}
                             check(!button.contentDescription.isNullOrBlank())
                         }
                     }
-                    for(id in listOf(com.hewei.hukori.screenshot.R.id.cancelSelect,com.hewei.hukori.screenshot.R.id.checkSelect,com.hewei.hukori.screenshot.R.id.saveImage)) {
+                    for(id in selectionActions) {
                         val position=IntArray(2)
                         lateinit var button:View
                         ui {
@@ -2561,22 +2570,27 @@ object UiCompletionChecks {
                                     }
                                     await("Category filter missing $kind/$category") {find("picker_filter_category:$title")!=null}
                                     click("picker_filter_category:$title")
-                                    val tag="picker_select_variable-group:$category"
-                                    await("Variable category missing $kind/$category") {find(tag)?.config?.contains(SemanticsActions.OnClick)==true}
+                                    val op = if (kind == CapabilityKind.CONDITION) "compare" else "names"
+                                    val tag = "picker_select_builtin.variable.$category.$op"
+                                    await("Variable capability missing $kind/$category") {find(tag)?.config?.contains(SemanticsActions.OnClick)==true}
                                     var stale:(()->Boolean)?=null
                                     ui {stale=retainedClick(find(tag)!!);entryActive=false}
                                     runner.waitForIdleSync();SystemClock.sleep(150)
                                     ui {stale!!.invoke()};check(navigated.isEmpty()) {"Covered catalog navigated"}
                                     ui {entryActive=true};runner.waitForIdleSync();SystemClock.sleep(150)
                                     ui {stale!!.invoke();stale!!.invoke()}
-                                    check(navigated==listOf(route.copy(variableScope=category))) {"Category navigation repeated: $navigated"}
+                                    await("Variable capability navigation missing $kind/$category") { navigated.size == 1 }
+                                    runner.waitForIdleSync();SystemClock.sleep(150)
+                                    check(navigated.size == 1 && (navigated.single() as? Route.CapabilityInstance)?.kind == kind) {"Capability navigation repeated: $navigated"}
                                     record("picker-life-$kind-$category",false)
                                     ui {entryActive=false};runner.waitForIdleSync();SystemClock.sleep(150)
                                     ui {entryActive=true};runner.waitForIdleSync();SystemClock.sleep(150)
                                     ui {stale!!.invoke();stale!!.invoke()}
-                                    check(navigated==List(2){route.copy(variableScope=category)}) {"Returning to category did not reopen exactly once"}
+                                    await("Returning to catalog did not reopen $kind/$category") { navigated.size == 2 }
+                                    runner.waitForIdleSync();SystemClock.sleep(150)
+                                    check(navigated.size == 2 && navigated.all { (it as? Route.CapabilityInstance)?.kind == kind }) {"Returning to category did not reopen exactly once"}
                                     ui {displayed=false};await("Picker disposal missing") {"能力目录已退出" in texts()}
-                                    ui {stale!!.invoke()};check(navigated.size==2) {"Disposed category navigated"}
+                                    ui {stale!!.invoke()};SystemClock.sleep(150);check(navigated.size==2) {"Disposed category navigated"}
                                 }
                                 // Exercise disposal before any successful selection as well.
                                 var displayed by mutableStateOf(true)
@@ -2589,9 +2603,11 @@ object UiCompletionChecks {
                                 }
                                 await("Global filter missing") {find("picker_filter_category:全局变量")!=null}
                                 click("picker_filter_category:全局变量")
-                                await("Global category missing") {find("picker_select_variable-group:global")!=null}
+                                val disposedOp = if (kind == CapabilityKind.CONDITION) "compare" else "names"
+                                val disposedTag = "picker_select_builtin.variable.global.$disposedOp"
+                                await("Global capability missing") {find(disposedTag)!=null}
                                 var stale:(()->Boolean)?=null
-                                ui {stale=retainedClick(find("picker_select_variable-group:global")!!)}
+                                ui {stale=retainedClick(find(disposedTag)!!)}
                                 val disposalFrames = drawFrames("picker-life-disposal-$kind", mutate = {
                                     displayed = false
                                 }, probe = {
@@ -3223,13 +3239,13 @@ object UiCompletionChecks {
                     var floatingWrites = 0
                     val floatingList = androidx.compose.foundation.lazy.LazyListState()
                     present("floating-search-state") {
-                        CompositionLocalProvider(LocalPageActive provides floatingActive) {
+                        CompositionLocalProvider(LocalPageActive provides floatingActive, LocalHukoriContentActive provides floatingActive) {
                             HukoriOrdinarySearchOverlay(
                                 expanded = floatingExpanded,
-                                onExpandedChange = { open ->
+                                onDismissRequest = {
                                     if (floatingActive) {
-                                        floatingExpanded = open
-                                        if (!open) floatingQuery = ""
+                                        floatingExpanded = false
+                                        floatingQuery = ""
                                     }
                                 },
                                 query = floatingQuery,
@@ -3240,10 +3256,6 @@ object UiCompletionChecks {
                                     }
                                 },
                                 label = "搜索",
-                                searchScrollOffset = {
-                                    if (floatingList.firstVisibleItemIndex > 0) Float.MAX_VALUE else floatingList.firstVisibleItemScrollOffset.toFloat()
-                                },
-                                enabled = floatingActive,
                             ) { padding ->
                                 androidx.compose.foundation.lazy.LazyColumn(
                                     state = floatingList,
@@ -3257,36 +3269,36 @@ object UiCompletionChecks {
                         }
                     }
                     ui {
-                        check(find("home_search_query") == null) { "Collapsed search exposed an input before its first open" }
+                        check(nodes().none { it.node.config.contains(SemanticsActions.SetText) }) { "Collapsed search exposed an input before its first open" }
                         floatingExpanded = true
                     }
                     await("Floating search first expansion did not settle") {
-                        floatingExpanded && find("home_search_query") != null
+                        floatingExpanded && nodes().count { it.node.config.contains(SemanticsActions.SetText) } == 1
                     }
                     var floatingBounds = androidx.compose.ui.geometry.Rect.Zero
                     ui {
-                        val field = requireNotNull(find("home_search_query"))
+                        val field = searchField()
                         floatingBounds = field.boundsInWindow
                         field.config[SemanticsActions.SetText].action!!.invoke(AnnotatedString("中文Ag"))
                     }
                     await("Floating query did not publish once") { floatingQuery == "中文Ag" && floatingWrites == 1 }
                     ui {
-                        val field = requireNotNull(find("home_search_query"))
+                        val field = searchField()
                         check(abs(field.boundsInWindow.height - floatingBounds.height) < 1f) { "Floating mixed-font height changed" }
                         check(requireNotNull(find("floating_search_results")).config[SemanticsActions.ScrollToIndex].action!!.invoke(20))
                     }
                     await("Floating result scroll missing") { floatingList.firstVisibleItemIndex >= 20 }
                     SystemClock.sleep(500)
                     ui {
-                        check(abs(requireNotNull(find("home_search_query")).boundsInWindow.top - floatingBounds.top) < 1f) {
+                        check(abs(searchField().boundsInWindow.top - floatingBounds.top) < 1f) {
                             "Scrolling results moved the floating search field"
                         }
                     }
                     capture("floating-search-scrolled")
                     clickDescription("清除搜索")
                     await("Floating native clear did not publish once") { floatingQuery.isEmpty() && floatingWrites == 2 }
-                    click("home_search_cancel")
-                    await("Floating search exit did not release input") { !floatingExpanded && find("home_search_query") == null }
+                    clickText("取消")
+                    await("Floating search exit did not release input") { !floatingExpanded && nodes().none { it.node.config.contains(SemanticsActions.SetText) } }
                     report.put(JSONObject().put("id", "floating-search-state").put("theme", theme).put("fontScale", fontScale)
                         .put("status", "official Miuix search overlay open/close, mixed-font height stability, native clear, and header scroll isolation verified"))
                 }
@@ -5681,7 +5693,7 @@ object UiCompletionChecks {
                         "component-icon" to { IconPickerPage(vm,ruleId,{},component=true) },
                         "command-options" to { CommandOptionsPage(vm,ruleId,{}, {}) },
                         "editor-settings" to { EditorSettingsPage({}, {}) }, "shortcut-settings" to { ShortcutSettingsPage({}) },
-                        "logs" to { LogPage(vm,"",{},false,{}) },
+                        "logs" to { LogPage(vm, "", back = {}, openResult = {}) },
                         "result-empty" to { ExecutionResultPage(repo,Route.ExecutionResult("missing"),{}) },
                         "icon-picker" to { IconPickerPage(vm,ruleId,{}) },
                         "action-order" to { ActionOrderPage(vm,ruleId,{}) },
@@ -7665,7 +7677,7 @@ object UiCompletionChecks {
                     }
                     try {
                         ui {repo.executions.records.value=fixtureRecords}
-                        present("logs-populated") {LogPage(vm,ruleId,{},false,{})};record("logs-populated")
+                        present("logs-populated") {LogPage(vm, ruleId, back = {}, openResult = {})};record("logs-populated")
                         for(r in fixtureRecords) {
                             present("result-${r.status}") {ExecutionResultPage(repo,Route.ExecutionResult("",r.id),{})}
                             await("Fixture result missing") {find("execution_result_text")!=null && repo.executions.cachedDetail(r.id)!=null}

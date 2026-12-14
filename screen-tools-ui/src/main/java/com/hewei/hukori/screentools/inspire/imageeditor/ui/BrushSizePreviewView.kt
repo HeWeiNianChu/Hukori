@@ -35,6 +35,7 @@ class BrushSizePreviewView @JvmOverloads constructor(
 
     private var brushSizePx = density * 18f
     private var hollow = false
+    private var surfaceColor = Color.WHITE
 
     fun setBrushPreview(sizePx: Float, color: Int, hollow: Boolean) {
         brushSizePx = sizePx
@@ -45,6 +46,11 @@ class BrushSizePreviewView @JvmOverloads constructor(
 
     fun setOutlineColor(color: Int) {
         outlinePaint.color = color
+        invalidate()
+    }
+
+    fun setSurfaceColor(color: Int) {
+        surfaceColor = color
         invalidate()
     }
 
@@ -73,7 +79,7 @@ class BrushSizePreviewView @JvmOverloads constructor(
         canvas.drawCircle(cx, cy, radius, outlinePaint)
 
         if (showLabel) {
-            labelPaint.color = if (ColorUtils.calculateLuminance(outlinePaint.color) > 0.5) Color.WHITE else Color.DKGRAY
+            labelPaint.color = if (ColorUtils.calculateLuminance(surfaceColor) > 0.5) Color.DKGRAY else Color.WHITE
             val baseline = paddingTop + contentHeight - density * 1.5f
             canvas.drawText(brushSizePx.roundToInt().toString(), cx, baseline, labelPaint)
         }

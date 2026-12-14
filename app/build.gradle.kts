@@ -126,16 +126,62 @@ android {
         checkReleaseBuilds = false
         checkDependencies = false
     }
+    // Strip ~82 unused AppCompat/AndroidX locales from resources.arsc to speed up cold-start
+    // AssetManager loading and reduce APK size while retaining Chinese and English resources.
+    androidResources {
+        localeFilters += setOf("zh", "zh-rCN", "zh-rTW", "zh-rHK", "en")
+    }
     // OCR models are externalized to a future extension package; see docs/ocr-extension-externalization.md.
     packaging.jniLibs.useLegacyPackaging = true
     // Exclude jcodings legacy non-UTF-8 charset transcoders (~1.1 MB APK / ~2.6 MB unpacked) while
     // retaining Unicode CR_*/CaseFold tables required by Sora TextMate UTF-8 regex highlighting.
+    // Raw icon JSON catalogs are compiled into indexed binary icons/*.hki tables in :dialog-ui.
     packaging.resources.excludes += setOf(
         "/META-INF/{AL2.0,LGPL2.1}",
         "META-INF/INDEX.LIST",
         "META-INF/services/javax.script.ScriptEngineFactory",
         "tables/Transcoder_*.bin",
+        "icons/material.json",
+        "icons/tabler.json",
     )
+}
+// Populate mergeReleaseStartupProfile with all wildcard-expanded S (startup) rules from
+// expandReleaseArtProfileWildcards so R8 DEX Startup Layout co-locates all cold-start classes,
+// generated lambdas, and Compose/Miuix/Hukori startup code in classes.dex (keeping HP post-startup
+// rules and cold editors/engines quarantined in classes2.dex).
+afterEvaluate {
+    val expandTask = tasks.findByName("expandReleaseArtProfileWildcards")
+    val startupTask = tasks.findByName("mergeReleaseStartupProfile")
+    if (expandTask != null && startupTask != null) {
+        startupTask.dependsOn(expandTask)
+        startupTask.inputs.files(expandTask.outputs.files)
+        startupTask.doLast {
+            val expanded = expandTask.outputs.files.files.firstOrNull { it.isFile }
+            val merged = startupTask.outputs.files.singleFile
+            if (expanded != null && expanded.isFile) {
+                val startupLines = LinkedHashSet<String>()
+                if (merged.isFile) {
+                    merged.forEachLine { line ->
+                        val s = line.trim()
+                        if (s.isNotEmpty() && !s.startsWith("#") && "*" !in s) startupLines.add(s)
+                    }
+                }
+                expanded.forEachLine { line ->
+                    val s = line.trim()
+                    if (s.isEmpty() || s.startsWith("#") || "*" in s) return@forEachLine
+                    if (s.startsWith("L")) {
+                        startupLines.add(s)
+                    } else {
+                        val lIdx = s.indexOf('L')
+                        if (lIdx > 0 && 'S' in s.substring(0, lIdx)) {
+                            startupLines.add(s)
+                        }
+                    }
+                }
+                merged.writeText(startupLines.joinToString("\n", postfix = "\n"))
+            }
+        }
+    }
 }
 dependencies {
     implementation(project(":core-network"))

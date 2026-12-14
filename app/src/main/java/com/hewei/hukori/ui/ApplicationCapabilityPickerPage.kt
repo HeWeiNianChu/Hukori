@@ -63,17 +63,25 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
     val needle = SearchIndex.fold(query)
     val rawShown = rememberApplicationSearch(vm, catalog, needle, active)
     var showSystemApps by rememberSaveable(edit.key) { mutableStateOf(false) }
+    var showSelectedOnly by rememberSaveable(edit.key) { mutableStateOf(false) }
     var refreshing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val selectedSet = remember(selected) { selected.lines().map(String::trim).filter(String::isNotBlank).toSet() }
-    val shown = remember(rawShown, showSystemApps, selectedSet) {
-        filterAndSortApplications(rawShown, showSystemApps) { it.application.packageName in selectedSet }
+    val shown = remember(rawShown, showSystemApps, showSelectedOnly, selectedSet) {
+        filterAndSortApplications(
+            rawShown,
+            showSystemApps,
+            hasSelection = selectedSet.isNotEmpty(),
+            showSelectedOnly = showSelectedOnly,
+        ) { it.application.packageName in selectedSet }
     }
     SearchPage("选择应用", query, { if (acceptsInput()) query = it }, searchLabel = "搜索应用或包名", stationary = true, back = ::leave, actions = {
         ApplicationFilterMenu(
             showSystemApps = showSystemApps,
             onToggleSystemApps = { showSystemApps = it },
             enabled = acceptsInput(),
+            showSelectedOnly = showSelectedOnly,
+            onToggleSelectedOnly = { showSelectedOnly = it },
             onSelectAll = if (!multiple) null else {
                 {
                     if (acceptsInput()) {
@@ -139,7 +147,7 @@ import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
             LazyColumn(Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(), contentPadding = PaddingValues(12.dp)) {
                 item { FormFields(Modifier.formItemGap(6.dp)) { EditorField(if (multiple) "应用包名（每行一个）" else "应用包名", selected) { if (acceptsInput()) selection.value = it } } }
                 item("loading") { HukoriReveal(apps == null, scene = HukoriDisclosureScene.DependentField) {
-                    Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { InfiniteProgressIndicator() }
+                    Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = androidx.compose.ui.Alignment.Center) { InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) }
                 } }
                 if (apps != null) {
                     val visibleSelected = shown.count { it.application.packageName in selectedSet }

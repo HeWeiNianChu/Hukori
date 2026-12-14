@@ -48,7 +48,8 @@ object DeviceInteractions {
         listOf(
             item(OPEN, "打开链接", "应用", "打开网页、深链、Intent 或 android-app 地址；交给当前用户的系统处理，不代表目标业务已完成。", text("uri", "链接 / Intent 地址", multiline = true)),
             item(WRITE, "写入剪贴板", "剪贴板", "写入文字或本地图片。图片可选择文件，也可填写路径、content URI 或前序图片引用；不下载网络图片。",
-                choice("type", "内容类型", listOf("TEXT", "IMAGE")), text("text", "文字", multiline = true), text("image", "图片路径 / URI / 引用"), text("label", "标签", "应弦")),
+                choice("type", "内容类型", listOf("TEXT", "IMAGE")), text("text", "文字", multiline = true), text("image", "图片路径 / URI / 引用"), text("label", "标签", "应弦"),
+                choice("recordHistory", "记录到全局剪贴板", listOf("FOLLOW_SETTING", "RECORD", "SKIP"))),
             item(READ, "读取剪贴板", "剪贴板", "返回当前剪贴板的文字、图片 URI、MIME 类型和条目。空剪贴板返回明确的空结果；无法读取时报告错误。"),
             item(KEY, "模拟系统按键", "输入", "发送系统按键，支持单击、双击和长按；取消时释放本次按下的键。",
                 choice("key", "按键", keyCodes.keys.toList() + "CUSTOM"), text("keyCode", "Android KeyCode", "4"),
@@ -133,6 +134,7 @@ object DeviceInteractions {
         "DPAD_UP" -> "方向上"; "DPAD_DOWN" -> "方向下"; "DPAD_LEFT" -> "方向左"; "DPAD_RIGHT" -> "方向右"; "DPAD_CENTER" -> "方向确认"; "ENTER" -> "回车"
         "SINGLE" -> "单击"; "DOUBLE" -> "双击"; "LONG" -> "长按"; "ONCE" -> "单次"; "WAVEFORM" -> "波形"
         "CURRENT" -> "当前系统媒体"; "APP" -> "指定应用"; "PLAY" -> "播放"; "PAUSE" -> "暂停"; "PREVIOUS" -> "上一首"; "NEXT" -> "下一首"
+        "FOLLOW_SETTING" -> "跟随全局设置"; "RECORD" -> "记录"; "SKIP" -> "不记录";
         "HAS_CONTENT" -> "有内容"; "EMPTY" -> "为空"; else -> SystemControls.label(key, value)
     }
 }

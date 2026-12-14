@@ -18,7 +18,11 @@ internal class SystemControlService(private val context: Context, loader: ClassL
     private val screenTime: () -> ScreenEventSources?,
     private val applicationSetPackages: (Collection<String>,Int,Int,() -> Unit) -> List<String>,
     private val currentCommand: (String) -> RuleDefinition?, private val directoryProfiles: SystemDirectoryProfiles,
-    private val applicationDirectory: SystemApplicationDirectory) : AutoCloseable {
+    private val applicationDirectory: SystemApplicationDirectory,
+    private val clipboardHistory: SystemClipboardHistoryService,
+    private val inputRuntime: InputRuntime,
+    private val clipboardPanel: (SystemControlPlan, RunToken) -> Any?,
+    private val clipboardRegex: (SystemControlPlan, List<String>, RunToken) -> Set<Int>) : AutoCloseable {
     @Volatile private var barWindows: SystemBarWindows? = null
     private val barEpoch = AtomicLong()
     private val panelUi: NotificationPanelConnection = NotificationPanelConnection {
@@ -60,17 +64,45 @@ internal class SystemControlService(private val context: Context, loader: ClassL
             controllerDispatch(work)
         }
     }
-    private data class ClipboardOwner(val calls: ClipboardCalls, val images: ClipboardImageOwner) : AutoCloseable {
-        override fun close() { images.close(); calls.close() }
+    private class ClipboardOwner(val calls: ClipboardCalls, val images: ClipboardImageOwner) : AutoCloseable {
+        var inFlight = 0
+        var retiring = false
+        override fun close() {
+            var failure: Throwable? = null
+            try { images.close() } catch (error: Throwable) { failure = error }
+            try { calls.close() } catch (error: Throwable) {
+                if (failure == null) failure = error else failure.addSuppressed(error)
+            }
+            failure?.let { throw it }
+        }
     }
     private val clipboards = HashMap<Int, ClipboardOwner>() // Only the clipboard lane mutates this map.
+    private val retiredClipboards = LinkedHashSet<ClipboardOwner>()
+    private val clipboardInFlight = java.util.concurrent.atomic.AtomicInteger()
     private val clipboardRetirement = AtomicBoolean()
     @Volatile private var clipboardRetired = false
+    private fun retireClipboard(owner: ClipboardOwner) {
+        owner.retiring = true
+        retiredClipboards.add(owner)
+        if (owner.inFlight == 0) { owner.close(); retiredClipboards.remove(owner) }
+    }
     private fun clearClipboards() {
         var error: Throwable? = null
-        clipboards.entries.toList().forEach { (selected, owner) -> try { owner.close(); clipboards.remove(selected) }
-            catch(t: Throwable) { if(error == null) error = t else error!!.addSuppressed(t) } }
+        clipboards.entries.toList().forEach { (selected, owner) ->
+            try { retireClipboard(owner); clipboards.remove(selected) }
+            catch (failure: Throwable) { if (error == null) error = failure else error!!.addSuppressed(failure) }
+        }
+        retiredClipboards.toList().filter { it.inFlight == 0 }.forEach { owner ->
+            try { owner.close(); retiredClipboards.remove(owner) }
+            catch (failure: Throwable) { if (error == null) error = failure else error!!.addSuppressed(failure) }
+        }
         error?.let { throw it }
+    }
+    private fun finishClipboardRetirement() {
+        if (closing.get() && clipboards.isEmpty() && retiredClipboards.isEmpty() && clipboardInFlight.get() == 0 && !clipboardRetired) {
+            clipboardRetired = true
+            clipboardLifetime.close()
+        }
     }
     // All system-key plans share the actual injected keyboard, including after a cleanup failure.
     private var keys: KeyControls? = null
@@ -83,6 +115,9 @@ internal class SystemControlService(private val context: Context, loader: ClassL
         override fun awakeSnapshot(user: Int): AwakeSnapshot = awake.snapshot(user)
         override fun bind(domain: ControlDomain, user: Int): SystemControlBinding {
             val selected = user
+            if (domain == ControlDomain.CLIPBOARD_HISTORY) return ClipboardHistoryControls(selected, this@SystemControlService.user,
+                clipboardHistory, applicationSetPackages, { entry, paste, restore, token -> applyClipboard(selected, entry, paste, restore, token) }, clipboardPanel, clipboardRegex,
+                { entry, token -> applyClipboard(selected, entry, false, false, token, onlyIfCurrent = true) })
             if (domain == ControlDomain.NOTIFICATION_HIDE) return object : SystemControlBinding {
                 override fun execute(plan: SystemControlPlan, token: RunToken): Any = hiding.update(selected, plan, token)
                 override fun read(plan: SystemControlPlan, token: RunToken): Any = error("隐藏规则不是条件")
@@ -172,13 +207,13 @@ internal class SystemControlService(private val context: Context, loader: ClassL
                 ControlDomain.DELAY -> DelayControls(context, ::after)
                 ControlDomain.CLIPBOARD -> {
                     var owner = clipboards[selected]
-                    if(owner?.calls?.valid == false) { owner.close(); clipboards.remove(selected); owner = null }
+                    if(owner?.calls?.valid == false) { retireClipboard(owner); clipboards.remove(selected); owner = null }
                     if(owner == null) {
                         val calls = ClipboardCalls(scoped, access, selected)
                         owner = ClipboardOwner(calls, ClipboardImageOwner(scoped, calls) { work -> controller.dispatch(ControlDomain.CLIPBOARD, work) })
                         clipboards[selected] = owner
                     }
-                    ClipboardControls(scoped, owner.calls, owner.images)
+                    ClipboardControls(scoped, owner.calls, owner.images, clipboardHistory, selected)
                 }
                 ControlDomain.LINK -> LinkControls(scoped, selected) { work -> controller.cleanup(ControlDomain.LINK, work) }
                 ControlDomain.KEYS -> {
@@ -264,6 +299,144 @@ internal class SystemControlService(private val context: Context, loader: ClassL
         return try { result.get(5, java.util.concurrent.TimeUnit.SECONDS) }
         catch(t: Throwable) { result.cancel(false); throw t }
     }
+    fun clipboardRequest(selected: Int, request: GlobalClipboardRequest, token: RunToken): GlobalClipboardReply {
+        token.check()
+        if (request.operation == "copy") {
+            val row = token.awaitCompletion(clipboardHistory.submit(selected) { it.get(request.id) ?: error("clipboard_entry_missing") })
+            token.awaitCompletion(applyClipboard(selected, row, false, false, token))
+            return clipboardHistory.request(selected, GlobalClipboardRequest(operation = "stats"))
+        }
+        val reply = clipboardHistory.request(selected, request)
+        if (request.operation != "edit" || reply.entries.isEmpty()) return reply
+        val saved = reply.entries.single()
+        return try {
+            val row = token.awaitCompletion(clipboardHistory.submit(selected) { it.get(saved.id) ?: error("clipboard_entry_missing") })
+            token.awaitCompletion(applyClipboard(selected, row, false, false, token, onlyIfCurrent = true))
+            reply
+        } catch (failure: Throwable) {
+            // The edit has committed. Return that identity so retry cannot create a duplicate.
+            reply.copy(message = "历史已保存，当前系统剪贴板未同步：${failure.message.orEmpty()}")
+        }
+    }
+
+    fun applyClipboard(selected: Int, entry: GlobalClipboardEntry, paste: Boolean, restore: Boolean,
+        token: RunToken, target: InputTargetGuard? = null, copyOnNoFocus: Boolean = false,
+        onlyIfCurrent: Boolean = false): java.util.concurrent.CompletableFuture<Any?> {
+        val result = java.util.concurrent.CompletableFuture<Any?>()
+        try { controller.dispatch(ControlDomain.CLIPBOARD) {
+            var retained: ClipboardOwner? = null
+            var inFlight = false
+            var asynchronous = false
+            var completed: Any? = null
+            var problem: Throwable? = null
+            fun release() {
+                if (inFlight) { inFlight = false; clipboardInFlight.decrementAndGet() }
+                retained?.let { owner ->
+                    retained = null
+                    owner.inFlight--
+                    if (owner.retiring && owner.inFlight == 0) { owner.close(); retiredClipboards.remove(owner) }
+                }
+                finishClipboardRetirement()
+            }
+            try {
+                check(!closing.get() && selected == user()); token.check()
+                if (onlyIfCurrent && (entry.images.isNotEmpty() || !clipboardHistory.mayBeApplied(selected, entry.id))) {
+                    result.complete(mapOf("applied" to false, "pasted" to false))
+                    return@dispatch
+                }
+                // Preserve the existing clipboard in place when only text input is needed.
+                // This keeps its original URI grants and concurrent external copies intact.
+                val preserveClipboard = !onlyIfCurrent && entry.images.isEmpty() && paste && restore && entry.text.isNotEmpty()
+                val active = if (preserveClipboard) null else {
+                    var owner = clipboards[selected]
+                    if (owner?.calls?.valid == false) { retireClipboard(owner); clipboards.remove(selected); owner = null }
+                    if (owner == null) {
+                        val scoped = access.context(context, selected)
+                        val calls = ClipboardCalls(scoped, access, selected)
+                        owner = ClipboardOwner(calls, ClipboardImageOwner(scoped, calls) { work -> controller.dispatch(ControlDomain.CLIPBOARD, work) })
+                        clipboards[selected] = owner
+                    }
+                    owner.also { it.inFlight++; retained = it }
+                }
+                clipboardInFlight.incrementAndGet(); inFlight = true
+                if (onlyIfCurrent) {
+                    val expected = clipboardHistory.appliedToken(selected, entry.id)
+                    if (expected == null) completed = mapOf("applied" to false, "pasted" to false)
+                    else {
+                        val clip = clipboardHistory.toClip(entry)
+                        val writeId = clipboardHistory.markWrite(selected, clip, entry.id)
+                        val replaced = try { clipboardHistory.replaceCurrent(selected, requireNotNull(active).calls, expected, clip, token) }
+                        catch (failure: Throwable) { clipboardHistory.forgetWrite(writeId); throw failure }
+                        if (!replaced) clipboardHistory.forgetWrite(writeId)
+                        completed = mapOf("applied" to replaced, "pasted" to false)
+                    }
+                } else if (entry.images.isNotEmpty()) {
+                    requireNotNull(active).images.writeImages(clipboardHistory.imagePaths(selected, entry), token,
+                        { uris, _ -> clipboardHistory.toClip(entry, uris) },
+                        { clip -> clipboardHistory.markWrite(selected, clip, entry.id) })
+                    completed = mapOf("applied" to true, "pasted" to false, "message" to "已复制图片，可在输入框粘贴")
+                } else {
+                    var clipboardToken: String? = null
+                    if (!preserveClipboard) {
+                        val clip = clipboardHistory.toClip(entry)
+                        val writeId = clipboardHistory.markWrite(selected, clip, entry.id)
+                        // ACTION_PASTE consumes the whole ClipData. Only offer it when
+                        // that is exactly the text requested by this input operation.
+                        clipboardToken = writeId.takeIf {
+                            clip.itemCount == 1 && clip.getItemAt(0).text?.toString() == entry.text &&
+                                clip.getItemAt(0).uri == null && clip.getItemAt(0).intent == null
+                        }
+                        try { requireNotNull(active).calls.write(clip) }
+                        catch (failure: Throwable) { clipboardHistory.forgetWrite(writeId); throw failure }
+                    }
+                    if (!paste || entry.text.isEmpty()) completed = mapOf("applied" to true, "pasted" to false,
+                        "message" to "已写入系统剪贴板，可在输入框粘贴")
+                    else {
+                        val operation = inputRuntime.execute(InputActionSpec(InputActions.TEXT, InputMethod.AUTO,
+                            InputTargetSpec(kind = InputTargetKind.FOCUSED, waitMs = 400), text = entry.text, restoreClipboard = false), token, target, preserveClipboard = preserveClipboard, clipboardToken = clipboardToken)
+                        asynchronous = true
+                        operation.future.whenComplete { _, failure ->
+                            // A cancelled result can precede InputSession.awaitRetired(). The
+                            // clipboard owner and the original task guard remain alive until both finish.
+                            requireNotNull(operation.retirement).whenComplete { _, retiredFailure ->
+                                controller.dispatchTerminal(ControlDomain.CLIPBOARD, result) {
+                                    var completed: Any? = null
+                                    var problem = retiredFailure ?: failure
+                                    try {
+                                        var cause = problem
+                                        while (cause is java.util.concurrent.CompletionException || cause is java.util.concurrent.ExecutionException) {
+                                            cause = cause.cause ?: break
+                                        }
+                                        if (problem == null) completed = mapOf("applied" to true, "pasted" to true)
+                                        else if (copyOnNoFocus && !preserveClipboard && cause is InputTargetUnavailable && !token.cancelled && selected == user()) {
+                                            completed = mapOf("applied" to true, "pasted" to false,
+                                                "message" to "已写入系统剪贴板，可在输入框粘贴")
+                                            problem = null
+                                        }
+                                    } catch (error: Throwable) { problem = error }
+                                    finally {
+                                        try { release() } catch (cleanup: Throwable) {
+                                            if (problem == null) problem = cleanup else problem.addSuppressed(cleanup)
+                                        }
+                                    }
+                                    if (problem == null) result.complete(completed) else result.completeExceptionally(problem)
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (failure: Throwable) { problem = failure }
+            finally {
+                if (!asynchronous) {
+                    try { release() } catch (cleanup: Throwable) {
+                        if (problem == null) problem = cleanup else problem.addSuppressed(cleanup)
+                    }
+                    if (problem == null) result.complete(completed) else result.completeExceptionally(problem)
+                }
+            }
+        } } catch (failure: Throwable) { result.completeExceptionally(failure) }
+        return result
+    }
     fun restoreHiddenOnStart() = controller.dispatch(ControlDomain.NOTIFICATION_HIDE) { hiding.resume(user()) }
     fun attachPanels(host: com.hewei.hukori.ipc.IHukoriPanelHost) = panelUi.attach(host)
     fun detachPanels(host: com.hewei.hukori.ipc.IHukoriPanelHost) = panelUi.detach(host)
@@ -288,7 +461,7 @@ internal class SystemControlService(private val context: Context, loader: ClassL
     fun register(handlers: CapabilityHandlers, host: RuntimeHost, notifications: NotificationRuntime? = null) = SystemControlRuntime.register(handlers, host, controller, notifications)
     fun attachBars(host: IHukoriSystemBarHost, uid: Int, pid: Int) = barUi.attach(host, uid, pid)
     fun detachBars(host: IHukoriSystemBarHost) = barUi.detach(host)
-    fun isIdle() = audioFocus.values.all { it.empty } && !focusRetirement.get() && keys?.idle != false && !keyRetirement.get() && !clipboardRetirement.get() && hiding.idle && !hideRetirement.get() && controller.isIdle && awake.idle && barWindows?.idle != false && barUi.idle && !retirementQueued.get() && !barRetirement.get()
+    fun isIdle() = clipboardInFlight.get() == 0 && audioFocus.values.all { it.empty } && !focusRetirement.get() && keys?.idle != false && !keyRetirement.get() && !clipboardRetirement.get() && hiding.idle && !hideRetirement.get() && controller.isIdle && awake.idle && barWindows?.idle != false && barUi.idle && !retirementQueued.get() && !barRetirement.get()
     fun reset() {
         barEpoch.incrementAndGet(); barWindows?.invalidate()
         val next = awake.invalidate()
@@ -329,7 +502,7 @@ internal class SystemControlService(private val context: Context, loader: ClassL
         }
         if (!clipboardRetired && clipboardRetirement.compareAndSet(false, true)) {
             try { controller.dispatch(ControlDomain.CLIPBOARD) {
-                try { clearClipboards(); clipboardRetired = true; clipboardLifetime.close() }
+                try { clearClipboards(); finishClipboardRetirement() }
                 finally { clipboardRetirement.set(false) }
             } } catch(failure: Throwable) { clipboardRetirement.set(false); record(failure) }
         }

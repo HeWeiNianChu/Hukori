@@ -471,8 +471,8 @@ class ScriptEditorActivity : com.hewei.hukori.ImmersiveActivity() {
                                 if (localNames.isNotEmpty()) {
                                     MetaText("局部变量")
                                     localNames.forEach { name ->
-                                        val insertText = if (node.language == Language.SHELL) "localVarOf\$$name" else name
-                                        BasicComponent(title = name, summary = "localVarOf\$$name", modifier = Modifier.formPreferenceInteraction(), onClick = { insertCode(insertText) })
+                                        val insertText = "localVarOf\$$name"
+                                        BasicComponent(title = name, summary = insertText, modifier = Modifier.formPreferenceInteraction(), onClick = { insertCode(insertText) })
                                     }
                                 }
                                 if (filteredCtx.isEmpty() && filteredGlobals.isEmpty() && paramNames.isEmpty() && localNames.isEmpty()) {

@@ -74,7 +74,7 @@ import top.yukonga.miuix.kmp.preference.RadioButtonPreference
     }) { padding, searching ->
         LazyColumn(Modifier.fillMaxSize().testTag("saved_wifi_list").padding(if (searching) PaddingValues(0.dp) else padding).consumeWindowInsets(padding).imePadding(), state = if (searching) searchList else browseList, contentPadding = if (searching) searchResultPadding(padding) else PaddingValues(12.dp)) {
             item("loading") { HukoriReveal(networks == null, scene = HukoriDisclosureScene.DependentField) {
-                Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { InfiniteProgressIndicator() }
+                Box(Modifier.fillMaxWidth().height(180.dp), contentAlignment = Alignment.Center) { InfiniteProgressIndicator(size = 26.dp, strokeWidth = 2.4.dp) }
             } }
             items(shown, key = { it.networkId }) { network ->
                 FormPreferences(Modifier.animateItem(), outlined = false) { PreferenceSurface {

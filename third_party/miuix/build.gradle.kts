@@ -8,7 +8,7 @@ plugins {
 }
 subprojects {
     group = "top.yukonga.miuix.kmp"
-    version = "0.9.5-rc05-16612b4c"
+    version = "0.9.5-rc06-5c732e11"
     if (project.name in setOf("legacy-icons", "legacy-glass-icons")) {
         group = "com.hewei.hukori.artwork"
         version = "bc1024d7"

@@ -18,7 +18,8 @@ import java.util.concurrent.atomic.AtomicLong
 internal class DeviceEventSources(private val loader: ClassLoader,
     private val user: () -> Int, private val revision: () -> Long,
     private val emit: (String, Int, Map<String, JsonElement>, Boolean, Long, Long) -> Unit,
-    private val problem: (String, String?) -> Unit, private val waitStates: WaitStateBus? = null) : AutoCloseable {
+    private val problem: (String, String?) -> Unit, private val waitStates: WaitStateBus? = null,
+    private val history: SystemClipboardHistoryService? = null) : AutoCloseable {
     private val methods = SystemSourceMethods(loader)
     companion object {
         fun dependencies(id: String): Set<String> = when (id) {
@@ -27,7 +28,8 @@ internal class DeviceEventSources(private val loader: ClassLoader,
         }
     }
     @Volatile private var selected = emptySet<String>()
-    private class Worker {
+    private class Worker(report: (Throwable) -> Unit) {
+        val clipboard = ClipboardTriggerDispatch(report)
         val queue = OccurrenceQueue<() -> Unit>(256) { it() }
         val budget = SnapshotBudget(4_194_304)
         var closing = false
@@ -37,12 +39,13 @@ internal class DeviceEventSources(private val loader: ClassLoader,
     private val received = AtomicLong(); private val stale = AtomicLong(); private val overflow = AtomicLong(); private val failed = AtomicLong()
     fun diagnostics() = mapOf("设备采集已接收" to received.get(), "过期设备采集" to stale.get(), "设备采集队列溢出" to overflow.get(), "设备采集失败" to failed.get())
     fun configure(providers: Set<String>) {
-        worker?.takeIf { it.closing }?.let { check(it.queue.awaitClosed(1)) { "设备采集线程尚未退出" }; worker = null }
+        worker?.takeIf { it.closing }?.let { check(it.queue.awaitClosed(1) && it.clipboard.awaitClosed(1)) { "设备采集线程尚未退出" }; worker = null }
         val next = providers.intersect(D.ids)
-        if (selected == next) return
-        scope.select(next); selected = next
-        if ((next - D.BOOT).isNotEmpty() && worker == null) worker = Worker()
-        if ((next - D.BOOT).isEmpty()) closeQueue()
+        if (selected != next) { scope.select(next); selected = next }
+        if (((next - D.BOOT).isNotEmpty() || history?.capturing() == true) && worker == null) worker = Worker { error ->
+            failed.incrementAndGet(); problem(D.CLIPBOARD, "剪贴板事件派发失败：${error.javaClass.simpleName}")
+        }
+        if ((next - D.BOOT).isEmpty() && history?.capturing() != true) closeQueue()
     }
     private fun stamp(sourceUser: Int = user()) = scope.capture().copy(user = sourceUser)
     private fun submit(stamp: SourceEventScope.Stamp, characters: Int = 0, action: () -> List<DeviceObservations.Event>) {
@@ -168,7 +171,7 @@ internal class DeviceEventSources(private val loader: ClassLoader,
             if (value == null) return null
             check(value is String || value is SpannedString || value is SpannableString) { "不支持的剪贴板文本类型" }
             characters += value.length
-            check(characters <= 1_048_576) { "剪贴板内容过大，无法完整比较" }
+            check(characters <= com.hewei.hukori.model.GlobalClipboardLimits.CAPTURE_BYTES / 2) { "剪贴板内容过大，无法完整比较" }
             return value.toString()
         }
         val description = data.description
@@ -176,12 +179,12 @@ internal class DeviceEventSources(private val loader: ClassLoader,
         val mime = (0 until description.mimeTypeCount).map { requireNotNull(text(description.getMimeType(it))) }.distinct().sorted()
         val items = (0 until data.itemCount).map { index ->
             val item = data.getItemAt(index)
-            DeviceObservations.ClipItem(text(item.text), text(item.htmlText), text(item.uri?.toString()), text(item.intent?.toUri(Intent.URI_INTENT_SCHEME)))
+            DeviceObservations.ClipItem(text(item.text), text(item.htmlText), text(item.uri?.toString()), text(item.intent?.let { ClipboardHistoryCapture.boundedIntent(it, minOf(8192, com.hewei.hukori.model.GlobalClipboardLimits.CAPTURE_BYTES / 2 - characters)) }))
         }
         return DeviceObservations.Clip(mime, items)
     }
-    private data class ClipCapture(val stamp: SourceEventScope.Stamp, val old: DeviceObservations.Clip?)
-    private data class ClipOrigin(val service: Any?, val uid: Int, val packageName: String?, val previous: ClipOrigin?)
+    private data class ClipCapture(val stamp: SourceEventScope.Stamp, val old: DeviceObservations.Clip?, val trigger: Boolean)
+    private data class ClipOrigin(val service: Any?, val binder: Any?, val uid: Int, val packageName: String?, val previous: ClipOrigin?)
     private fun clipboard(handles: MutableList<AutoCloseable>, add: (Method, SystemEventSources.Observer) -> AutoCloseable) {
         val name = "com.android.server.clipboard.ClipboardService"
         fun exists(contract: com.hewei.hukori.discovery.SystemMethodDescriptor) =
@@ -205,7 +208,7 @@ internal class DeviceEventSources(private val loader: ClassLoader,
             fun restore(state: Any?) { if (state is ClipOrigin) { if (state.previous == null) origins.remove() else origins.set(state.previous) } }
             handles += add(entry, object : SystemEventSources.Observer {
                 override fun before(receiver: Any?, args: Array<Any?>): Any {
-                    val captured = ClipOrigin(service.get(receiver), android.os.Binder.getCallingUid(), (args[1] as? String)?.take(257), origins.get())
+                    val captured = ClipOrigin(service.get(receiver), receiver, android.os.Binder.getCallingUid(), (args[1] as? String)?.take(257), origins.get())
                     origins.set(captured); return captured
                 }
                 override fun after(receiver: Any?, args: Array<Any?>, state: Any?, result: Any?, error: Throwable?) = restore(state)
@@ -213,19 +216,58 @@ internal class DeviceEventSources(private val loader: ClassLoader,
             })
         }
         val deviceId = try { SystemSourceMethods.field(cls, "deviceId", "int") } catch (_: NoSuchFieldException) { null }
+        val commitAccess = history?.let {
+            ClipboardCommitAccess { clipboard -> primary.get(clipboard) as? ClipData }.also { access ->
+                handles += it.attachCommitAccess(access)
+            }
+        }
+        val monitor = try { SystemSourceMethods.field(target.declaringClass, "mLock", "java.lang.Object") }
+            catch (_: NoSuchFieldException) { null }
         handles += add(target, object : SystemEventSources.Observer {
             override fun before(receiver: Any?, args: Array<Any?>): Any? {
                 val clipboard = args[0]
                 val sourceUser = userId.getInt(clipboard)
                 if (sourceUser != user() || deviceId?.getInt(clipboard)?.let { it != 0 } == true) return null
-                return ClipCapture(stamp(sourceUser), clip(primary.get(clipboard) as? ClipData))
+                if (commitAccess != null && receiver != null && clipboard != null) {
+                    val lock = monitor?.get(receiver) ?: origins.get()?.takeIf { it.service === receiver }?.binder
+                    if (lock != null) commitAccess.observe(sourceUser, receiver, clipboard, lock)
+                }
+                val trigger = D.CLIPBOARD in selected
+                val old = if (trigger) runCatching { clip(primary.get(clipboard) as? ClipData) } else Result.success(null)
+                if (old.isFailure) failed.incrementAndGet()
+                return ClipCapture(stamp(sourceUser), old.getOrNull(), trigger && old.isSuccess)
             }
             override fun after(receiver: Any?, args: Array<Any?>, state: Any?, result: Any?, error: Throwable?) {
                 if (error != null || state !is ClipCapture) return
-                val next = clip(primary.get(args[0]) as? ClipData)
+                val data = primary.get(args[0]) as? ClipData
+                val next = if (state.trigger) runCatching { clip(data) } else Result.success(null)
+                // Read authentication independently: an oversized body must not defeat self-write suppression.
+                val writeToken = ClipboardHistoryCapture.token(data)
+                val sensitive = ClipboardHistoryCapture.sensitive(data)
+                val captured = if (history != null) runCatching { ClipboardHistoryCapture.snapshot(data) }
+                    .getOrElse { history.droppedCaptures.incrementAndGet(); null } else null
                 val sourcePackage = if (source != null) source.get(args[0]) as? String
                     else origins.get()?.takeIf { it.service === receiver && it.uid == args[2] }?.packageName
-                submit(state.stamp, (state.old?.characters ?: 0) + (next?.characters ?: 0)) { listOfNotNull(DeviceObservations.clipboard(state.old, next, sourcePackage)) }
+                val capturedResult = history?.captured(state.stamp.user, captured, sourcePackage.orEmpty(), writeToken, sensitive, args[2] as Int)
+                if (state.trigger && next.isSuccess) {
+                    val current = next.getOrNull()
+                    val work = worker ?: return
+                    val characters = (state.old?.characters ?: 0) + (current?.characters ?: 0)
+                    // Metadata gets a single deadline on its own event lane. A stalled media
+                    // provider cannot delay the existing clipboard event indefinitely or reorder it.
+                    if (work.clipboard.offer(characters * 2, capturedResult?.event.orEmpty(), capturedResult?.completion) { values ->
+                        if (scope.owns(state.stamp, D.CLIPBOARD)) {
+                            DeviceObservations.clipboard(state.old, current, sourcePackage)?.let { event ->
+                                emit(event.provider, state.stamp.user, event.values + values, event.truncated,
+                                    state.stamp.nanos, state.stamp.revision)
+                            }
+                        } else stale.incrementAndGet()
+                    }) received.incrementAndGet()
+                    else {
+                        overflow.incrementAndGet()
+                        problem(D.CLIPBOARD, "剪贴板事件队列已满；有事件未送达")
+                    }
+                } else if (next.isFailure) failed.incrementAndGet()
             }
         })
     }
@@ -306,8 +348,8 @@ internal class DeviceEventSources(private val loader: ClassLoader,
     }
     private fun closeQueue() {
         val work = worker ?: return
-        work.closing = true; work.queue.close()
-        check(work.queue.awaitClosed(2000)) { "设备采集线程尚未退出" }; worker = null
+        work.closing = true; work.queue.close(); work.clipboard.close()
+        check(work.queue.awaitClosed(2000) && work.clipboard.awaitClosed(2000)) { "设备采集线程尚未退出" }; worker = null
     }
     override fun close() { selected = emptySet(); scope.invalidate(); closeQueue() }
 }

@@ -43,7 +43,13 @@ import top.yukonga.miuix.kmp.preference.*
 import top.yukonga.miuix.kmp.squircle.squircleSurface
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
-@Composable internal fun ExecutionResultPage(repo: Repository, route: Route.ExecutionResult, back: () -> Unit, locate: (StepRecord) -> Unit = {}) {
+@Composable internal fun ExecutionResultPage(
+    repo: Repository,
+    route: Route.ExecutionResult,
+    back: () -> Unit,
+    notify: (String) -> Unit = { repo.executions.notice.value = it },
+    locate: (StepRecord) -> Unit = {},
+) {
     val requests by repo.executions.submissions.collectAsStateWithLifecycle()
     val records by repo.executions.records.collectAsStateWithLifecycle()
     val running by repo.executions.running.collectAsStateWithLifecycle()
@@ -97,9 +103,14 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
     }
     val document = remember(sections) { ResultDocument(sections) }
     val errorBlocks = remember(document) { document.blocks.filter { it.kind == "error" } }
-    LaunchedEffect(document.text, stepSelection, id) {
+    LaunchedEffect(document.text, document.blocks, stepSelection, id) {
         if (document.text.isNotEmpty() || (!loading && detail != null) || selectedStep != null) {
-            viewer.accept(document.text, complete = detail != null, force = selectedStep != null || viewer.text != document.text && !viewer.selecting)
+            viewer.accept(
+                document.text,
+                complete = detail != null,
+                force = selectedStep != null || (viewer.text != document.text && !viewer.selecting),
+                documentBlocks = document.blocks,
+            )
         }
     }
     val stepNames = remember(loadedRule, visibleSteps) {
@@ -114,12 +125,12 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
         val copied = runCatching {
             (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("运行结果", value))
         }
-        repo.executions.notice.value = if (copied.isSuccess) "已复制" else "复制失败，请选择较短的文本后重试"
+        notify(if (copied.isSuccess) "已复制" else "复制失败，请选择较短的文本后重试")
     }
     fun rerun() {
         val targetRule = loadedRule
         if (ruleId.isBlank() && targetRule == null) {
-            repo.executions.notice.value = "无法找到原指令，无法重新运行"
+            notify("无法找到原指令，无法重新运行")
             return
         }
         val nextReqId = repo.executions.submitEditor(ruleId.ifBlank { targetRule!!.id }) {
@@ -131,6 +142,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
         stepSelection = 0
         detail = null
         failure = ""
+        viewer.reset()
     }
     val isRunning = record?.status == RunStatus.RUNNING || (request != null && request.executionId == null && request.error == null)
     val effectiveStatus = when {
@@ -274,11 +286,7 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
                                 selectedIndex = stepSelection.coerceIn(stepItems.indices),
                                 onSelectedIndexChange = { nextIndex ->
                                     stepSelection = nextIndex
-                                    if (nextIndex == 0) viewer.requestScrollToLine(0)
-                                    else {
-                                        val chosen = visibleSteps.getOrNull(nextIndex - 1)
-                                        chosen?.nodeId?.let { nodeId -> document.startLineForNode(nodeId)?.let(viewer::requestScrollToLine) }
-                                    }
+                                    viewer.requestScrollToLine(0)
                                 },
                             )
                         }

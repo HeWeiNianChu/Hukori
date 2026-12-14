@@ -6,6 +6,7 @@ import androidx.compose.animation.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.staggeredgrid.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,8 +50,68 @@ import io.github.libxposed.service.HookedTarget
     Icon(icon, null, Modifier.padding(end = 14.dp).size(28.dp), tint = tint)
 }
 
-@Composable internal fun SettingsPage(vm: HukoriViewModel,open: (Route)->Unit) {
-    PageList("设置") {
+@Composable internal fun SettingsPage(vm: HukoriViewModel, open: (Route) -> Unit, reselectSignal: Int = 0) {
+    val listState = rememberLazyListState()
+    val state by vm.state.collectAsState()
+    val connection by vm.repo.connection.collectAsState()
+    val running by vm.executions.running.collectAsState()
+    val records by vm.records.collectAsState()
+    val clearedIds by vm.clearedRecordIds.collectAsState()
+    val clearedCutoffs by vm.clearedLogCutoffs.collectAsState()
+    val downloadListing by vm.downloads.state.collectAsState()
+    val pendingForgetDownloads by vm.pendingForgetDownloadIds.collectAsState()
+    LaunchedEffect(reselectSignal) {
+        if (reselectSignal > 0) listState.animateScrollToItem(0)
+    }
+    val hookSummary = when {
+        state.errors.isNotEmpty() -> "${state.errors.size} 项异常 / 点击查看详情"
+        state.connected && state.systemUiConnected -> "Hook 已就绪 / ${state.hooks} 项已注册"
+        state.connected -> "部分连接（SystemUI 未就绪） / ${state.hooks} 项"
+        else -> "未连接 / 点击查看激活指引"
+    }
+    val hookIconTint = when {
+        state.errors.isNotEmpty() -> MiuixTheme.colorScheme.error
+        state.connected -> MiuixTheme.colorScheme.primary
+        else -> MiuixTheme.colorScheme.onSurface
+    }
+    val visibleRecords = remember(records, clearedIds, clearedCutoffs) {
+        val globalCutoff = clearedCutoffs[""] ?: 0L
+        records.filter { rec ->
+            rec.id !in clearedIds && (rec.status == RunStatus.RUNNING || rec.startedAt > maxOf(globalCutoff, clearedCutoffs[rec.ruleId] ?: 0L))
+        }
+    }
+    val failedRecords = remember(visibleRecords) {
+        visibleRecords.count { it.status == RunStatus.FAILED || it.status == RunStatus.TIMED_OUT || it.status == RunStatus.UNAVAILABLE }
+    }
+    val logSummary = when {
+        running.isNotEmpty() -> "${running.size} 条运行中 / 共 ${visibleRecords.size} 条记录"
+        failedRecords > 0 -> "$failedRecords 条失败或超时 / 共 ${visibleRecords.size} 条记录"
+        visibleRecords.isNotEmpty() -> "共 ${visibleRecords.size} 条执行记录"
+        else -> "执行结果、日志与错误"
+    }
+    val storageSummary = when (connection) {
+        com.hewei.hukori.data.StoreConnectionState.CONNECTED -> "已连接系统存储 / 备份与数据管理"
+        com.hewei.hukori.data.StoreConnectionState.CONNECTING -> "正在连接系统存储…"
+        com.hewei.hukori.data.StoreConnectionState.READ_ONLY_RECOVERY -> "只读恢复模式 / 备份与数据管理"
+        com.hewei.hukori.data.StoreConnectionState.SELECTION_REQUIRED -> "等待选择存储引擎"
+        com.hewei.hukori.data.StoreConnectionState.INCOMPATIBLE -> "系统存储版本不兼容"
+        com.hewei.hukori.data.StoreConnectionState.READ_ONLY_CACHE -> "离线只读缓存 / 连接、备份与数据管理"
+    }
+    val visibleDownloads = remember(downloadListing.tasks, pendingForgetDownloads) {
+        if (pendingForgetDownloads.isEmpty()) downloadListing.tasks else downloadListing.tasks.filterNot { it.id in pendingForgetDownloads }
+    }
+    val activeDownloads = remember(visibleDownloads) { visibleDownloads.count { !it.state.terminal } }
+    val downloadSummary = when {
+        activeDownloads > 0 -> "$activeDownloads 个下载中 / 共 ${visibleDownloads.size} 个任务"
+        visibleDownloads.isNotEmpty() -> "共 ${visibleDownloads.size} 个下载记录"
+        else -> "任务进度 / 暂停 / 恢复 / 取消"
+    }
+    val clipboard = rememberClipboardHistory(vm, statsOnly = true)
+    val clipboardSummary = clipboard?.reply?.let { value ->
+        "共 ${value.totalCount} 条 / ${value.pinnedCount} 条置顶 / " +
+            if (value.settings.autoCapture) "后台采集已开启" else "后台采集已关闭"
+    } ?: "系统运行服务尚未连接"
+    PageList("设置", listState = listState) {
         sectionTitle("界面与编辑")
         item { FormPreferences {
             ArrowPreference(title = "主题设置",summary = "浅色 / 深色预览、Monet 强调色与玻璃底栏",
@@ -60,12 +121,12 @@ import io.github.libxposed.service.HookedTarget
         } }
         sectionTitle("运行与 Hook")
         item { FormPreferences {
-            ArrowPreference(title = "Hook 管理",summary = "连接状态、运行概况与模块重载",
-                startAction = { SettingsLeadingIcon(AppSymbols.Layers) },onClick = { open(Route.Hook) })
+            ArrowPreference(title = "Hook 管理",summary = hookSummary,
+                startAction = { SettingsLeadingIcon(AppSymbols.Layers, tint = hookIconTint) },onClick = { open(Route.Hook) })
             ArrowPreference(title = "脚本执行环境",summary = "JavaScript / MVEL / Shell",
                 startAction = { SettingsLeadingIcon(AppSymbols.Processor) },onClick = { open(Route.Engines) })
-            ArrowPreference(title = "运行记录",summary = "执行结果、日志与错误",
-                startAction = { SettingsLeadingIcon(AppSymbols.Log) },onClick = { open(Route.Logs()) })
+            ArrowPreference(title = "运行记录",summary = logSummary,
+                startAction = { SettingsLeadingIcon(AppSymbols.Log, tint = if (failedRecords > 0) MiuixTheme.colorScheme.error else MiuixTheme.colorScheme.onSurface) },onClick = { open(Route.Logs()) })
         } }
         sectionTitle("组件与数据")
         item { FormPreferences {
@@ -79,14 +140,16 @@ import io.github.libxposed.service.HookedTarget
                 startAction = { SettingsLeadingIcon(AppSymbols.Gesture) },onClick = { open(Route.Gestures) })
             ArrowPreference(title = "上下文菜单",summary = "自定义项目、全局顺序与应用覆盖",
                 startAction = { SettingsLeadingIcon(AppSymbols.Menu) },onClick = { open(Route.ContextMenus()) })
-            ArrowPreference(title = "全局剪贴板",summary = "本次会话复制的动作、条件与触发器",
+            ArrowPreference(title = "全局剪贴板", summary = clipboardSummary,
+                startAction = { SettingsLeadingIcon(AppSymbols.Paste) }, onClick = { open(Route.GlobalClipboard) })
+            ArrowPreference(title = "指令节点剪贴板",summary = "本次会话复制的动作、条件与触发器",
                 startAction = { SettingsLeadingIcon(AppSymbols.Paste) },onClick = { open(Route.Clipboard()) })
         } }
         sectionTitle("存储与系统")
         item { FormPreferences {
-            ArrowPreference(title = "系统存储",summary = "连接、备份与数据管理",
+            ArrowPreference(title = "系统存储",summary = storageSummary,
                 startAction = { SettingsLeadingIcon(AppSymbols.Backup) },onClick = { open(Route.Storage) })
-            ArrowPreference(title = "下载管理",summary = "任务进度 / 暂停 / 恢复 / 取消",
+            ArrowPreference(title = "下载管理",summary = downloadSummary,
                 startAction = { SettingsLeadingIcon(AppSymbols.Download) },onClick = { open(Route.Downloads) })
             ArrowPreference(title = "通知隐藏管理",summary = "查看隐藏规则 / 恢复通知显示",
                 startAction = { SettingsLeadingIcon(AppSymbols.Hide) },onClick = { open(Route.NotificationHiding) })
@@ -95,7 +158,7 @@ import io.github.libxposed.service.HookedTarget
         item { FormPreferences {
             ArrowPreference(title = "添加示例指令",summary = "体验指令与编辑；自动指令保持停用",
                 startAction = { SettingsLeadingIcon(AppSymbols.Play) },
-                onClick = { vm.work { vm.repo.installPreviewSamples(); vm.notice.value = "已添加示例指令" } })
+                onClick = { vm.work { vm.repo.installPreviewSamples(); vm.postNotice("已添加示例指令") } })
             BasicComponent(title = "应弦 Hukori",summary = "有所触动，自有响应。",
                 startAction = { SettingsLeadingIcon(AppSymbols.Info) })
             BasicComponent(title = "版本",summary = BuildConfig.VERSION_NAME,
@@ -557,7 +620,7 @@ import io.github.libxposed.service.HookedTarget
         sectionTitle("SU 配置")
         item { FormBlocks {
             if (!value.shellEnabled) {
-                HintText("已关闭 Shell 开关，开启后可修改并测试 SU 启动命令。")
+                HintText(if (hasUnsavedSu) "已关闭 Shell 开关，开启后可测试 SU 启动命令；已修改的命令仍可直接保存。" else "已关闭 Shell 开关，开启后可修改并测试 SU 启动命令。")
             }
             com.hewei.hukori.ui.design.HukoriLabelledInputLayout(label = "启动命令", modifier = Modifier.fillMaxWidth()) { geometry ->
                 HukoriTextField(
@@ -615,7 +678,7 @@ import io.github.libxposed.service.HookedTarget
             Button(onClick = { saving = true; vm.work {
                 try { vm.repo.updateRuntime(vm.repo.snapshot.value.runtime.copy(customSu = su.trim())); vm.postNotice("SU 配置已保存") }
                 finally { withContext(Dispatchers.Main) { saving = false } }
-            } },enabled = value.shellEnabled && !saving && su.isNotBlank() && hasUnsavedSu,modifier = Modifier.fillMaxWidth(),colors = ButtonDefaults.buttonColorsPrimary()) {
+            } },enabled = !saving && su.isNotBlank() && hasUnsavedSu,modifier = Modifier.fillMaxWidth(),colors = ButtonDefaults.buttonColorsPrimary()) {
                 Text("保存 SU 配置", color = MiuixTheme.colorScheme.onPrimary)
             }
         } }
@@ -652,7 +715,7 @@ import io.github.libxposed.service.HookedTarget
             }catch(e:CancellationException){throw e}catch(e:Exception){if(acceptsInput()){error=e.message ?: "保存失败";action.finish()}}finally{saving=false}}}},modifier=Modifier.weight(1f),enabled=!saving && !action.pending,primary=true)
         }}) {
             EditorField("名称",name){name=it}
-            CapabilityChoice("类型",kind.name,VariableKind.entries.map{it.name},{VariableKind.valueOf(it).label}){
+            CapabilityChoice("类型",kind.name,VariableKind.entries.map{it.name},{variableKindDisplayName(VariableKind.valueOf(it))}){
                 kind=VariableKind.valueOf(it)
                 when {
                     kind == VariableKind.DICTIONARY && value.isBlank() -> value = "{}"
@@ -720,6 +783,7 @@ private enum class LogStatusFilter(val label: String) {
 ) {
     val records by vm.records.collectAsState()
     val clearedIds by vm.clearedRecordIds.collectAsState()
+    val clearedCutoffs by vm.clearedLogCutoffs.collectAsState()
     val formatter = remember { SimpleDateFormat("MM-dd HH:mm:ss",Locale.getDefault()) }
     var query by rememberSaveable(id) { mutableStateOf("") }
     var statusFilter by rememberSaveable(id) { mutableStateOf(LogStatusFilter.ALL.name) }
@@ -730,8 +794,13 @@ private enum class LogStatusFilter(val label: String) {
         ruleDetail = withContext(Dispatchers.IO) { runCatching { vm.repo.getRule(id) }.getOrNull() }
     }
     val selectedFilter = remember(statusFilter) { runCatching { LogStatusFilter.valueOf(statusFilter) }.getOrDefault(LogStatusFilter.ALL) }
-    val scopedRecords = remember(records, clearedIds, id) {
-        records.filter { it.id !in clearedIds && (id.isBlank() || it.ruleId == id) }
+    val scopedRecords = remember(records, clearedIds, clearedCutoffs, id) {
+        val globalCutoff = clearedCutoffs[""] ?: 0L
+        records.filter { rec ->
+            val scopeMatches = id.isBlank() || rec.ruleId == id
+            val cutoff = maxOf(globalCutoff, clearedCutoffs[rec.ruleId] ?: 0L)
+            scopeMatches && rec.id !in clearedIds && (rec.status == RunStatus.RUNNING || rec.startedAt > cutoff)
+        }
     }
     val ruleTitle = remember(id, ruleDetail, scopedRecords, actionsOnly) {
         if (id.isBlank()) {
@@ -772,35 +841,35 @@ private enum class LogStatusFilter(val label: String) {
                 summary = "将清除当前列表中已结束的运行记录（正在执行的任务会保留）。",
                 dismiss = { confirmClear = false },
             ) {
-                val idsToClear = scopedRecords.filter { it.status != RunStatus.RUNNING }.map { it.id }.toSet()
-                vm.clearedRecordIds.value = vm.clearedRecordIds.value + idsToClear
+                val clearable = scopedRecords.filter { it.status != RunStatus.RUNNING }
+                val idsToClear = clearable.map { it.id }.toSet()
+                val cutoff = maxOf(System.currentTimeMillis(), clearable.maxOfOrNull { it.startedAt } ?: 0L)
+                vm.clearLogsBefore(id, cutoff, idsToClear)
                 confirmClear = false
                 vm.postNotice("已清空 ${idsToClear.size} 条历史记录")
             }
         },
     ) { searching ->
-        if (!searching) {
-            item(key = "log_status_filters") {
-                Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    LogStatusFilter.entries.forEach { option ->
-                        val chosen = option == selectedFilter
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(if (chosen) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainer)
-                                .clickable { statusFilter = option.name }
-                                .padding(horizontal = 14.dp, vertical = 7.dp),
-                        ) {
-                            Text(
-                                text = option.label,
-                                style = MiuixTheme.textStyles.footnote1,
-                                fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
-                                color = if (chosen) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurface,
-                            )
-                        }
+        item(key = "log_status_filters") {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                LogStatusFilter.entries.forEach { option ->
+                    val chosen = option == selectedFilter
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(50))
+                            .background(if (chosen) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.surfaceContainer)
+                            .clickable { statusFilter = option.name }
+                            .padding(horizontal = 14.dp, vertical = 7.dp),
+                    ) {
+                        Text(
+                            text = option.label,
+                            style = MiuixTheme.textStyles.footnote1,
+                            fontWeight = if (chosen) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (chosen) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurface,
+                        )
                     }
                 }
             }
@@ -809,7 +878,7 @@ private enum class LogStatusFilter(val label: String) {
         val filtered = scopedRecords.filter { record ->
             val matchesStatus = when (selectedFilter) {
                 LogStatusFilter.ALL -> true
-                LogStatusFilter.FAILED -> record.status == RunStatus.FAILED || record.status == RunStatus.TIMED_OUT
+                LogStatusFilter.FAILED -> record.status == RunStatus.FAILED || record.status == RunStatus.TIMED_OUT || record.status == RunStatus.UNAVAILABLE
                 LogStatusFilter.RUNNING -> record.status == RunStatus.RUNNING
                 LogStatusFilter.COMPLETED -> record.status == RunStatus.SUCCESS || record.status == RunStatus.NOT_MATCHED || record.status == RunStatus.SKIPPED || record.status == RunStatus.CANCELLED
             }

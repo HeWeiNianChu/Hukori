@@ -1,0 +1,30 @@
+# Hukori R8 DEX Startup Layout Profile seed.
+# Automatically augmented during mergeReleaseStartupProfile with all wildcard-expanded
+# S-flagged rules from expandReleaseArtProfileWildcards (Hukori + Miuix + AndroidX Compose).
+Lcom/hewei/hukori/HukoriApplication;
+Lcom/hewei/hukori/ImmersiveActivity;
+Lcom/hewei/hukori/MainActivity;
+Lcom/hewei/hukori/PredictiveBack;
+Lcom/hewei/hukori/data/StartupSnapshotStore;
+Lcom/hewei/hukori/data/CachedHomePage;
+Lcom/hewei/hukori/data/StartupSnapshot;
+Lcom/hewei/hukori/data/Repository;
+Lcom/hewei/hukori/data/AppInfoIconProvider;
+Lcom/hewei/hukori/data/BridgeProvider;
+Lcom/hewei/hukori/data/ClipboardImageProvider;
+Lcom/hewei/hukori/data/ExternalShareProvider;
+Lcom/hewei/hukori/data/ImageAssetProvider;
+Lcom/hewei/hukori/data/ScreenshotArtifactProvider;
+Lcom/hewei/hukori/data/ShareContentProvider;
+Landroidx/core/app/CoreComponentFactory;
+Landroidx/core/content/FileProvider;
+Landroidx/startup/InitializationProvider;
+Landroidx/profileinstaller/ProfileInstallerInitializer;
+Lcom/hewei/hukori/ui/HukoriAppKt;
+Lcom/hewei/hukori/ui/HukoriViewModel;
+Lcom/hewei/hukori/ui/CommandLibraryKt;
+Lcom/hewei/hukori/ui/CommandGridMemory;
+Lcom/hewei/hukori/ui/CommandMenusKt;
+Lcom/hewei/hukori/ui/PageComponentsKt;
+Lcom/hewei/hukori/ui/icons/AssetIcons;
+Lcom/hewei/hukori/ui/icons/IconRegistry;

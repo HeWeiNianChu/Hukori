@@ -83,6 +83,17 @@ class HukoriGestureOverlay(private val ui:Handler,private val factory:HukoriWind
             if (resId > 0) wrapped.resources.getDimensionPixelSize(resId) else (24 * wrapped.resources.displayMetrics.density).roundToInt()
         }.getOrDefault((24 * wrapped.resources.displayMetrics.density).roundToInt())
         val marginPx = (12 * wrapped.resources.displayMetrics.density).roundToInt()
+        fun horizontalCutoutInsets(): Pair<Int, Int> {
+            if (android.os.Build.VERSION.SDK_INT < 28) return 0 to 0
+            val cutout = runCatching {
+                if (android.os.Build.VERSION.SDK_INT >= 30) {
+                    wrapped.getSystemService(WindowManager::class.java)?.currentWindowMetrics?.windowInsets?.displayCutout
+                } else {
+                    w.decorView.rootWindowInsets?.displayCutout
+                }
+            }.getOrNull()
+            return (cutout?.safeInsetLeft ?: 0) to (cutout?.safeInsetRight ?: 0)
+        }
         val render=HukoriComposition(d.context,ui,::report,::retired);composition=render
         render.content {
             val themeMode = parseThemeModeOrDefault(appearance.themeMode)
@@ -108,10 +119,12 @@ class HukoriGestureOverlay(private val ui:Handler,private val factory:HukoriWind
                                         if (active && !closing) runCatching {
                                             val p = w.attributes; val dm = wrapped.resources.displayMetrics
                                             val oldX = p.x; val oldY = p.y
-                                            val maxX = (dm.widthPixels - w.decorView.width - marginPx).coerceAtLeast(marginPx)
+                                            val (cutoutLeft, cutoutRight) = horizontalCutoutInsets()
+                                            val minX = cutoutLeft + marginPx
+                                            val maxX = (dm.widthPixels - w.decorView.width - cutoutRight - marginPx).coerceAtLeast(minX)
                                             val minY = statusBarHeight + marginPx
                                             val maxY = (dm.heightPixels - w.decorView.height - navBarHeight - marginPx).coerceAtLeast(minY)
-                                            p.x = (p.x + amount.x.roundToInt()).coerceIn(marginPx, maxX)
+                                            p.x = (p.x + amount.x.roundToInt()).coerceIn(minX, maxX)
                                             p.y = (p.y + amount.y.roundToInt()).coerceIn(minY, maxY)
                                             hit = hit?.let { Rect(it).apply { offset(p.x - oldX, p.y - oldY) } }; w.attributes = p
                                         }.onFailure(::report)
@@ -189,8 +202,9 @@ class HukoriGestureOverlay(private val ui:Handler,private val factory:HukoriWind
                 removeTrace()
             } catch(cleanup:Throwable) { cleanup.addSuppressed(visualFailure); report(cleanup) }
         }
+        val (initialCutoutLeft, _) = horizontalCutoutInsets()
         d.show();w.setLayout(-2,-2);w.setGravity(Gravity.TOP or Gravity.LEFT)
-        w.attributes=w.attributes.apply{x=marginPx;y=statusBarHeight+marginPx}
+        w.attributes=w.attributes.apply{x=initialCutoutLeft+marginPx;y=statusBarHeight+marginPx}
     }
     private fun removeTrace() {
         trace?.let { view ->

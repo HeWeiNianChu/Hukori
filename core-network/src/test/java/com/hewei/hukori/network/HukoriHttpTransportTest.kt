@@ -227,10 +227,20 @@ class HukoriHttpTransportTest {
     @Test fun trustedCertificateStillRequiresTheCorrectHostname() {
         val cert=HeldCertificate.Builder().addSubjectAlternativeName("not-localhost.fixture").build()
         val tls=HandshakeCertificates.Builder().heldCertificate(cert).build()
+        // Exercise one local route. Other localhost addresses can fail to connect
+        // and mask the certificate error with a later connection failure.
+        val (names, _) = routedFixture()
         MockWebServer().use { secure ->
-            secure.useHttps(tls.sslSocketFactory());secure.start()
-            val result=call(HukoriHttpRequestSpec(url=secure.url("/").toString(),network=HukoriNetworkProfile(tls=HukoriTlsSpec(caPem=cert.certificatePem()))))
-            assertFalse(result.success);assertEquals("TLS",result.error?.code)
+            secure.useHttps(tls.sslSocketFactory())
+            secure.start(java.net.InetAddress.getByName("127.0.0.1"), 0)
+            val result = call(HukoriHttpRequestSpec(
+                url = "https://localhost:${secure.port}/",
+                network = HukoriNetworkProfile(tls = HukoriTlsSpec(caPem = cert.certificatePem())),
+            ))
+            assertEquals(listOf("localhost"), names)
+            assertFalse(result.success)
+            assertEquals("TLS", result.error?.code)
+            assertEquals(0, secure.requestCount)
         }
     }
 

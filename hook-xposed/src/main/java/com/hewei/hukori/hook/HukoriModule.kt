@@ -140,6 +140,9 @@ class HukoriModule : XposedModule() {
     private val nativeDelivery = TriggerDeliveryGate(timeUserLock, { activeUser }, { triggerRouter.plan })
     private var deviceServices:SystemDeviceService?=null
     private var connectivityServices:SystemConnectivityService?=null
+    private var clipboardSheet: SystemClipboardSheetBridge? = null
+    private var clipboardHistory: SystemClipboardHistoryService? = null
+    private var clipboardPanel: ((SystemControlPlan, RunToken) -> Any?)? = null
     private var controlServices:SystemControlService?=null
     private var screenContent:ScreenContentEngine?=null
     private var inputRuntime:InputRuntime?=null
@@ -690,6 +693,8 @@ class HukoriModule : XposedModule() {
         if(panelHost?.idle==false)return rejectReload("通知面板操作或恢复通知的防重复提醒状态仍有效")
         if(systemBarHost?.idle==false)return rejectReload("系统栏宿主尚未退出")
         if(contextMenuPreparing.get() || synchronized(contextMenuLock){contextMenuHooks?.idle==false} || retiringContextMenus.isNotEmpty())return rejectReload("上下文菜单回调尚未退出")
+        if(clipboardSheet?.isIdle()==false)return rejectReload("剪贴板面板尚未退出")
+        if(clipboardHistory?.isIdle()==false)return rejectReload("剪贴板历史仍在写入或处理捕获")
         if(controlServices?.isIdle()==false)return rejectReload("系统动作、通知隐藏状态、常亮或资源清理尚未结束")
         if(connectivityServices?.isIdle()==false)return rejectReload("系统连接请求尚未结束")
         if(deviceServices?.isIdle()==false)return rejectReload("设备原生查询尚未结束")
@@ -774,10 +779,11 @@ class HukoriModule : XposedModule() {
         attempt { screenshotHost?.let { it.close();check(it.awaitClosed(2000)) { "screenshot_host_busy" } };screenshotHost=null }
         attempt { gestureRuntime?.let { it.close();check(it.awaitClosed(2000)) { "gesture_runtime_busy" } };gestureRuntime=null }
         attempt { inputPicker?.let { it.close();check(it.awaitClosed(2000)) { "input_picker_worker_busy" } };inputPicker=null }
+        attempt { clipboardSheet?.let { it.close(); check(it.awaitClosed(2000)) { "clipboard_panel_busy" } }; clipboardSheet = null; clipboardPanel = null }
         attempt { dialogs?.let { it.close();check(it.awaitClosed(2000)) { "dialog_worker_busy" } };dialogs=null }
         attempt { dialogHost?.let { it.close();check(it.isIdle()) { "dialog_windows_busy" } };dialogHost=null }
         attempt {
-            check(inputPicker==null && dialogHost==null && screenshotBridge==null && screenTools==null && gestureRuntime==null) { "runtime_windows_busy" }
+            check(clipboardSheet==null && inputPicker==null && dialogHost==null && screenshotBridge==null && screenTools==null && gestureRuntime==null) { "runtime_windows_busy" }
             val ui=runtimeUi
             if(ui!=null) {
                 val finished=java.util.concurrent.CompletableFuture<Unit>()
@@ -835,6 +841,12 @@ class HukoriModule : XposedModule() {
         attempt { if(eventQueueDelegate.isInitialized()){eventQueue.close();check(eventQueue.awaitClosed(2000)){"event_worker_busy"}} }
         attempt { engine?.let{it.close();check(it.awaitClosed(2000)){"engine_worker_busy"}} }
         attempt { controlServices?.let{it.close();check(it.awaitClosed(2000)){"system_controls_cleanup_busy"}};controlServices=null }
+        attempt {
+            check(systemSources == null) { "clipboard_sources_still_owned" }
+            check(clipboardSheet == null) { "clipboard_panel_still_owned" }
+            check(controlServices == null) { "clipboard_controls_still_owned" }
+            clipboardHistory?.let { it.close();check(it.awaitClosed(2000)) { "clipboard_history_busy" } };clipboardHistory=null
+        }
         attempt { runtimeHost?.let{it.close();check(it.awaitClosed(2000)){"script_dispatcher_busy"}} }
         attempt { directorySessions?.close(); directorySessions = null }
         attempt { data?.close();data=null }
@@ -1105,15 +1117,19 @@ class HukoriModule : XposedModule() {
         val ui=HukoriRuntimeUi().also { runtimeUi=it }
         val windows=SystemWindowAccess(ctx,ctx.createPackageContext("com.hewei.hukori",Context.CONTEXT_IGNORE_SECURITY),requireNotNull(loader),ui.handler).also { windowAccess=it }
         val localDialogs=com.hewei.hukori.dialog.SystemDialogHost(ctx,ui.handler,windows,{activeUser},ui::composeStarting,ui.surfaceIo).also { dialogHost=it }
-        inputPicker=SystemInputPicker({activeUser},screenEngine,localDialogs,windows,ui)
+        inputPicker=SystemInputPicker({activeUser},screenEngine,localDialogs,windows,ui,runtimeData::appearance)
         screenSubscriptions=ScreenContentSubscriptions(screenEngine, errors, ::queueScreenEvent)
         val host=AndroidRuntimeHost(ctx,{snapshot},{ error("whole_snapshot_mutation_disabled") },::runShell,runtimeData,{activeUser},reloadable=true,screenContent=screenEngine);runtimeHost=host
         lateinit var ownSystemEngine:RuleEngine
         val inputs=InputRuntime(SystemInputPort(ctx,requireNotNull(loader),{activeUser},screenEngine,screenSource,screenEnhancements,
             { snapshot,spec,token -> ownSystemEngine.selectInputTarget(snapshot,spec,token) })){token->host.checkScope(token.executionScope)};inputRuntime=inputs
-        val gestures=GestureRuntime(inputs,SystemGesturePlatform(ctx,requireNotNull(loader),ui.handler,windows,ui::composeStarting),
+        val gestures=GestureRuntime(inputs,SystemGesturePlatform(ctx,requireNotNull(loader),ui.handler,windows,ui::composeStarting,runtimeData::appearance),
             SystemGestureLibrary(users) { user,commit->storeEndpoint?.notifyExternalCommit(user,commit) },{activeUser}).also { gestureRuntime=it }
         val devices=deviceService(ctx)
+        val history = SystemClipboardHistoryService(ctx, requireNotNull(loader), users::directory, { activeUser },
+            { user, generation -> storeEndpoint?.notifyClipboard(user, generation) },
+            { enqueue { if (systemContext != null) applyChanges(emptyList()) } },
+            { ids, user, max, checkActive -> runtimeData.applicationSetPackages(user, ids, checkActive, max) }, ::report).also { clipboardHistory = it }
         val controls=SystemControlService(ctx,requireNotNull(loader),{ user,token->
             notificationBridge?.floatingReady(user,token) ?: throw CapabilityUnavailable("SystemUI 通知桥接尚未就绪")
         },{ method,id,hooker ->
@@ -1121,7 +1137,12 @@ class HukoriModule : XposedModule() {
                 if(!generationGate.enter())chain.proceed() else try { hooker.intercept(chain) } finally { generationGate.leave() }
             });AutoCloseable {handle.unhook()}
         },{activeUser},NotificationHideStore(users),java.io.File("/proc/sys/kernel/random/boot_id").readText().trim(),
-            devices::mainPanelOverride,{screenSources},{ ids,userId,maxPackages,checkActive -> runtimeData.applicationSetPackages(userId,ids,checkActive,maxPackages) }, runtimeData::executableRule, directoryProfiles, applicationDirectory).also { controlServices=it;it.restoreHiddenOnStart() }
+            devices::mainPanelOverride,{screenSources},{ ids,userId,maxPackages,checkActive -> runtimeData.applicationSetPackages(userId,ids,checkActive,maxPackages) }, runtimeData::executableRule, directoryProfiles, applicationDirectory, history, inputs, { plan, token -> requireNotNull(clipboardPanel) { "剪贴板窗口尚未就绪" }(plan, token) },
+            { plan, texts, token -> ownSystemEngine.matchClipboardTexts(plan, texts, token) }).also { controlServices=it;it.restoreHiddenOnStart() }
+        val clipboardHost = com.hewei.hukori.dialog.SystemClipboardSheetHost(ui.handler, windows, { activeUser }, ui::composeStarting, ::report)
+        clipboardSheet = SystemClipboardSheetBridge({ activeUser }, runtimeData::appearance, history, controls,
+            clipboardHost, windows, ui, requireNotNull(loader), ::report)
+        clipboardPanel = { plan, token -> requireNotNull(clipboardSheet).show(plan, token) }
         val connectivity=SystemConnectivityService(ctx,requireNotNull(loader)){activeUser}.also { connectivityServices=it }
         val waiting = WaitEventSubscriptions({ activeUser }) {
             enqueue { if (systemContext != null && engine != null) try { applyChanges(emptyList(), refreshWait = true) }
@@ -1135,7 +1156,7 @@ class HukoriModule : XposedModule() {
         val screenshotActions=SystemScreenshotBridge({activeUser},{ display->screenshotPlatform.getOrThrow().token(display) },ctx,windows,ui)
         screenshotPlatform.getOrNull()?.let(screenshotActions::configurePlatform);screenshotBridge=screenshotActions
         val toolActions=SystemScreenToolBridge(ctx,requireNotNull(loader),{activeUser},windows,ui,screenEngine,inputs,
-            { screenshotPlatform.getOrThrow() },{ token->host.checkScope(token.executionScope) },::report).also { screenTools=it }
+            { screenshotPlatform.getOrThrow() },{ token->host.checkScope(token.executionScope) },::report,runtimeData::appearance).also { screenTools=it }
         val networkActions=HukoriSystemNetworkBridge(ctx){activeUser}.also { networkBridge=it }
         val dialogBridge=SystemDialogBridge({activeUser},runtimeData::appearance,localDialogs,windows,ui);dialogs=dialogBridge
         if (screenSources == null) runCatching { prepareScreenSources(ctx, freshBoot=false) }.onFailure(::report)
@@ -1154,10 +1175,13 @@ class HukoriModule : XposedModule() {
             pendingDetails[record.id]=detail
         } })
         engine=ownSystemEngine
-        storeEndpoint=StoreEndpoint(users,::managerUser,parallel=true,gate=generationGate,variableRequest={user,q->variableService.request(user,q)},variableCommit=variableService::commit,flushVariables=variableService::flush,resetVariables=variableService::reset) { user,commit -> if(user==activeUser) {
+        storeEndpoint=StoreEndpoint(users,::managerUser,parallel=true,gate=generationGate,variableRequest={user,q->variableService.request(user,q)},variableCommit=variableService::commit,flushVariables=variableService::flush,resetVariables=variableService::reset, clipboardRequest={ user, request ->
+            controls.clipboardRequest(user, request, RunToken.forScope(user.toLong()))
+        }, clipboardFile=history::open) { user,commit -> if(user==activeUser) {
             refreshApplicationSetSettings(user,commit.generation==0L || commit.id=="restore")
             enqueue { if(commit.generation==0L)deviceServices?.resetUser();applyChanges(commit.affectedIdsList,commit.generation==0L || commit.id=="restore" || plans.isEmpty()) }
         } }
+        history.start(activeUser)
         val managerReady=object:BroadcastReceiver(){override fun onReceive(context:Context,intent:Intent){
             requestManagerRegistration()
         }}
@@ -1165,6 +1189,7 @@ class HukoriModule : XposedModule() {
         PlatformReceiverRegistration.register(ctx,managerReady,IntentFilter(Protocol.MANAGER_READY),Protocol.CONNECT_PERMISSION,null)
         val directoryLifecycle = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                clipboardHistory?.invalidatePackages()
                 triggerRouter.updateApplicationSets(ApplicationSetTargetIndex.EMPTY)
                 directorySessions?.invalidate()
                 // Retire old catalog receivers and release their workers outside the broadcast callback.
@@ -1195,6 +1220,7 @@ class HukoriModule : XposedModule() {
                         plans=emptyMap();planRevision=revision.incrementAndGet()
                         variableTriggerSubscription?.close();variableTriggerSubscription=null;engine?.recheckVariableTriggers()
                         triggerRouter.replace(emptyList(),planRevision)
+                        clipboardHistory?.invalidatePackages()
                         triggerRouter.updateApplicationSets(ApplicationSetTargetIndex.EMPTY)
                         // Reject snapshots from before/during the switch, preserving old-user progress.
                         timeSources?.invalidateUser(planRevision + 1)
@@ -1209,6 +1235,8 @@ class HukoriModule : XposedModule() {
                     networkBridge?.reset()
                     connectivityServices?.reset()
                     controlServices?.reset()
+                    clipboardSheet?.reset()
+                    clipboardHistory?.userChanged(activeUser, next)
                     flushHistory();preparedRules.keys.forEach { engine?.forgetRule(it) };preparedRules=emptyMap();plans=emptyMap();applyHooks(emptyList())
                     gestureRuntime?.reset();inputRuntime?.cancelAll();inputPicker?.reset();screenSubscriptions?.close();screenContent?.reset()
                     runCatching { deviceServices?.switchUser { synchronized(timeUserLock) { activeUser=next } } ?: synchronized(timeUserLock) { activeUser=next } }
@@ -1263,7 +1291,7 @@ class HukoriModule : XposedModule() {
             val handle = install(method, "hukori.source.$id.${method.name}",
                 BroadcastHookCallback(generationGate, observer) { failure -> sourceProblem(id, "采集失败：${failure.javaClass.simpleName}") })
             AutoCloseable { handle.unhook() }
-        }, generationGate).also { systemSources=it }
+        }, generationGate, clipboardHistory).also { systemSources=it }
     private fun updateTouchIdleSource() {
         if(TouchIdleTriggers.ID !in triggerRouter.plan.providers) {
             touchIdleSources?.close(); touchIdleSources=null; errors.remove(TouchIdleTriggers.ID); return
@@ -1561,6 +1589,7 @@ class HukoriModule : XposedModule() {
             } }
             .onFailure { failure -> synchronized(timeUserLock) {
                 if(user==activeUser) {
+                    clipboardHistory?.invalidatePackages()
                     triggerRouter.updateApplicationSets(ApplicationSetTargetIndex.EMPTY)
                     errors["applicationSets"]="应用集提交后筛选准备失败：${failure.message}"
                 }
@@ -1573,6 +1602,7 @@ class HukoriModule : XposedModule() {
         val (generation,settings)=runCatching { runtime.applicationSetTargetSettings(user) }.getOrElse { failure ->
             synchronized(timeUserLock) {
                 if(user==activeUser && epoch==triggerRouter.applicationSetPreparationEpoch()) {
+                    clipboardHistory?.invalidatePackages()
                     triggerRouter.updateApplicationSets(ApplicationSetTargetIndex.EMPTY)
                     errors["applicationSets"]="应用集筛选准备失败：${failure.message}"
                 }

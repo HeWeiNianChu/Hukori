@@ -2,11 +2,14 @@ package com.hewei.hukori.ui
 
 // Adapted from Mishka AppIcon.kt (Copyright YuKongA / Mishka contributors, GPL-3.0).
 
+import android.graphics.BitmapFactory
+import android.util.Base64
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,11 +18,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.hewei.hukori.model.ApplicationReference
 import com.hewei.hukori.ui.design.AppSymbols
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.squircle.squircleBackground
@@ -122,4 +129,50 @@ internal fun AppIconPreviewStrip(
             }
         }
     }
+}
+
+internal fun ruleIconPackageName(icon: String): String? {
+    if (!icon.startsWith("app://")) return null
+    val raw = icon.removePrefix("app://").trim()
+    if (raw.isEmpty()) return null
+    return ApplicationReference.application(raw)?.name ?: raw.substringAfter(':', raw).takeIf(String::isNotBlank)
+}
+
+internal fun isRuleBitmapIcon(icon: String): Boolean =
+    icon.startsWith("app://") || icon.startsWith("data:image/")
+
+/** Renders rule/component icon strings, supporting vector icons, `app://` package icons and embedded data URIs. */
+@Composable
+internal fun RuleIconGlyph(
+    icon: String,
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 24.dp,
+    contentDescription: String? = null,
+) {
+    val pkg = remember(icon) { ruleIconPackageName(icon) }
+    if (pkg != null) {
+        AppIcon(packageName = pkg, modifier = modifier.clip(RoundedCornerShape(size * 0.22f)), size = size)
+        return
+    }
+    if (icon.startsWith("data:image/")) {
+        val decoded = remember(icon) {
+            runCatching {
+                val base64 = icon.substringAfter("base64,", "")
+                if (base64.isEmpty()) null else {
+                    val bytes = Base64.decode(base64, Base64.DEFAULT)
+                    BitmapFactory.decodeByteArray(bytes, 0, bytes.size)?.asImageBitmap()
+                }
+            }.getOrNull()
+        }
+        if (decoded != null) {
+            Image(
+                bitmap = decoded,
+                contentDescription = contentDescription,
+                modifier = modifier.size(size).clip(RoundedCornerShape(size * 0.22f)),
+            )
+            return
+        }
+    }
+    Icon(ruleIcon(icon), contentDescription, modifier.size(size), tint = tint)
 }

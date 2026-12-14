@@ -247,12 +247,12 @@ object InputUiChecks {
             reveal("add_node_ACTION");click("add_node_ACTION")
             waitFor("Picker missing"){find("picker_search")!=null}
             fun revealPicker(tag:String){repeat(20){var shown=false;ui{shown=find(tag)!=null};if(shown)return;ui{find("capability_picker")?.node?.config?.getOrNull(SemanticsActions.ScrollBy)?.action?.invoke(0f,500f)};SystemClock.sleep(100)};error("Cannot reveal $tag")}
-            revealPicker("picker_select_variable-group:global");click("picker_select_variable-group:global")
-            waitFor("Operation grid missing"){find("variable_operations")!=null};capture("04-variable-grid")
+            click("picker_filter_category:全局变量")
+            revealPicker("picker_select_builtin.variable.global.names");capture("04-variable-grid")
             click("picker_select_builtin.variable.global.names")
             waitFor("Operation page missing"){find("node_config_save")!=null};click("node_config_save")
             waitFor("Save did not return to command"){find("command_node_list")!=null}
-            ui{check(find("variable_operations")==null);check(find("picker_search")==null)}
+            ui{check(find("picker_search")==null)}
             check(parent.working.value.actions.count{it.provider=="variable.global.names"}==1)
             passed.put("variable_grid_save_returns_directly_to_command_once")
             val report=JSONObject().put("passed",passed).put("catalog",catalog).put("geometry",geometry).put("status","passed")

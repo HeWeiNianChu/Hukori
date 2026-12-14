@@ -50,6 +50,17 @@ object NotificationSpecs {
             else "$base.s_${spec.sound.name.lowercase(java.util.Locale.ROOT)}.v_${spec.vibration.name.lowercase(java.util.Locale.ROOT)}"
     }
     const val MAX_BYTES=196608
+    const val MAX_TIMER_DURATION_MS=31_536_000_000L
+    fun parseRelativeTimerMs(value:String):Long? {
+        val trimmed=value.trim()
+        if(!trimmed.startsWith("+") || trimmed.length<2)return null
+        val ms=trimmed.substring(1).toLongOrNull() ?: return null
+        return ms.takeIf { it in 1L..MAX_TIMER_DURATION_MS }
+    }
+    fun resolveTimerEndMillis(value:String,nowMillis:Long=System.currentTimeMillis()):String {
+        val relative=parseRelativeTimerMs(value) ?: return value
+        return (nowMillis+relative).toString()
+    }
     val publishers=setOf(SystemControls.POST,SystemControls.UPDATE,SystemControls.FINISH)
     fun providerOf(node:ScriptNode)=node.provider.takeIf { it in publishers }
         ?: node.component?.id?.removePrefix("builtin.")?.takeIf { it in publishers }.orEmpty()
@@ -80,7 +91,15 @@ object NotificationSpecs {
             if(maximum!=null && spec.segments.isNotEmpty())require(spec.segments.sumOf { it.length.toLong() }==maximum) { "分段长度之和须等于最大进度" }
             number(spec.stage,"当前阶段",0,if(spec.stages.isEmpty())Int.MAX_VALUE.toLong() else spec.stages.lastIndex.toLong())
         }
-        if(spec.template==NotificationTemplate.TIMER)number(spec.timerEndMillis,"目标时间",1,Long.MAX_VALUE)
+        if(spec.template==NotificationTemplate.TIMER) {
+            val trimmed=spec.timerEndMillis.trim()
+            if(trimmed.startsWith("+")) {
+                if(!deferred)error("目标时间需在发布前换算为绝对时间戳")
+                require(parseRelativeTimerMs(trimmed)!=null) { "倒计时时长须在 1 毫秒至 1 年之间" }
+            } else {
+                number(spec.timerEndMillis,"目标时间",1,Long.MAX_VALUE)
+            }
+        }
         require(spec.version in 1..2 && spec.channel in setOf("NORMAL","SILENT","IMPORTANT")) { "通知版本或渠道无效" }
         require(spec.visibility in setOf("PRIVATE","PUBLIC","SECRET"))
         require(spec.businessKey.length<=256 && spec.group.length<=256)

@@ -227,7 +227,7 @@ internal class ScreenshotPreviewView(
                     if (wasTap) {
                         openPreviewTarget()
                     }
-                    release(index < 0)
+                    if (!exiting) release(index < 0)
                 }
                 MotionEvent.ACTION_CANCEL, MotionEvent.ACTION_POINTER_DOWN, MotionEvent.ACTION_POINTER_UP -> release(true)
             }
@@ -255,14 +255,42 @@ internal class ScreenshotPreviewView(
         offset.animateTo(destination, velocity); changed()
         if (ValueAnimator.areAnimatorsEnabled()) schedule() else { close(); dismissed() }
     }
+    private fun resolvePreviewUri(): android.net.Uri? {
+        result.mediaUri?.takeIf { it.isNotBlank() }?.let { raw ->
+            runCatching { android.net.Uri.parse(raw) }.getOrNull()?.let { return it }
+        }
+        val filePath = result.path?.takeIf { it.isNotBlank() }
+        if (filePath != null) {
+            val file = java.io.File(filePath).takeIf { it.exists() }
+            if (file != null) {
+                runCatching {
+                    androidx.core.content.FileProvider.getUriForFile(context, "com.hewei.hukori.share", file)
+                }.getOrNull()?.let { return it }
+            }
+        }
+        result.uri.takeIf { it.isNotBlank() }?.let { raw ->
+            return runCatching { android.net.Uri.parse(raw) }.getOrNull()
+        }
+        return null
+    }
+    private fun canOpenPreviewTarget(): Boolean {
+        val filePath = result.path
+        return !result.mediaUri.isNullOrBlank() ||
+            result.uri.isNotBlank() ||
+            (!filePath.isNullOrBlank() && java.io.File(filePath).exists())
+    }
     private fun openPreviewTarget() {
-        val uriText = result.uri.takeIf { it.isNotBlank() } ?: return
-        runCatching {
+        val targetUri = resolvePreviewUri() ?: return
+        val mime = result.mimeType.ifBlank { "image/*" }
+        val launched = runCatching {
             val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
-                setDataAndType(android.net.Uri.parse(uriText), "image/*")
+                setDataAndType(targetUri, mime)
                 addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(intent)
+        }.isSuccess
+        if (launched) {
+            dismiss(if (feedback.corner == ScreenshotCorner.TOP_RIGHT || feedback.corner == ScreenshotCorner.BOTTOM_RIGHT) 1 else -1, 0f)
         }
     }
     private fun recycleTracker() { tracker?.recycle(); tracker = null; pointer = -1 }
@@ -272,11 +300,19 @@ internal class ScreenshotPreviewView(
         geometry()
         val bounds = Rect(); box.roundOut(bounds); info.setBoundsInParent(bounds)
         getLocationOnScreen(location); bounds.offset(location[0], location[1]); info.setBoundsInScreen(bounds)
-        info.isClickable = false
+        val canOpen = canOpenPreviewTarget()
+        info.isClickable = canOpen
+        if (canOpen) {
+            info.addAction(AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_CLICK, "打开截图"))
+        }
         info.addAction(AccessibilityNodeInfo.AccessibilityAction(AccessibilityNodeInfo.ACTION_DISMISS, "关闭预览"))
     }
     override fun performAccessibilityAction(action: Int, arguments: Bundle?): Boolean {
         if (!interactive) return false
+        if (action == AccessibilityNodeInfo.ACTION_CLICK && canOpenPreviewTarget()) {
+            guard { touched(); openPreviewTarget() }
+            return true
+        }
         if (action == AccessibilityNodeInfo.ACTION_DISMISS) {
             guard { dismiss(if (feedback.corner == ScreenshotCorner.TOP_RIGHT || feedback.corner == ScreenshotCorner.BOTTOM_RIGHT) 1 else -1, 0f) }
             return true

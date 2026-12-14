@@ -64,7 +64,7 @@ object DeviceTriggers {
         val allowed = when (spec.provider) {
             in measurements -> setOf("change", "threshold")
             USB -> setOf("state", "kind")
-            CLIPBOARD -> setOf("mode")
+            CLIPBOARD -> setOf("mode", "ignoreHistoryWrites")
             BOOT -> emptySet()
             else -> setOf("state")
         }
@@ -77,6 +77,7 @@ object DeviceTriggers {
                 "change" -> require(value in changes) { "请选择变化方式" }
                 "state" -> require(value in states(spec.provider)) { "请选择触发状态" }
                 "kind" -> require(value in usbKinds) { "请选择 USB 连接类型" }
+                "ignoreHistoryWrites" -> require(value in setOf("ON", "OFF"))
                 "mode" -> require(value in clipboardModes) { "请选择剪贴板触发方式" }
             }
         }
@@ -103,7 +104,7 @@ object DeviceTriggers {
                 }
             }
             BOOT -> true
-            CLIPBOARD -> when (text(spec, "mode", "CHANGED")) { "WRITE" -> true; "CHANGED" -> boolean("contentChanged") == true; else -> false }
+            CLIPBOARD -> !(text(spec, "ignoreHistoryWrites", "ON") == "ON" && boolean("historySelfWrite") == true) && when (text(spec, "mode", "CHANGED")) { "WRITE" -> true; "CHANGED" -> boolean("contentChanged") == true; else -> false }
             else -> {
                 val next = boolean("enabled") ?: return false
                 val state = text(spec, "state", "ANY")
@@ -154,6 +155,8 @@ object TriggerRuntimeRequirements {
                 in KeyTriggers.ids -> KeyTriggers.MIN_RUNTIME_VERSION
                 TouchIdleTriggers.ID -> TouchIdleTriggers.MIN_RUNTIME_VERSION
                 in ScreenTriggers.ids -> ScreenTriggers.MIN_RUNTIME_VERSION
+                DeviceTriggers.CLIPBOARD -> if ("ignoreHistoryWrites" in spec.configuration)
+                    GlobalClipboardCapabilities.MIN_RUNTIME_VERSION else DeviceTriggers.MIN_RUNTIME_VERSION
                 in DeviceTriggers.ids -> DeviceTriggers.MIN_RUNTIME_VERSION
                 in TelephonyTriggers.ids -> TelephonyTriggers.MIN_RUNTIME_VERSION
                 StateTriggers.VPN -> if (StateTriggers.text(spec, "packageName").isNotEmpty()) StateTriggers.VPN_APPLICATION_RUNTIME_VERSION else StateTriggers.MIN_RUNTIME_VERSION
@@ -218,6 +221,10 @@ object TriggerRuntimeRequirements {
         val vpnApplication = resolvedRules.any { rule -> NodeTree.walk(rule.conditions + rule.actions).any { node ->
             node.provider == DeviceAppControls.VPN && (SystemControls.values(node)["packageName"] as? JsonPrimitive)?.content.orEmpty().isNotEmpty()
         } }
-        return maxOf(if (vpnApplication) StateTriggers.VPN_APPLICATION_RUNTIME_VERSION else 0, if (deviceAppControls) DeviceAppControls.MIN_RUNTIME_VERSION else 0, if(hasProfileTargets) ApplicationSetCapabilities.PROFILE_RUNTIME_VERSION else 0, if(contentCommands)ContentCommandCapabilities.MIN_RUNTIME_VERSION else 0, if(screenTools) ScreenToolActions.MIN_RUNTIME_VERSION else 0, if(appInfo) AppInfoAction.MIN_RUNTIME_VERSION else 0, if(keyChord) KeyChordAction.MIN_RUNTIME_VERSION else 0, if(applicationSets || actionSetReferences)ApplicationSetCapabilities.MIN_RUNTIME_VERSION else 0, if(newSources)ShortcutCapabilities.MIN_RUNTIME_VERSION else 0,if(applicationServices)ApplicationServices.MIN_RUNTIME_VERSION else 0,if(applications)ApplicationCapabilities.MIN_RUNTIME_VERSION else 0, if(domains)ExecutionDomains.MIN_RUNTIME_VERSION else 0, if(gestures)GestureCapabilities.MIN_RUNTIME_VERSION else 0,if(network)HukoriNetworkActions.MIN_RUNTIME_VERSION else 0,if(systemState)SystemStateCapabilities.MIN_RUNTIME_VERSION else 0, if(controlAndWallpaper) ControlCapabilities.MIN_RUNTIME_VERSION else 0, if(applicationActions)ApplicationActions.MIN_RUNTIME_VERSION else 0, if(stateConditions)StateConditions.MIN_RUNTIME_VERSION else 0, if(interactions)DeviceInteractions.MIN_RUNTIME_VERSION else 0, if(sensors)SensorCapabilities.MIN_RUNTIME_VERSION else 0, if(panels)NotificationPanels.MIN_RUNTIME_VERSION else 0, if(bars)SystemBars.MIN_RUNTIME_VERSION else 0, if(screenshots)ScreenshotAction.MIN_RUNTIME_VERSION else 0, if(notificationOptions)NotificationSpecs.ALERT_RUNTIME_VERSION else 0,if(input)InputActions.MIN_RUNTIME_VERSION else 0, if(notifications)NotificationSpecs.MIN_RUNTIME_VERSION else 0,if(controls)SystemControls.MIN_RUNTIME_VERSION else 0, if(connectivity) ConnectivityCapabilities.MIN_RUNTIME_VERSION else 0, if(sql) SqlCapability.MIN_RUNTIME_VERSION else 0, if(flows) FlowCapabilities.MIN_RUNTIME_VERSION else 0, if(names) ContextOutputNames.MIN_RUNTIME_VERSION else 0, if(dialogs) DialogCapabilities.MIN_RUNTIME_VERSION else 0, triggers, if(toast) ToastCapability.MIN_RUNTIME_VERSION else 0, screen)
+        val globalClipboard = resolvedRules.any { rule -> NodeTree.walk(rule.conditions + rule.actions).any { node ->
+            node.provider in GlobalClipboardCapabilities.providers ||
+                node.provider == DeviceInteractions.WRITE && "recordHistory" in SystemControls.values(node)
+        } }
+        return maxOf(if (globalClipboard) GlobalClipboardCapabilities.MIN_RUNTIME_VERSION else 0, if (vpnApplication) StateTriggers.VPN_APPLICATION_RUNTIME_VERSION else 0, if (deviceAppControls) DeviceAppControls.MIN_RUNTIME_VERSION else 0, if(hasProfileTargets) ApplicationSetCapabilities.PROFILE_RUNTIME_VERSION else 0, if(contentCommands)ContentCommandCapabilities.MIN_RUNTIME_VERSION else 0, if(screenTools) ScreenToolActions.MIN_RUNTIME_VERSION else 0, if(appInfo) AppInfoAction.MIN_RUNTIME_VERSION else 0, if(keyChord) KeyChordAction.MIN_RUNTIME_VERSION else 0, if(applicationSets || actionSetReferences)ApplicationSetCapabilities.MIN_RUNTIME_VERSION else 0, if(newSources)ShortcutCapabilities.MIN_RUNTIME_VERSION else 0,if(applicationServices)ApplicationServices.MIN_RUNTIME_VERSION else 0,if(applications)ApplicationCapabilities.MIN_RUNTIME_VERSION else 0, if(domains)ExecutionDomains.MIN_RUNTIME_VERSION else 0, if(gestures)GestureCapabilities.MIN_RUNTIME_VERSION else 0,if(network)HukoriNetworkActions.MIN_RUNTIME_VERSION else 0,if(systemState)SystemStateCapabilities.MIN_RUNTIME_VERSION else 0, if(controlAndWallpaper) ControlCapabilities.MIN_RUNTIME_VERSION else 0, if(applicationActions)ApplicationActions.MIN_RUNTIME_VERSION else 0, if(stateConditions)StateConditions.MIN_RUNTIME_VERSION else 0, if(interactions)DeviceInteractions.MIN_RUNTIME_VERSION else 0, if(sensors)SensorCapabilities.MIN_RUNTIME_VERSION else 0, if(panels)NotificationPanels.MIN_RUNTIME_VERSION else 0, if(bars)SystemBars.MIN_RUNTIME_VERSION else 0, if(screenshots)ScreenshotAction.MIN_RUNTIME_VERSION else 0, if(notificationOptions)NotificationSpecs.ALERT_RUNTIME_VERSION else 0,if(input)InputActions.MIN_RUNTIME_VERSION else 0, if(notifications)NotificationSpecs.MIN_RUNTIME_VERSION else 0,if(controls)SystemControls.MIN_RUNTIME_VERSION else 0, if(connectivity) ConnectivityCapabilities.MIN_RUNTIME_VERSION else 0, if(sql) SqlCapability.MIN_RUNTIME_VERSION else 0, if(flows) FlowCapabilities.MIN_RUNTIME_VERSION else 0, if(names) ContextOutputNames.MIN_RUNTIME_VERSION else 0, if(dialogs) DialogCapabilities.MIN_RUNTIME_VERSION else 0, triggers, if(toast) ToastCapability.MIN_RUNTIME_VERSION else 0, screen)
     }
 }

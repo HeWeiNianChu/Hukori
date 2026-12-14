@@ -136,7 +136,7 @@ internal class ApplicationControls(private val context: Context, private val acc
     private fun removeCards(plan: SystemControlPlan, token: RunToken): Any {
         val all = plan.text("scope") == "ALL"
         val field = if (all) "excludedPackages" else "packages"
-        val packages = ApplicationActions.packages(plan.text(field), allowEmpty = all).toSet()
+        val packages = ((plan.content as? ResolvedApplicationPackages)?.packages ?: ApplicationActions.packages(plan.text(field), allowEmpty = all)).toSet()
         val keepVisible = all && plan.text("keepVisible") == "ON"
         val initial = recentCards()
         check(initial.complete) { "最近任务快照不完整，无法安全移除" }

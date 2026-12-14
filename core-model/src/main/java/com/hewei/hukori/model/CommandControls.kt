@@ -55,7 +55,7 @@ object QuickSettingsTiles {
     val providers=actions+conditions
     val definitions=providers.map { id -> CapabilityDefinition(id="builtin.$id",kind=if(id==STATE)CapabilityKind.CONDITION else CapabilityKind.ACTION,
         name=if(id==STATE)"磁贴状态" else "点击磁贴",category="通知面板",icon="material:Dashboard",
-        description=if(id==STATE)"按准确 tileSpec 读取磁贴状态，区分不可用、未激活和已激活。" else "按准确 tileSpec 提交一次点击；提交不代表磁贴状态已经改变。",
+        description=if(id==STATE)"按磁贴标识（tileSpec）检查快捷开关当前处于已激活、未激活还是不可用状态。" else "按磁贴标识（tileSpec）模拟点击一次快捷开关。",
         parameters=listOf(ParameterField("tileSpec","磁贴 tileSpec",required=true,defaultValue=JsonPrimitive("")))+
             if(id==STATE)listOf(ParameterField("state","状态",ParameterType.CHOICE,defaultValue=JsonPrimitive("ACTIVE"),choices=listOf("ACTIVE","INACTIVE","UNAVAILABLE")))else emptyList(),
         script=ScriptNode(provider=id),outputs=if(id==STATE)"result：Boolean" else "result：Map，status=SUBMITTED、tileSpec",createdAt=0) }

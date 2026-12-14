@@ -38,8 +38,9 @@ class HukoriFluidRippleView @JvmOverloads constructor(
         }
 
     private var fluidConfig: GestureFluidConfig = GestureFluidConfig.DEFAULT.copy(color = edgeColor)
+    private val density: Float get() = resources.displayMetrics.density
     val commitDistancePx: Float
-        get() = fluidConfig.maxTravelPx
+        get() = fluidConfig.maxTravelPx(density)
 
     private var edgeSide = EdgeSide.LEFT
     private var baseX = 0f
@@ -68,7 +69,7 @@ class HukoriFluidRippleView @JvmOverloads constructor(
     fun applyAppearance(config: GestureFluidConfig = fluidConfig.copy(color=SelectionPalette(context).secondaryContainerColor)) {
         fluidConfig = config
         edgeColor = config.resolvedColor
-        strokePaint.strokeWidth = config.strokeWidthPx
+        strokePaint.strokeWidth = config.strokeWidthPx(density)
         strokePaint.color = config.resolvedStrokeColor
         invalidate()
     }
@@ -106,7 +107,7 @@ class HukoriFluidRippleView @JvmOverloads constructor(
         val dx = x - baseX
         val dy = y - baseY
         val distance = sqrt(dx * dx + dy * dy)
-        val maxDistance = fluidConfig.maxTravelPx
+        val maxDistance = fluidConfig.maxTravelPx(density)
 
         if (distance <= maxDistance) {
             currentX = x
@@ -197,7 +198,7 @@ class HukoriFluidRippleView @JvmOverloads constructor(
     }
 
     private fun drawClassic(canvas: Canvas, animationAlpha: Float) {
-        val baseRadius = fluidConfig.baseRadiusPx
+        val baseRadius = fluidConfig.baseRadiusPx(density)
         val bulgeDist = bulgeDistance
         val bulgeRadius = baseRadius + bulgeDist * 0.3f
         val controlOffsetPeek = bulgeDist * fluidConfig.peekFactor * animationAlpha
@@ -283,8 +284,8 @@ class HukoriFluidRippleView @JvmOverloads constructor(
     }
 
     private fun drawCapsule(canvas: Canvas, animationAlpha: Float) {
-        val barSize = fluidConfig.baseRadiusPx * 1.15f
-        val peek = 18f.dp2px * fluidConfig.sizeScale +
+        val barSize = fluidConfig.baseRadiusPx(density) * 1.15f
+        val peek = dp2px(18f) * fluidConfig.sizeScale +
             bulgeDistance * fluidConfig.peekFactor * animationAlpha
         val radius = barSize / 2f
         val rect = capsuleRect
@@ -316,9 +317,9 @@ class HukoriFluidRippleView @JvmOverloads constructor(
     }
 
     private fun drawArc(canvas: Canvas, animationAlpha: Float) {
-        val radius = fluidConfig.baseRadiusPx + bulgeDistance * 0.22f
+        val radius = fluidConfig.baseRadiusPx(density) + bulgeDistance * 0.22f
         val peek = (bulgeDistance * fluidConfig.peekFactor * animationAlpha)
-            .coerceAtLeast(8f.dp2px * fluidConfig.sizeScale)
+            .coerceAtLeast(dp2px(8f) * fluidConfig.sizeScale)
         val cx: Float
         val cy: Float
         when (edgeSide) {
@@ -359,19 +360,21 @@ class HukoriFluidRippleView @JvmOverloads constructor(
             Shader.TileMode.CLAMP
         )
         canvas.drawCircle(cx, cy, radius, edgePaint)
-        if (fluidConfig.strokeWidthPx > 0f) {
+        val strokeWidth = fluidConfig.strokeWidthPx(density)
+        if (strokeWidth > 0f) {
             strokePaint.shader = null
             strokePaint.color = modulatedStrokeColor(animationAlpha)
-            strokePaint.strokeWidth = fluidConfig.strokeWidthPx
+            strokePaint.strokeWidth = strokeWidth
             canvas.drawCircle(cx, cy, radius, strokePaint)
         }
     }
 
     private fun drawStroke(canvas: Canvas, path: Path, animationAlpha: Float) {
-        if (fluidConfig.strokeWidthPx <= 0f) return
+        val strokeWidth = fluidConfig.strokeWidthPx(density)
+        if (strokeWidth <= 0f) return
         strokePaint.shader = null
         strokePaint.color = modulatedStrokeColor(animationAlpha)
-        strokePaint.strokeWidth = fluidConfig.strokeWidthPx
+        strokePaint.strokeWidth = strokeWidth
         canvas.drawPath(path, strokePaint)
     }
 
@@ -381,10 +384,11 @@ class HukoriFluidRippleView @JvmOverloads constructor(
         radius: Float,
         animationAlpha: Float,
     ) {
-        if (fluidConfig.strokeWidthPx <= 0f) return
+        val strokeWidth = fluidConfig.strokeWidthPx(density)
+        if (strokeWidth <= 0f) return
         strokePaint.shader = null
         strokePaint.color = modulatedStrokeColor(animationAlpha)
-        strokePaint.strokeWidth = fluidConfig.strokeWidthPx
+        strokePaint.strokeWidth = strokeWidth
         canvas.drawRoundRect(rect, radius, radius, strokePaint)
     }
 
@@ -473,7 +477,5 @@ class HukoriFluidRippleView @JvmOverloads constructor(
     companion object {
         const val TAG = "HukoriFluidRippleView"
         const val MAX_BULGE_DISTANCE_DP = 60f
-        val maxBulgeDistancePx: Float
-            get() = MAX_BULGE_DISTANCE_DP.dp2px
     }
 }

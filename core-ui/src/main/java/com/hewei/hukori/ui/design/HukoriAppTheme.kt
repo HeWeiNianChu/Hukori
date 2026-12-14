@@ -46,7 +46,7 @@ data class HukoriAccentColorPreset(
 )
 
 val HukoriAccentColorPresets: List<HukoriAccentColorPreset> = listOf(
-    HukoriAccentColorPreset(label = "默认", hex = null),
+    HukoriAccentColorPreset(label = "系统取色", hex = null),
     HukoriAccentColorPreset("粉色", "#B94073"),
     HukoriAccentColorPreset("红色", "#BA1A1A"),
     HukoriAccentColorPreset("橙色", "#944A00"),
@@ -80,8 +80,12 @@ fun HukoriAppTheme(
     }
     val context = LocalContext.current
     val configuration = LocalConfiguration.current
-    val controller = remember(context, configuration, themeMode, accentColor, appearance.paletteStyle, appearance.colorSpec, dark) {
-        createHukoriThemeController(context, themeMode, accentColor, appearance, dark)
+    val systemSeed = remember(context, configuration, themeMode, accentColor, dark) {
+        if (Build.VERSION.SDK_INT >= 31 && themeMode.supportsAccentColor && accentColor == null)
+            systemThemeSeed(context, dark) else null
+    }
+    val controller = remember(themeMode, accentColor, systemSeed, appearance.paletteStyle, appearance.colorSpec, dark) {
+        cachedHukoriThemeController(themeMode, accentColor ?: systemSeed, appearance, dark)
     }
     val density = LocalDensity.current
     val scaledDensity = remember(density, appearance.scalePercent) {
@@ -103,12 +107,25 @@ fun HukoriAppTheme(
     }
 }
 
-/** Shared with desktop widgets so a selected seed/style/spec has one source of truth. */
-fun createHukoriThemeController(context: android.content.Context, themeMode: HukoriThemeMode,
-    accentColor: Color?, appearance: AppearancePreferences, dark: Boolean): ThemeController {
-    val seed = if (Build.VERSION.SDK_INT >= 31 && themeMode.supportsAccentColor && accentColor == null)
-        systemThemeSeed(context, dark) else HukoriBrandSeed
-    val effectiveAccent = if (themeMode.supportsAccentColor) accentColor ?: seed else null
+private data class ThemeControllerKey(
+    val mode: ColorSchemeMode,
+    val accentValue: ULong?,
+    val palette: ThemePaletteStyle,
+    val spec: ThemeColorSpec,
+    val dark: Boolean,
+)
+
+private val themeControllerCache = object : LinkedHashMap<ThemeControllerKey, ThemeController>(8, 0.75f, true) {
+    override fun removeEldestEntry(eldest: MutableMap.MutableEntry<ThemeControllerKey, ThemeController>?): Boolean = size > 8
+}
+
+private fun cachedHukoriThemeController(
+    themeMode: HukoriThemeMode,
+    resolvedAccent: Color?,
+    appearance: AppearancePreferences,
+    dark: Boolean,
+): ThemeController {
+    val effectiveAccent = if (themeMode.supportsAccentColor) resolvedAccent ?: HukoriBrandSeed else null
     val palette = when (appearance.paletteStyle) {
         PaletteStyle.TONAL_SPOT -> ThemePaletteStyle.TonalSpot
         PaletteStyle.NEUTRAL -> ThemePaletteStyle.Neutral
@@ -123,8 +140,26 @@ fun createHukoriThemeController(context: android.content.Context, themeMode: Huk
     }
     val spec = if (appearance.colorSpec == ColorSpecification.SPEC_2025 && appearance.paletteStyle.supports2025)
         ThemeColorSpec.Spec2025 else ThemeColorSpec.Spec2021
-    return ThemeController(colorSchemeMode = themeMode.colorSchemeMode, keyColor = effectiveAccent,
-        paletteStyle = palette, colorSpec = spec, isDark = dark)
+    val key = ThemeControllerKey(themeMode.colorSchemeMode, effectiveAccent?.value, palette, spec, dark)
+    return synchronized(themeControllerCache) {
+        themeControllerCache.getOrPut(key) {
+            ThemeController(
+                colorSchemeMode = themeMode.colorSchemeMode,
+                keyColor = effectiveAccent,
+                paletteStyle = palette,
+                colorSpec = spec,
+                isDark = dark,
+            )
+        }
+    }
+}
+
+/** Shared with desktop widgets so a selected seed/style/spec has one source of truth. */
+fun createHukoriThemeController(context: android.content.Context, themeMode: HukoriThemeMode,
+    accentColor: Color?, appearance: AppearancePreferences, dark: Boolean): ThemeController {
+    val seed = if (Build.VERSION.SDK_INT >= 31 && themeMode.supportsAccentColor && accentColor == null)
+        systemThemeSeed(context, dark) else HukoriBrandSeed
+    return cachedHukoriThemeController(themeMode, accentColor ?: seed, appearance, dark)
 }
 
 /** Parse "#RRGGBB" (with optional alpha) into a [Color], or null when malformed/blank. */

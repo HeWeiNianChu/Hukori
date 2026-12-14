@@ -20,17 +20,34 @@ import java.util.UUID
 import java.util.concurrent.*
 
 enum class StoreConnectionState { CONNECTING, CONNECTED, READ_ONLY_CACHE, SELECTION_REQUIRED, READ_ONLY_RECOVERY, INCOMPATIBLE }
-class Repository(context:Context,private val connectFramework:Boolean=true,private val ownedEngine:String?=null) {
+class Repository(
+    context:Context,
+    private val connectFramework:Boolean=true,
+    private val ownedEngine:String?=null,
+    deferBackgroundWorkUntilFirstFrame:Boolean=false,
+) {
     private val applicationContext=context.applicationContext
     val imageAssets by lazy { ImageAssetStore.get(applicationContext).also(CommandClipboard::bindImages) }
     private val user=Process.myUid()/100000
-    private val io=ScheduledThreadPoolExecutor(1) { r->Thread(r,"hukori-client").apply { isDaemon=true } }
+    private val io=ScheduledThreadPoolExecutor(1) { r->
+        Thread({
+            runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND) }
+            r.run()
+        },"hukori-client").apply { isDaemon=true }
+    }
     private val peerReadyNotifier=PeerReadyNotifier {
         applicationContext.contentResolver.notifyChange(android.net.Uri.parse("content://${Wire.AUTHORITY}/${Protocol.PEER_READY_PATH}"),null)
     }
     private val connectionRequests=PeerReadyNotifier("hukori-connection",::connectionEvent)
-    private val cachePrefs=context.createDeviceProtectedStorageContext().getSharedPreferences("hukori-client-cache",0)
-    private val applicationDirectory=ApplicationDirectory(user)
+    private val cachePrefs by lazy { applicationContext.createDeviceProtectedStorageContext().getSharedPreferences("hukori-client-cache",0) }
+    private val startupSeed=if(connectFramework) StartupSnapshotStore.peekPreloaded() else null
+    private val startupWorkGate=CountDownLatch(if(connectFramework && deferBackgroundWorkUntilFirstFrame && startupSeed!=null) 1 else 0)
+    internal fun releaseStartupWorkGate() { startupWorkGate.countDown() }
+    private fun awaitFirstFrame() {
+        if(startupWorkGate.count>0L) runCatching { startupWorkGate.await(220L,TimeUnit.MILLISECONDS) }
+    }
+    private val applicationDirectoryDelegate = lazy { ApplicationDirectory(user) }
+    private val applicationDirectory by applicationDirectoryDelegate
     private val legacyPrefs by lazy { context.createDeviceProtectedStorageContext().getSharedPreferences("hukori-store",0) }
     val external by lazy { requireUserUnlocked(); ExternalIngress(applicationContext,this) }
     val contextMenus=MutableStateFlow(ContextMenuSettings())
@@ -57,7 +74,12 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
     private val retiredSessions=ConcurrentHashMap.newKeySet<StartupSession>()
     // Fixed step count, one in-flight operation per step. Idle threads leave after 15 seconds.
     private val startupWorker=ThreadPoolExecutor(4,4,15,TimeUnit.SECONDS,ArrayBlockingQueue(64),
-        { task->Thread(task,"hukori-startup").apply { isDaemon=true } }).apply { allowCoreThreadTimeOut(true) }
+        { task->
+            Thread({
+                runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND) }
+                task.run()
+            },"hukori-startup").apply { isDaemon=true }
+        }).apply { allowCoreThreadTimeOut(true) }
     private val startupDiagnosticGate=Any()
     private var startupNotice=""
     private val startupState=MutableStateFlow<Map<String,StartupStatus>>(emptyMap())
@@ -70,8 +92,16 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         check(applicationContext.getSystemService(UserManager::class.java)?.isUserUnlocked==true) { "请首次解锁手机后重试" }
     }
 
+    private fun sessionComplete(session: StartupSession?): Boolean {
+        if (session == null || session.dead.get()) return false
+        val states = session.steps.snapshot().values
+        return states.isNotEmpty() && states.all { it.state == StartupState.COMPLETE }
+    }
+
     /** Real foreground/feature/framework events can recover failed steps, even with the same Binder. */
     fun resumeStartup() {
+        if (!connectFramework || retiringRuntime) return
+        if (sessionComplete(runtimeSession) && sessionComplete(storeSession)) return
         requestRuntimeConnection()
     }
     private fun resumeInitialization() {
@@ -96,7 +126,7 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         val failure=states.entries.firstOrNull { it.value.state==StartupState.FAILED }
         val labels=mapOf("runtime.lifecycle" to "运行时监听", "runtime.shell" to "命令服务", "runtime.external" to "外部调用",
             "runtime.attachments" to "分享附件核对", "runtime.screenshot" to "截图宿主", "runtime.notification" to "通知宿主",
-            "store.hello" to "系统存储", "store.listener" to "存储监听", "store.migration" to "旧数据迁移", "store.metadata" to "配置读取")
+            "store.hello" to "系统存储", "store.listener" to "存储监听", "store.migration" to "旧数据迁移", "store.metadata" to "配置读取", "store.globals" to "全局变量读取")
         val next=failure?.let { "${labels[it.key] ?: "连接初始化"}尚未完成，下次连接或打开应用时重试" }.orEmpty()
         if(next!=startupNotice) {
             if(next.isNotEmpty())android.util.Log.w("HukoriStartup","${failure?.key}: ${failure?.value?.failure}")
@@ -161,7 +191,8 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
     val message=MutableStateFlow("")
     val connection=MutableStateFlow(StoreConnectionState.CONNECTING)
     val generation=MutableStateFlow(0L)
-    val readIndex=MutableStateFlow(P.ReadIndex.getDefaultInstance())
+    private val readIndexFlow = lazy { MutableStateFlow(P.ReadIndex.getDefaultInstance()) }
+    val readIndex: MutableStateFlow<P.ReadIndex> get() = readIndexFlow.value
     val storageEngine=MutableStateFlow("")
     val pendingDrafts=MutableStateFlow(0)
     val edits by lazy { CommandEditStore(context, this) }
@@ -218,15 +249,48 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         check(target.protocolVersion >= 9) { "当前已加载模块尚不支持设备能力，请在适当时机加载新版模块" }
         return Wire.json.decodeFromString(target.deviceCapabilityState)
     }
-    val appearance=MutableStateFlow(AppearancePreferences())
+    val appearance=MutableStateFlow(startupSeed?.appearance ?: AppearancePreferences())
     private val appearanceLock = Any()
     private var appearanceRevision = 0L
     private var appearanceLocal = false
     private val savedAppearanceValue=MutableStateFlow<AppearancePreferences?>(null)
     val savedAppearance=savedAppearanceValue.asStateFlow()
-    val directLayout=MutableStateFlow(ListPreferences())
-    val autoLayout=MutableStateFlow(ListPreferences())
-    val collections=MutableStateFlow<List<CommandCollection>>(emptyList())
+    val directLayout=MutableStateFlow(startupSeed?.directLayout ?: ListPreferences())
+    val autoLayout=MutableStateFlow(startupSeed?.autoLayout ?: ListPreferences())
+    val collections=MutableStateFlow<List<CommandCollection>>(startupSeed?.collections ?: emptyList())
+    @Volatile private var directHomeCache: CachedHomePage? = startupSeed?.directHome
+    @Volatile private var autoHomeCache: CachedHomePage? = null
+    private val snapshotPersistGate = Any()
+    private var snapshotPersistJob: ScheduledFuture<*>? = null
+    internal fun cachedHome(command: Boolean, signature: String): CachedHomePage? =
+        (if (command) directHomeCache else autoHomeCache)?.takeIf { it.signature == signature }
+    internal fun rememberHome(command: Boolean, page: CachedHomePage) {
+        if (command) {
+            if (directHomeCache == page) return
+            directHomeCache = page
+            scheduleStartupSnapshotWrite()
+        } else {
+            autoHomeCache = page
+        }
+    }
+    private fun scheduleStartupSnapshotWrite() {
+        if (!connectFramework) return
+        synchronized(snapshotPersistGate) {
+            snapshotPersistJob?.cancel(false)
+            snapshotPersistJob = runCatching {
+                io.schedule({
+                    val snap = StartupSnapshot(
+                        appearance = savedAppearanceValue.value ?: appearance.value,
+                        directLayout = directLayout.value,
+                        autoLayout = autoLayout.value,
+                        collections = collections.value,
+                        directHome = directHomeCache,
+                    )
+                    runCatching { StartupSnapshotStore.write(applicationContext, snap) }
+                }, 400L, TimeUnit.MILLISECONDS)
+            }.getOrNull()
+        }
+    }
     @Volatile var client:StoreClient?=null;private set
     private val details=object:LinkedHashMap<String,RuleDefinition>(32,.75f,true){override fun removeEldestEntry(e:MutableMap.MutableEntry<String,RuleDefinition>?)=size>32}
     private val capabilityCache=object:LinkedHashMap<String,CapabilityDefinition>(64,.75f,true){override fun removeEldestEntry(e:MutableMap.MutableEntry<String,CapabilityDefinition>?)=size>64}
@@ -272,18 +336,23 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
             client=StoreClient(endpoint,user);connection.value=StoreConnectionState.CONNECTED
             migrate();refreshMetadata()
         } else {
-            io.execute { runCatching { loadCache() }.onFailure(::failed);unlock.observe() }
+            io.execute {
+                awaitFirstFrame()
+                if(!metadataPublished) runCatching { loadCache() }.onFailure(::failed)
+                unlock.observe()
+                XposedServiceHelper.registerListener(object:XposedServiceHelper.OnServiceListener {
+                    override fun onServiceBind(bound:XposedService){frameworkService=bound;frameworkConnection.value=bound;framework.value="${bound.frameworkName} ${bound.frameworkVersion} / API ${bound.apiVersion}";resumeStartup()}
+                    override fun onServiceDied(dead:XposedService){if(frameworkService===dead){frameworkService=null;frameworkConnection.value=null;framework.value="框架连接已断开"}}
+                })
+            }
             requestRuntimeConnection()
-            XposedServiceHelper.registerListener(object:XposedServiceHelper.OnServiceListener {
-                override fun onServiceBind(bound:XposedService){frameworkService=bound;frameworkConnection.value=bound;framework.value="${bound.frameworkName} ${bound.frameworkVersion} / API ${bound.apiVersion}";resumeStartup()}
-                override fun onServiceDied(dead:XposedService){if(frameworkService===dead){frameworkService=null;frameworkConnection.value=null;framework.value="框架连接已断开"}}
-            })
 
         }
     }
     /** One pending demand covers a burst; no timer and no unbounded queue of discovery calls. */
     private fun requestRuntimeConnection() { if(connectFramework)connectionRequests.signal() }
     private fun connectionEvent() {
+        awaitFirstFrame()
         if(retiringRuntime)return
         unlock.observe();resumeInitialization()
         if(client==null)runCatching { ServiceDiscovery.find(ServiceDiscovery.STORE)?.let(::connectStore) }.onFailure(::failed)
@@ -396,7 +465,7 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         fun current()=storeSession===this&&!retiringRuntime&&!dead.get()
         private val listener=object:IHukoriStoreListener.Stub(){
             override fun onStoreChanged(userId:Int,value:Long) {
-                if(userId==user&&current()&&listenerRegistered)steps.request(setOf("metadata"))
+                if(userId==user&&current()&&listenerRegistered)steps.request(setOf("metadata","globals"))
             }
         }
         override val death=IBinder.DeathRecipient {
@@ -428,7 +497,8 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
                 if(needsMigration)migrate(store,::current)
                 synchronized(connectionGate){if(current())migrationBlocked=false};true
             },
-            StartupSteps.Step("metadata",after=setOf("migration")) { refreshMetadata(store);true },
+            StartupSteps.Step("metadata",after=setOf("migration")) { refreshMetadata(store, includeGlobals = false);true },
+            StartupSteps.Step("globals",after=setOf("metadata")) { refreshGlobals(store);true },
         ))
         @Synchronized override fun release() {
             check(steps.close().isDone) { "存储初始化仍在退出" }
@@ -524,6 +594,7 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
     fun publish():Boolean=connection.value==StoreConnectionState.CONNECTED
     fun acceptRuntimeSnapshot(payload:String){error("旧整包配置写入已停用")}
     private fun loadCache() {
+        if(synchronized(connectionGate){ metadataPublished })return
         val values=cachePrefs.getString("settings",null)?.let { Wire.json.decodeFromString<Map<String,String>>(it) }
         val settings=values?.let(::decodeSettings)
         synchronized(metadataGate) {
@@ -579,7 +650,7 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         message.value="系统存储版本较旧，请更新后端"
         return false
     }
-    private fun refreshMetadata(target:StoreClient?=client) {
+    private fun refreshMetadata(target:StoreClient?=client, includeGlobals:Boolean=true) {
         val c=target ?: return
         val readGate=synchronized(connectionGate) {
             if(client!==c)return
@@ -597,9 +668,7 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
             val settings=decodeSettings(values)
             val encodedSettings=Wire.json.encodeToString(values)
             var readGeneration=status.generation
-            val globals=if(!connectFramework || runCatching{runtime.value?.protocolVersion ?: 0}.getOrDefault(0)>=14)
-                readVariablePage("",false){q->c.variables(q).also{readGeneration=maxOf(readGeneration,it.generation)}}.values
-            else c.entries("globals").associate { it.key to Wire.json.decodeFromString<VariableValue>(it.value.toStringUtf8()) }
+            val globals=if(includeGlobals) readGlobalsMap(c) { readGeneration=maxOf(readGeneration,it) } else null
             synchronized(metadataGate) {
                 synchronized(connectionGate) {
                     if(client!==c)return
@@ -607,15 +676,40 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
                     readIndex.value=status.readIndex;storageEngine.value=status.engine
                     connection.value=if(status.readOnly)StoreConnectionState.READ_ONLY_RECOVERY else if(migrationBlocked)StoreConnectionState.READ_ONLY_CACHE else StoreConnectionState.CONNECTED
                     applySettings(settings)
-                    snapshot.value=snapshot.value.copy(generation=readGeneration,globals=globals)
+                    snapshot.value=if(globals!=null) snapshot.value.copy(generation=readGeneration,globals=globals)
+                        else snapshot.value.copy(generation=readGeneration)
                     metadataPublished=true
                 }
                 // Persist in publication order, without holding the Binder acceptance gate.
                 val edit=cachePrefs.edit().putString("settings",encodedSettings)
                 values["recent-icons"]?.let { edit.putString("recent-icons",it) }
                 edit.apply()
+                scheduleStartupSnapshotWrite()
             }
             if(!connectFramework)snapshot.value=snapshot.value.copy(rules=allCards().map { getRule(it.id) })
+        }
+    }
+    private fun readGlobalsMap(c:StoreClient, onGeneration:(Long)->Unit):Map<String,VariableValue> =
+        if(!connectFramework || runCatching{runtime.value?.protocolVersion ?: 0}.getOrDefault(0)>=14)
+            readVariablePage("",false){q->c.variables(q).also{onGeneration(it.generation)}}.values
+        else c.entries("globals").associate { it.key to Wire.json.decodeFromString<VariableValue>(it.value.toStringUtf8()) }
+    private fun refreshGlobals(target:StoreClient?=client) {
+        val c=target ?: return
+        val readGate=synchronized(connectionGate) {
+            if(client!==c)return
+            storeSession?.takeIf { it.store===c }?.metadataReadGate ?: localMetadataReadGate
+        }
+        synchronized(readGate) {
+            if(client!==c)return
+            var readGeneration=generation.value
+            val globals=readGlobalsMap(c) { readGeneration=maxOf(readGeneration,it) }
+            synchronized(metadataGate) {
+                synchronized(connectionGate) {
+                    if(client!==c)return
+                    if(readGeneration>generation.value)generation.value=readGeneration
+                    snapshot.value=snapshot.value.copy(generation=maxOf(snapshot.value.generation,readGeneration),globals=globals)
+                }
+            }
         }
     }
     private fun entry(domain:String,key:String,value:String,secret:Boolean=false)=P.Entry.newBuilder().setDomain(domain).setKey(key).setValue(ByteString.copyFromUtf8(value)).setSecret(secret).build()
@@ -630,8 +724,9 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         applicationDirectory.icon(profile, pkg, revision)
     fun prepareApplicationCatalog(modules: Boolean = false) = applicationDirectory.request(modules)
     suspend fun installedApplications():List<ApplicationCatalogEntry> = applicationDirectory.snapshot()
-    fun closeApplicationDirectory() = applicationDirectory.close()
+    fun closeApplicationDirectory() { if (applicationDirectoryDelegate.isInitialized()) applicationDirectory.close() }
     internal fun closeStartup() {
+        synchronized(snapshotPersistGate) { snapshotPersistJob?.cancel(false); snapshotPersistJob = null }
         connectionRequests.close()
         check(connectionRequests.awaitClosed(3000)) { "连接发现仍在退出" }
         unlock.close()
@@ -1228,10 +1323,13 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         persistDrafts(mapOf(key to version))
     }
     fun writeDraft(key:String,value:String){
-        if(connection.value!=StoreConnectionState.CONNECTED){message.value="离线只读，草稿未保存";return}
         require(value.toByteArray().size<=IndexedRuleStore.BODY_BYTES)
         synchronized(draftGate) {
             val version=updateDraft(key,value)
+            if(connection.value!=StoreConnectionState.CONNECTED){
+                message.value="离线只读，草稿仅暂存于内存"
+                return
+            }
             draftJobs[key]=io.schedule({runCatching { persistDrafts(mapOf(key to version)) }.onFailure(::failed)},500,TimeUnit.MILLISECONDS)
         }
     }
@@ -1252,8 +1350,36 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
         c.commit(P.Mutation.newBuilder().addPuts(P.Entry.newBuilder().setDomain("execution-draft").setKey(id).setValue(RuleCodec.encode(rule).toByteString())).build())
         return try {target.executeStoredDraft(id)}finally{runCatching{c.commit(P.Mutation.newBuilder().addRemoves(entry("execution-draft",id,"")).build())}}
     }
+    @kotlinx.serialization.Serializable data class SystemBackupInfo(val timestampMs: Long, val ruleCount: Int, val collectionCount: Int)
+    fun clearedLogCutoffs(): Map<String, Long> = buildMap {
+        cachePrefs.all.forEach { (k, v) ->
+            val ts = (v as? Number)?.toLong() ?: return@forEach
+            if (k == "cleared_logs_all") put("", ts)
+            else if (k.startsWith("cleared_logs_rule:")) put(k.removePrefix("cleared_logs_rule:"), ts)
+        }
+    }
+    fun setClearedLogCutoffMs(ruleId: String = "", cutoffMs: Long) {
+        val key = if (ruleId.isBlank()) "cleared_logs_all" else "cleared_logs_rule:$ruleId"
+        cachePrefs.edit().putLong(key, cutoffMs).apply()
+    }
+    fun systemBackupInfo(): SystemBackupInfo? {
+        val raw = runCatching { client?.entry("migration-backup", "latest-backup-meta.json")?.value?.toStringUtf8() }.getOrNull()
+            ?: cachePrefs.getString("latest_backup_meta", null)
+        return raw?.let { runCatching { Wire.json.decodeFromString<SystemBackupInfo>(it) }.getOrNull() }
+    }
     fun history():List<ExecutionRecord> = client?.request("entries"){domain="history"}?.entriesList.orEmpty().map {Wire.json.decodeFromString(it.value.toStringUtf8())}
-    fun backup(){writable().request("backup")}
+    fun backup(): SystemBackupInfo {
+        val info = SystemBackupInfo(
+            timestampMs = System.currentTimeMillis(),
+            ruleCount = runCatching { allCards().size }.getOrDefault(0),
+            collectionCount = collections.value.size,
+        )
+        val encoded = Wire.json.encodeToString(info)
+        runCatching { writable().commit(P.Mutation.newBuilder().addPuts(entry("migration-backup", "latest-backup-meta.json", encoded)).build()) }
+        writable().request("backup")
+        cachePrefs.edit().putString("latest_backup_meta", encoded).apply()
+        return info
+    }
     fun restoreBackup(){val c=client ?: error("系统存储未连接");c.request("restore"){key="RESTORE_HUKORI_BACKUP"};synchronized(capabilityCache){capabilityCache.clear()};refreshMetadata()}
     fun legacyMigrationPreview():RuleSnapshot?=client?.entry("migration-backup","snapshot.json")?.value?.toStringUtf8()?.let(Wire::decodeSnapshot)
     fun applyLegacyMigration(replace:Boolean) {
@@ -1280,6 +1406,9 @@ class Repository(context:Context,private val connectFramework:Boolean=true,priva
             runCatching(finishAssets).onFailure { message.value="系统数据已清除，图片引用整理失败：${it.message.orEmpty()}" }
         }
         synchronized(details){details.clear()};synchronized(capabilityCache){capabilityCache.clear()}
+        directHomeCache=null;autoHomeCache=null
+        synchronized(snapshotPersistGate){snapshotPersistJob?.cancel(false);snapshotPersistJob=null}
+        StartupSnapshotStore.clear(applicationContext)
         migrationBlocked=false;generation.value=-1;cachePrefs.edit().clear().commit()
         cacheDir.listFiles()?.forEach{it.delete()};refreshMetadata()
     }

@@ -18,7 +18,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Direct WMS listener registration. No InputFilter replacement, accessibility service or new Hook. */
 internal class SystemGesturePlatform(private val context:Context,private val loader:ClassLoader,
-    private val ui:Handler,private val windows:HukoriWindowFactory,private val composeStarting:()->Unit) : GesturePlatform {
+    private val ui:Handler,private val windows:HukoriWindowFactory,private val composeStarting:()->Unit,
+    private val appearance:()->AppearancePreferences={ AppearancePreferences() }) : GesturePlatform {
     private val displays=context.getSystemService(DisplayManager::class.java)
     private val events=SystemInputEvents(context,loader)
     private val owners=ConcurrentHashMap.newKeySet<AutoCloseable>()
@@ -100,7 +101,7 @@ internal class SystemGesturePlatform(private val context:Context,private val loa
         (event.isFromSource(InputDevice.SOURCE_TOUCHSCREEN) || event.isFromSource(InputDevice.SOURCE_STYLUS))
     override fun openRecording(user:Int,spec:GestureSpec,armed:Boolean,sink:GestureCaptureSink):GestureRecordingSession {
         check(!closed);var drop=false
-        val overlay=HukoriGestureOverlay(ui,windows,composeStarting,user,spec,armed,sink::begin,{sink.stop(it)},sink::failure)
+        val overlay=HukoriGestureOverlay(ui,windows,composeStarting,user,spec,armed,sink::begin,{sink.stop(it)},sink::failure,appearance())
         lateinit var watch:PointerWatch
         watch=PointerWatch(spec.displayId,sink::boundary,{event->
             if(physical(event)) {

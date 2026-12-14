@@ -90,7 +90,9 @@ private val LocalNoticeObstructions = staticCompositionLocalOf<MutableMap<Any,In
     val base=WindowInsets.safeDrawing.union(WindowInsets.ime).getBottom(density)
     val bottom=with(density) {maxOf(base,obstructions.values.maxOrNull() ?: 0).toDp()}+12.dp
     val undoVisible = undoController.current != null
-    val snackbarExtraBottom by animateDpAsState(if (undoVisible) 68.dp else 0.dp, label = "snackbarUndoAvoidance")
+    val measuredUndoDp = with(density) { undoController.measuredHeightPx.toDp() }
+    val targetUndoAvoidance = if (undoVisible) (if (measuredUndoDp > 0.dp) measuredUndoDp else 56.dp) + 12.dp else 0.dp
+    val snackbarExtraBottom by animateDpAsState(targetUndoAvoidance, label = "snackbarUndoAvoidance")
     CompositionLocalProvider(
         LocalNoticeObstructions provides obstructions,
         LocalHukoriUndo provides undoController,

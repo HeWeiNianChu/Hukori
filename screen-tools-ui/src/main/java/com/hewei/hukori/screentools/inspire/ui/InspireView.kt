@@ -140,7 +140,7 @@ class InspireView : ConstraintLayout {
         // Initialize FAB, pinned to bottom-right with safe-area insets and modern vector icon
         screenshotFab = FloatingActionButton(context).apply {
             id = generateViewId()
-            setImageResource(R.drawable.hukori_tools_baseline_save_24)
+            setImageResource(R.drawable.hukori_tools_ic_fullscreen_capture_24)
             contentDescription = "识别屏幕；长按全屏识屏"
             backgroundTintList = ColorStateList.valueOf(palette.primaryColor)
             imageTintList = ColorStateList.valueOf(Color.WHITE)
@@ -292,7 +292,6 @@ class InspireView : ConstraintLayout {
         super.onDraw(canvas)
 
         if (isDrawingPath) {
-            inspireHintPill?.visibility = GONE
             dragSelectShrunkRect.apply {
                 left =
                     minOf(dragSelectRect.left, dragSelectRect.right) - DRAG_SELECT_PAINT_WIDTH_HALF
@@ -687,6 +686,7 @@ class InspireView : ConstraintLayout {
         isAdjustingEdge = false
         dragSelectRect.setEmpty()
         detectedTextBoxes = emptyList()
+        inspireHintPill?.visibility = VISIBLE
         overlayToast?.hide(immediate = true)
         if (::fluidRippleView.isInitialized) fluidRippleView.stopImmediate()
         removeFunctionItem()
@@ -703,6 +703,7 @@ class InspireView : ConstraintLayout {
         touchHandler.reset()
         dragSelectRect.set(fullScreenRect)
         isDrawingPath = true
+        inspireHintPill?.visibility = GONE
         showScreenShotFab(INVISIBLE)
         inspireViewCallBack.onSelectionStarted()
         inspireViewCallBack.onDragMove(Rect(fullScreenRect))
@@ -730,6 +731,7 @@ class InspireView : ConstraintLayout {
     fun reSelect() {
         needDoubleCheck = true
         isDrawingPath = true
+        inspireHintPill?.visibility = GONE
         showFunctionItem()
         invalidate()
         showScreenShotFab(VISIBLE)
@@ -766,6 +768,7 @@ class InspireView : ConstraintLayout {
         private var downX = 0f
         private var downY = 0f
         private var touchCancel = false
+        private var activePointerId = MotionEvent.INVALID_POINTER_ID
         private var pendingTextBox: Rect? = null
         private var textBoxDownX = 0f
         private var textBoxDownY = 0f
@@ -784,8 +787,15 @@ class InspireView : ConstraintLayout {
             isAdjustingEdge = false
             selectedEdge = Edge.NONE
             touchCancel = true
+            activePointerId = MotionEvent.INVALID_POINTER_ID
             stopEdgeBack(immediate = true)
         }
+
+        private fun pointerRawX(event: MotionEvent, pointerIndex: Int): Float =
+            (event.rawX - event.x) + event.getX(pointerIndex)
+
+        private fun pointerRawY(event: MotionEvent, pointerIndex: Int): Float =
+            (event.rawY - event.y) + event.getY(pointerIndex)
 
         private fun isInsideRect(x: Float, y: Float): Boolean {
             val padding = maxOf(20f.dp2px, EDGE_BACK_ZONE_DP.dp2px).toInt()
@@ -830,86 +840,76 @@ class InspireView : ConstraintLayout {
             when (event.action and MotionEvent.ACTION_MASK) {
                 MotionEvent.ACTION_DOWN -> {
                     touchCancel = false
-                    val inSelection = isTouchInSelectionArea(event.rawX, event.rawY)
+                    activePointerId = event.getPointerId(0)
+                    val x = event.rawX
+                    val y = event.rawY
+                    val inSelection = isTouchInSelectionArea(x, y)
                     linkTouch.cancel()
                     // Existing selection handles and text boxes keep their original priority.
-                    if (!inSelection && inspireViewCallBack.onLinkTouchDown(event.rawX, event.rawY)) {
-                        linkTouch.begin(event.rawX, event.rawY)
+                    if (!inSelection && inspireViewCallBack.onLinkTouchDown(x, y)) {
+                        linkTouch.begin(x, y)
                         return true
                     }
-                    if (!inSelection && tryStartEdgeBack(event)) return true
+                    if (!inSelection && tryStartEdgeBack(x, y)) return true
                     pendingTextBox = if (needDoubleCheck) {
                         detectedTextBoxes
-                            .filter { it.contains(event.rawX.toInt(), event.rawY.toInt()) }
+                            .filter { it.contains(x.toInt(), y.toInt()) }
                             .minByOrNull { it.width().toLong() * it.height() }
                             ?.let(::Rect)
                     } else {
                         null
                     }
-                    textBoxDownX = event.rawX
-                    textBoxDownY = event.rawY
-                    if (pendingTextBox == null) startSelection(event.rawX, event.rawY)
+                    textBoxDownX = x
+                    textBoxDownY = y
+                    if (pendingTextBox == null) startSelection(x, y)
                 }
 
                 MotionEvent.ACTION_POINTER_DOWN -> {
-                    // Ignore accidental secondary finger touches instead of cancelling selection.
+                    // Ignore secondary fingers while keeping activePointerId pinned to finger 0.
                 }
 
                 MotionEvent.ACTION_MOVE -> {
+                    val idx = if (activePointerId != MotionEvent.INVALID_POINTER_ID) event.findPointerIndex(activePointerId) else -1
+                    if (idx < 0) return true
+                    val x = pointerRawX(event, idx)
+                    val y = pointerRawY(event, idx)
                     if (isEdgeBacking) {
-                        fluidRippleView.updatePosition(event.rawX, event.rawY)
+                        fluidRippleView.updatePosition(x, y)
                         return true
                     }
                     if (!touchCancel) {
                         if (linkTouch.pending) {
-                            if (linkTouch.move(event.rawX, event.rawY)) return true
+                            if (linkTouch.move(x, y)) return true
                             startSelection(linkTouch.downX, linkTouch.downY)
                         }
                         if (pendingTextBox != null) {
-                            if (!movedPastTextBoxTap(event)) return true
+                            if (!movedPastTextBoxTap(x, y)) return true
                             pendingTextBox = null
                             startSelection(textBoxDownX, textBoxDownY)
                         }
-                        handleMove(event)
+                        handleMove(x, y)
+                    }
+                }
+
+                MotionEvent.ACTION_POINTER_UP -> {
+                    val idx = event.actionIndex
+                    if (event.getPointerId(idx) == activePointerId) {
+                        val x = pointerRawX(event, idx)
+                        val y = pointerRawY(event, idx)
+                        activePointerId = MotionEvent.INVALID_POINTER_ID
+                        completeActiveUp(x, y)
                     }
                 }
 
                 MotionEvent.ACTION_UP -> {
-                    if (isEdgeBacking) {
-                        finishEdgeBack(event)
-                        return true
-                    }
-                    if (!touchCancel) {
-                        if (linkTouch.pending) {
-                            val tapped = linkTouch.release(event.rawX, event.rawY)
-                            if (tapped) {
-                                if (inspireViewCallBack.onLinkTouchUp(event.rawX, event.rawY)) {
-                                    performClick()
-                                }
-                                // A cancelled link click still owns release; it must not run selection.
-                                return true
-                            }
-                            startSelection(linkTouch.downX, linkTouch.downY)
-                            handleMove(event)
-                        }
-                        val textBox = pendingTextBox
-                        pendingTextBox = null
-                        if (textBox != null) {
-                            if (!movedPastTextBoxTap(event) &&
-                                textBox.contains(event.rawX.toInt(), event.rawY.toInt())
-                            ) {
-                                performClick()
-                                inspireViewCallBack.onTextBoxClick(textBox)
-                                return true
-                            }
-                            startSelection(textBoxDownX, textBoxDownY)
-                            handleMove(event)
-                        }
-                        handleUp()
-                    }
+                    val idx = if (activePointerId != MotionEvent.INVALID_POINTER_ID) event.findPointerIndex(activePointerId) else -1
+                    activePointerId = MotionEvent.INVALID_POINTER_ID
+                    if (idx < 0) return true
+                    completeActiveUp(pointerRawX(event, idx), pointerRawY(event, idx))
                 }
 
                 MotionEvent.ACTION_CANCEL -> {
+                    activePointerId = MotionEvent.INVALID_POINTER_ID
                     linkTouch.cancel()
                     inspireViewCallBack.onLinkTouchCancel()
                     if (isEdgeBacking) {
@@ -929,6 +929,38 @@ class InspireView : ConstraintLayout {
             return true
         }
 
+        private fun completeActiveUp(x: Float, y: Float) {
+            if (isEdgeBacking) {
+                finishEdgeBack(x)
+                return
+            }
+            if (!touchCancel) {
+                if (linkTouch.pending) {
+                    val tapped = linkTouch.release(x, y)
+                    if (tapped) {
+                        if (inspireViewCallBack.onLinkTouchUp(x, y)) {
+                            performClick()
+                        }
+                        return
+                    }
+                    startSelection(linkTouch.downX, linkTouch.downY)
+                    handleMove(x, y)
+                }
+                val textBox = pendingTextBox
+                pendingTextBox = null
+                if (textBox != null) {
+                    if (!movedPastTextBoxTap(x, y) && textBox.contains(x.toInt(), y.toInt())) {
+                        performClick()
+                        inspireViewCallBack.onTextBoxClick(textBox)
+                        return
+                    }
+                    startSelection(textBoxDownX, textBoxDownY)
+                    handleMove(x, y)
+                }
+                handleUp()
+            }
+        }
+
         private fun detectBackEdge(x: Float): EdgeSide? {
             val zone = EDGE_BACK_ZONE_DP.dp2px
             val viewWidth = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
@@ -939,21 +971,21 @@ class InspireView : ConstraintLayout {
             }
         }
 
-        private fun tryStartEdgeBack(event: MotionEvent): Boolean {
+        private fun tryStartEdgeBack(x: Float, y: Float): Boolean {
             if (!edgeBackEnabled) return false
-            val side = detectBackEdge(event.rawX) ?: return false
+            val side = detectBackEdge(x) ?: return false
             isEdgeBacking = true
             edgeBackSide = side
-            edgeBackDownX = event.rawX
+            edgeBackDownX = x
             fluidRippleView.applyAppearance()
-            fluidRippleView.startFluidRipple(side, event.rawX, event.rawY)
+            fluidRippleView.startFluidRipple(side, x, y)
             return true
         }
 
-        private fun finishEdgeBack(event: MotionEvent) {
+        private fun finishEdgeBack(x: Float) {
             val inward = when (edgeBackSide) {
-                EdgeSide.LEFT -> event.rawX - edgeBackDownX
-                EdgeSide.RIGHT -> edgeBackDownX - event.rawX
+                EdgeSide.LEFT -> x - edgeBackDownX
+                EdgeSide.RIGHT -> edgeBackDownX - x
                 else -> 0f
             }
             val committed = inward >= fluidRippleView.commitDistancePx
@@ -978,13 +1010,14 @@ class InspireView : ConstraintLayout {
             edgeBackSide = null
         }
 
-        private fun movedPastTextBoxTap(event: MotionEvent): Boolean =
-            abs(event.rawX - textBoxDownX) > touchSlop ||
-                abs(event.rawY - textBoxDownY) > touchSlop
+        private fun movedPastTextBoxTap(x: Float, y: Float): Boolean =
+            abs(x - textBoxDownX) > touchSlop ||
+                abs(y - textBoxDownY) > touchSlop
 
         private fun startSelection(x: Float, y: Float) {
             inspireViewCallBack.onLinkSelectionStarted()
             isDrawingPath = true
+            inspireHintPill?.visibility = GONE
             if (needDoubleCheck && !dragSelectRect.isEmpty) {
                 selectedEdge = detectEdge(x, y)
                 isAdjustingEdge = selectedEdge != Edge.NONE
@@ -1009,11 +1042,11 @@ class InspireView : ConstraintLayout {
             showScreenShotFab(INVISIBLE)
         }
 
-        private fun handleMove(event: MotionEvent) {
+        private fun handleMove(x: Float, y: Float) {
             when {
-                isMovingRect -> moveEntireRect(event)
-                isAdjustingEdge -> adjustEdge(event.rawX, event.rawY)
-                else -> createNewRect(event)
+                isMovingRect -> moveEntireRect(x, y)
+                isAdjustingEdge -> adjustEdge(x, y)
+                else -> createNewRect(x, y)
             }
             if (needDoubleCheck) {
                 inspireViewCallBack.onDragMove(Rect(dragSelectRect))
@@ -1021,9 +1054,9 @@ class InspireView : ConstraintLayout {
             invalidate()
         }
 
-        private fun moveEntireRect(event: MotionEvent) {
-            val dx = event.rawX - moveStartX
-            val dy = event.rawY - moveStartY
+        private fun moveEntireRect(x: Float, y: Float) {
+            val dx = x - moveStartX
+            val dy = y - moveStartY
 
             var newLeft = (originalRect.left + dx).toInt()
             var newTop = (originalRect.top + dy).toInt()
@@ -1050,9 +1083,9 @@ class InspireView : ConstraintLayout {
             dragSelectRect.set(newLeft, newTop, newRight, newBottom)
         }
 
-        private fun createNewRect(event: MotionEvent) {
-            val dragSelectX = event.rawX.coerceIn(0f, width.toFloat())
-            val dragSelectY = event.rawY.coerceIn(0f, height.toFloat())
+        private fun createNewRect(x: Float, y: Float) {
+            val dragSelectX = x.coerceIn(0f, width.toFloat())
+            val dragSelectY = y.coerceIn(0f, height.toFloat())
 
             dragSelectRect.set(
                 min(downX, dragSelectX).toInt(),

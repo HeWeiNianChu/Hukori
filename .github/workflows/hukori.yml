@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          sparse-checkout: ci/hukori
       - id: matrix
         run: |
           parts=$(python3 ci/hukori/runner.py --matrix)
@@ -56,10 +57,13 @@ jobs:
           path: &outputs |
             ~/.gradle/caches/build-cache-1
             ~/.gradle/caches/*/transforms
+            ~/.gradle/caches/*/kotlin-dsl
             ~/.gradle/caches/transforms-*
             !~/.gradle/caches/**/*.lock
-          key: hukori-outputs-linux-jdk21-arm64-v2-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'third_party/miuix/**/*.kt', '**/*.gradle.kts') }}
-          restore-keys: hukori-outputs-linux-jdk21-arm64-v2-
+          key: hukori-outputs-${{ matrix.part }}-linux-jdk21-arm64-v3-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', '**/*.gradle.kts') }}-${{ github.sha }}
+          restore-keys: |
+            hukori-outputs-${{ matrix.part }}-linux-jdk21-arm64-v3-
+            hukori-outputs-unit-tests-linux-jdk21-arm64-v3-
       - name: Compile and collect evidence
         env:
           HUKORI_PART: ${{ matrix.part }}
@@ -84,8 +88,8 @@ jobs:
         with:
           path: *dependencies
           key: ${{ steps.dependencies.outputs.cache-primary-key }}
-      - name: Save shared Gradle outputs
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && matrix.part == 'unit-tests' && steps.outputs.outputs.cache-hit != 'true' && hashFiles('build/reports/profile/*.html') != '' }}
+      - name: Save Gradle outputs for this part
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && matrix.part != 'scoped' && steps.outputs.outputs.cache-hit != 'true' && hashFiles('build/reports/profile/*.html') != '' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: *outputs

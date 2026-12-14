@@ -214,7 +214,14 @@ class EditorSession : ViewModel() {
         return repository.executions.submitEditor(rule.id, onAlreadyRunning = { snapshot.release() }) {
             val value = try { withContext(Dispatchers.Default) { metadata.copy(source = snapshot.toString()) } } finally { snapshot.release() }
             flush()
-            rule.copy(hook = null, triggers=emptyList(), automatic=false, conditions = if (condition) listOf(value) else emptyList(), actions = if (condition) emptyList() else listOf(value))
+            rule.copy(
+                name = rule.name.ifBlank { "未命名测试指令" },
+                hook = null,
+                triggers = emptyList(),
+                automatic = false,
+                conditions = if (condition) listOf(value) else emptyList(),
+                actions = if (condition) emptyList() else listOf(value),
+            )
         }.also { pendingResult.value = it }
     }
 

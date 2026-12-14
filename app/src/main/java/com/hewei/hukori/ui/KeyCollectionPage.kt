@@ -1,14 +1,22 @@
 package com.hewei.hukori.ui
 
+import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import com.hewei.hukori.data.NodeEditSession
 import com.hewei.hukori.model.*
+import com.hewei.hukori.ui.design.AppSymbols
+import com.hewei.hukori.ui.design.HukoriDialogButton
+import com.hewei.hukori.ui.design.HukoriDisclosureScene
+import com.hewei.hukori.ui.design.HukoriReveal
+import com.hewei.hukori.ui.design.TopBarIconButton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
-import top.yukonga.miuix.kmp.basic.TextButton
 
 /** Trigger collections use their own typed adapter and the existing isolated node drafts. */
 @Composable internal fun KeyCollectionPage(vm:HukoriViewModel,edit:NodeEditSession,route:Route.NodeCollection,back:()->Unit,open:(Route)->Unit) {
@@ -39,9 +47,23 @@ import top.yukonga.miuix.kmp.basic.TextButton
     }catch(e:CancellationException){throw e}catch(e:Exception){if(alive && active)error=e.message ?: "无法编辑按键"}finally{opening=false}}}}
     LiveEditBackHandler(edit.child.working,{edit.modified},busy=busy,onBack=::leave)
     val overlay:@Composable ()->Unit={
-        DiscardNodeDialog(ask && LocalEntryActive.current,{edit.confirmExit.value=false}){if(!opening)editorActions.finish(false)}
-        RecoveryDialog(recovery!=null,{scope.launch{edit.restoreRecovery()}},{scope.launch{edit.child.declineRecovery()}})
-        FormOverlayDialog(show=error.isNotEmpty(),title="请检查配置",summary=error,onDismissRequest={error=""}){TextButton("继续编辑",{error=""})}
+        DiscardNodeDialog(
+            ask && LocalEntryActive.current,
+            { edit.confirmExit.value = false },
+            discard = { if (!opening) editorActions.finish(false) },
+            save = { edit.confirmExit.value = false; save() },
+        )
+        RecoveryDialog(recovery!=null,{scope.launch{edit.restoreRecovery()}},{scope.launch{edit.child.declineRecovery()}},recovery=recovery)
+        FormOverlayDialog(show=error.isNotEmpty(),title="请检查配置",summary=error,onDismissRequest={error=""}){
+            if (edit.modified) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HukoriDialogButton("放弃修改", { error = ""; if (!opening) editorActions.finish(false) }, Modifier.weight(1f), destructive = true)
+                    HukoriDialogButton("继续编辑", { error = "" }, Modifier.weight(1f), primary = true)
+                }
+            } else {
+                HukoriDialogButton("继续编辑", { error = "" }, Modifier.fillMaxWidth(), primary = true)
+            }
+        }
     }
     val undo = com.hewei.hukori.ui.design.LocalHukoriUndo.current
     CompositionLocalProvider(LocalNodeEditKey provides edit.key,LocalNodeNavigate provides open,LocalFormWindow provides false) {
@@ -51,23 +73,54 @@ import top.yukonga.miuix.kmp.basic.TextButton
             rename={name->update(trigger.copy(editor=trigger.editor.copy(collections=trigger.editor.collections+(route.address to name))))},
             edit={item(it)},copy={id->attempt{update(EditorCollections.copyEntry(trigger,route.address,id))}},
             delete={id->
-                val label=rows.find{it.id==id}?.title ?: type.title
-                val snapshot=edit.value
-                replace(rows.filterNot{it.id==id}.map{it.value})
-                undo?.showUndo("已删除「$label」", onUndo = { if(!edit.closed) edit.update(snapshot) })
-            },reorder={ids->replace(ids.map{id->rows.first{it.id==id}.value})},overlay=overlay)
+                val removedIndex = rows.indexOfFirst { it.id == id }
+                if (removedIndex >= 0) {
+                    val removedRow = rows[removedIndex]
+                    val removedValue = removedRow.value
+                    val label = removedRow.title
+                    val removedNames = trigger.editor.collections.filterKeys { it.startsWith("${route.address}/$id/") }
+                    replace(rows.filterNot { it.id == id }.map { it.value })
+                    undo?.showUndo("已删除「$label」", onUndo = {
+                        if (!edit.closed) {
+                            runCatching {
+                                edit.child.transform { rule ->
+                                    rule.updateNode(edit.kind, edit.id) { current ->
+                                        val currentTrigger = requireNotNull(current.trigger)
+                                        val existing = EditorCollections.entries(currentTrigger, route.address)
+                                        if (existing.any { it.id == id }) current else {
+                                            val values = existing.map { it.value }.toMutableList()
+                                            values.add(removedIndex.coerceIn(0, values.size), removedValue)
+                                            val restored = EditorCollections.set(currentTrigger, route.address, values)
+                                                .let { it.copy(editor = it.editor.copy(collections = it.editor.collections + removedNames)) }
+                                            current.copy(trigger = restored)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    })
+                }
+            },reorder={ids->replace(ids.map{id->rows.first{it.id==id}.value})},showRename=true,overlay=overlay)
         else {
             val row=rows.firstOrNull{it.id==route.itemId}
-            PageList(row?.title ?: "条目已移除",::leave,actions={EditorIcon("Check","保存条目",enabled=!busy,tag="collection_item_save",click=::save)},overlay=overlay) {
+            PageList(row?.title ?: "条目已移除",::leave,actions={TopBarIconButton(onClick=::save,icon=AppSymbols.Ok,contentDescription="保存条目",enabled=!busy,modifier=Modifier.testTag("collection_item_save"))},overlay=overlay) {
                 item {if(row!=null)FormBlocks {
-                    EditorField("编辑名称",row.name){change(row.id,EditorCollections.named(row,it))}
                     if(type==EditorCollections.Type.KEY_MEMBER) {
                         val member=Wire.json.decodeFromJsonElement<KeyMember>(row.value)
                         KeyButtonField(member.button){change(row.id,Wire.json.encodeToJsonElement(KeyMember.serializer(),member.copy(button=it)).jsonObject)}
                     } else {
                         val step=Wire.json.decodeFromJsonElement<KeyChord>(row.value)
-                        KeyCollectionLink(vm,edit,trigger,"steps/${step.id}/members")
-                        FormPreferences {KeyChoice("组合方式",step.mode,KeyTriggers.modes){change(row.id,Wire.json.encodeToJsonElement(KeyChord.serializer(),step.copy(mode=it)).jsonObject)}}
+                        KeyChordInlineEditor(
+                            title = "步骤按键",
+                            members = step.members,
+                            minRequired = 1,
+                            heldPrefix = step.mode == KeyChordMode.HELD_PREFIX,
+                        ) { members ->
+                            change(row.id, Wire.json.encodeToJsonElement(KeyChord.serializer(), step.copy(members = members)).jsonObject)
+                        }
+                        HukoriReveal(step.members.size > 1, scene = HukoriDisclosureScene.DependentField) {
+                            FormPreferences {KeyChoice("组合方式",step.mode,KeyTriggers.modes){change(row.id,Wire.json.encodeToJsonElement(KeyChord.serializer(),step.copy(mode=it)).jsonObject)}}
+                        }
                         HintText("本步骤单击全部松开后进入下一步；按住前键模式在最后一键松开后完成。")
                     }
                 }}

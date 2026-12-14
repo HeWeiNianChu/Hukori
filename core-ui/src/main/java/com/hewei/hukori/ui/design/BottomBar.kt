@@ -30,11 +30,18 @@ val LocalFloatingBarInset = staticCompositionLocalOf { 0.dp }
 fun HukoriBottomBar(
     items: List<HukoriNavigationItem>, selectedIndex: Int, onSelected: (Int) -> Unit,
     settings: BottomBarPreferences, backdrop: HukoriBackdrop?, modifier: Modifier = Modifier,
+    onReselect: ((Int) -> Unit)? = null,
 ) {
     if (items.isEmpty()) return
     val selected by rememberUpdatedState(selectedIndex)
     val onSelect by rememberUpdatedState(onSelected)
-    val select: (Int) -> Unit = { index -> if (index in items.indices && index != selected) onSelect(index) }
+    val onReselectTab by rememberUpdatedState(onReselect)
+    val select: (Int) -> Unit = { index ->
+        if (index in items.indices) {
+            if (index != selected) onSelect(index)
+            else onReselectTab?.invoke(index)
+        }
+    }
     val appearance = LocalAppearance.current.copy(bottomBar = settings)
     val barModifier = modifier.semantics {
         testTagsAsResourceId = true

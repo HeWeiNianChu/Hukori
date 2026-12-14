@@ -52,6 +52,16 @@ import java.io.File
             showLoading = false
         }
     }
+    var committedForgetIds by remember { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(listing.tasks, committedForgetIds) {
+        if (committedForgetIds.isEmpty()) return@LaunchedEffect
+        val remainingIds = listing.tasks.map { it.id }.toSet()
+        val vanished = committedForgetIds.filterNot { it in remainingIds }.toSet()
+        if (vanished.isNotEmpty()) {
+            committedForgetIds = committedForgetIds - vanished
+            vm.pendingForgetDownloadIds.value = vm.pendingForgetDownloadIds.value - vanished
+        }
+    }
     fun forgetWithUndo(targets: List<HukoriDownloadTaskSnapshot>, label: String) {
         val ids = targets.map { it.id }.toSet()
         if (ids.isEmpty()) return
@@ -60,9 +70,12 @@ import java.io.File
             if (taskId.isNotBlank()) back()
             undo.showUndo(
                 message = label,
-                onUndo = { vm.pendingForgetDownloadIds.value = vm.pendingForgetDownloadIds.value - ids },
-                onCommit = {
+                onUndo = {
+                    committedForgetIds = committedForgetIds - ids
                     vm.pendingForgetDownloadIds.value = vm.pendingForgetDownloadIds.value - ids
+                },
+                onCommit = {
+                    committedForgetIds = committedForgetIds + ids
                     ids.forEach { manager.command(it, HukoriDownloadOperation.FORGET) }
                 },
             )
@@ -82,17 +95,24 @@ import java.io.File
         context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("下载任务", value))
         vm.postNotice(label)
     }
-    fun resolveContentUri(task: HukoriDownloadTaskSnapshot): Uri? {
-        task.uri?.takeIf { it.isNotBlank() }?.let { return runCatching { Uri.parse(it) }.getOrNull() }
-        val filePath = task.path?.takeIf { it.isNotBlank() } ?: return null
+    fun resolveContentUri(task: HukoriDownloadTaskSnapshot): Pair<Uri?, String?> {
+        task.uri?.takeIf { it.isNotBlank() }?.let { raw ->
+            val parsed = runCatching { Uri.parse(raw) }.getOrNull()
+            if (parsed != null) return parsed to null
+        }
+        val filePath = task.path?.takeIf { it.isNotBlank() } ?: return null to "任务未记录本地文件路径"
         val file = File(filePath)
-        if (!file.exists()) return null
-        return runCatching { FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file) }.getOrNull()
+        if (!file.exists()) return null to "文件不存在或已被移除"
+        return runCatching { FileProvider.getUriForFile(context, "${context.packageName}.share", file) }
+            .fold(
+                onSuccess = { it to null },
+                onFailure = { null to "文件位于受限外部目录，请前往文件管理器打开：${file.parent ?: filePath}" },
+            )
     }
     fun openFile(task: HukoriDownloadTaskSnapshot) {
-        val uri = resolveContentUri(task)
+        val (uri, reason) = resolveContentUri(task)
         if (uri == null) {
-            vm.postNotice("无法访问该文件")
+            vm.postNotice(reason ?: "无法访问该文件")
             return
         }
         val mime = context.contentResolver.getType(uri) ?: "*/*"
@@ -104,9 +124,9 @@ import java.io.File
             .onFailure { vm.postNotice("没有可打开此文件的应用") }
     }
     fun shareFile(task: HukoriDownloadTaskSnapshot) {
-        val uri = resolveContentUri(task)
+        val (uri, reason) = resolveContentUri(task)
         if (uri == null) {
-            vm.postNotice("无法访问该文件")
+            vm.postNotice(reason ?: "无法访问该文件")
             return
         }
         val mime = context.contentResolver.getType(uri) ?: "*/*"

@@ -15,10 +15,9 @@ class MainActivity : ImmersiveActivity() {
         super.onCreate(state)
         splash.setOnExitAnimationListener { view ->
             // SplashScreen restores the theme's window attributes before this callback.
-            updateSystemBars()
-            view.view.animate().alpha(0f).setDuration(160).withEndAction {
-                view.remove(); updateSystemBars()
-            }.start()
+            // Remove instantaneously (0 ms) for zero post-TTID startup delay.
+            view.remove()
+            updateSystemBars(force = true)
         }
         val app = application as HukoriApplication
         observePredictiveBack(app.predictiveBack, app.repository.savedAppearance.filterNotNull().map { it.predictiveBack })
@@ -33,9 +32,11 @@ class MainActivity : ImmersiveActivity() {
     private fun handleIntent(intent: android.content.Intent) {
         val repo = (application as HukoriApplication).repository
         if(intent.getBooleanExtra("hukori.downloads",false)) {
+            repo.releaseStartupWorkGate()
             intent.removeExtra("hukori.downloads");repo.openDownloadManager.value=true
         }
         if (intent.action != android.content.Intent.ACTION_VIEW) return
+        repo.releaseStartupWorkGate()
         lifecycleScope.launch(Dispatchers.IO) {
             try { com.hewei.hukori.data.ShortcutActions(this@MainActivity, repo).resolve(intent.data)?.let { repo.executions.run(it, waitForConnection = true) } }
             catch (e: Throwable) { repo.executions.notice.value = e.message ?: "无法打开指令" }

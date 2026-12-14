@@ -53,7 +53,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
                 if (single.body.kind != HukoriHttpBodyKind.NONE) add(single.body.kind.label)
                 if (single.auth.kind != HukoriHttpAuthKind.NONE) add(single.auth.kind.label)
             }.joinToString(" / ").takeIf(String::isNotBlank)
-            FormSection("更多请求配置", initial = single.invalidInputs.isNotEmpty(), summary = detailSummary) {
+            FormSection("更多请求配置", initial = single.invalidInputs.isNotEmpty(), summary = detailSummary, errorSummary = single.invalidInputs.isNotEmpty()) {
                 NetworkRequestFields(vm, node.id, "requests/${single.id}", single, download = false, includeUrlAndMethod = false) { updateSingle(it) }
             }
             TextButton(
@@ -105,7 +105,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
                     if (value.checksum) add("SHA-256")
                     if (value.connections != 4) add("${value.connections} 连接")
                 }.joinToString(" / ").takeIf(String::isNotBlank)
-                FormSection("断点 / 分段 / 校验", initial = transferHasError, summary = transferSummary) {
+                FormSection("断点 / 分段 / 校验", initial = transferHasError, summary = transferSummary, errorSummary = transferHasError) {
                     FormPreferences {
                         FormSwitchPreference("安全断点续传", value.resume, { set(value.copy(resume = it)) })
                         FormSwitchPreference("后台任务自动恢复", value.automaticRecovery, { set(value.copy(automaticRecovery = it)) }, summary = "网络或原身份后端恢复时继续；系统明确停止后需手动恢复")
@@ -204,7 +204,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
         if (value.network.route != HukoriNetworkRoute.SYSTEM) add(value.network.route.label)
         if (value.network.proxy.mode != HukoriProxyMode.SYSTEM) add(value.network.proxy.mode.label)
     }.joinToString(" / ").takeIf(String::isNotBlank)
-    FormSection("网络身份 / VPN / HTTP 代理", initial = proxyHasError, summary = netSummary) {
+    FormSection("网络身份 / VPN / HTTP 代理", initial = proxyHasError, summary = netSummary, errorSummary = proxyHasError) {
         val network = value.network
         FormPreferences {
             NetworkChoice("网络执行身份", network.identity, HukoriNetworkIdentity.entries, { it.label }) { change(value.copy(network = network.copy(identity = it))) }
@@ -238,7 +238,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
         if (value.timeouts.connectMs != 10_000L || value.timeouts.readMs != 30_000L) add("自定义超时")
         if (!download && value.maximumBodyBytes != 1_048_576L) add("正文上限 ${(value.maximumBodyBytes / 1024)} KB")
     }.joinToString(" / ").takeIf(String::isNotBlank)
-    FormSection("重定向 / 超时 / 预算", initial = budgetHasError, summary = budgetSummary) {
+    FormSection("重定向 / 超时 / 预算", initial = budgetHasError, summary = budgetSummary, errorSummary = budgetHasError) {
         FormPreferences {
             FormSwitchPreference("跟随重定向", value.redirects.follow, { change(value.copy(redirects = value.redirects.copy(follow = it))) })
             FormSwitchPreference("允许 HTTPS 降级重定向", value.redirects.allowHttpsDowngrade, { change(value.copy(redirects = value.redirects.copy(allowHttpsDowngrade = it))) })
@@ -437,6 +437,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
         CapabilityChoice("$title / 单位", if (useSeconds) "SEC" else "MS", listOf("SEC", "MS"), { if (it == "SEC") "秒" else "毫秒" }) {
             useSeconds = it == "SEC"
             buffer = if (useSeconds) (valueMs.toDouble() / 1000.0).toString().removeSuffix(".0") else valueMs.toString()
+            if (key in invalid) change(valueMs, invalid - key)
         }
     }
     EditorField(
@@ -472,6 +473,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
         CapabilityChoice("$title / 单位", if (useMb) "MB" else "BYTES", listOf("MB", "BYTES"), { if (it == "MB") "MB" else "字节" }) {
             useMb = it == "MB"
             buffer = if (useMb) (valueBytes.toDouble() / 1_048_576.0).toString().removeSuffix(".0") else valueBytes.toString()
+            if (key in invalid) change(valueBytes, invalid - key)
         }
     }
     EditorField(

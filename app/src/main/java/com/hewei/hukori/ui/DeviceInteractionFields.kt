@@ -55,7 +55,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
     })
 }
 
-@Composable private fun ClipboardImageField(value: String, change: (String) -> Unit) {
+@Composable internal fun ClipboardImageField(value: String, change: (String) -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val latest by rememberUpdatedState(change)

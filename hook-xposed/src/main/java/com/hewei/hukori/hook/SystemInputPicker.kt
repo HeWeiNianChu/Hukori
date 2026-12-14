@@ -12,7 +12,8 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** One local picker, one editor client. Node snapshots stay typed within system_server. */
 internal class SystemInputPicker(private val user: () -> Int, private val screen: ScreenContentEngine,
-    private val host: SystemDialogHost, private val windows: HukoriWindowFactory, private val ui: HukoriRuntimeUi) : AutoCloseable {
+    private val host: SystemDialogHost, private val windows: HukoriWindowFactory, private val ui: HukoriRuntimeUi,
+    private val appearance: () -> AppearancePreferences = { AppearancePreferences() }) : AutoCloseable {
     private val lock = Any()
     private val io = ThreadPoolExecutor(2, 2, 10, TimeUnit.SECONDS, ArrayBlockingQueue(8),
         { r -> ui.worker("hukori-picker", r) }).apply { allowCoreThreadTimeOut(true) }
@@ -58,7 +59,7 @@ internal class SystemInputPicker(private val user: () -> Int, private val screen
                 override fun complete(id: String, reply: InputPickReply) { if (id == request.id) finish(request, reply, dismiss = false) }
                 override fun retired(id: String) { if (id == request.id) { request.retired.set(true); retireIfDone(request) } }
             }
-            host.pick(request.id, spec.copy(userId = request.userId), session)
+            host.pick(request.id, spec.copy(userId = request.userId), session, appearance())
             accepted = true
             if (request.done.get()) { request.timeout?.cancel(false); host.dismissPick(request.id) }
             return request.id
