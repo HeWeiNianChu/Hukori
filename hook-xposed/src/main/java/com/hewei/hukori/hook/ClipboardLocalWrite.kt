@@ -25,10 +25,13 @@ internal class ClipboardLocalWrite(private val service: Any, private val binder:
     private val string = String::class.java
     private val clip = ClipData::class.java
     private val boolean = java.lang.Boolean.TYPE
-    private val uid = required(service, "getIntendingUid", int, string, int)
-    private val deviceCommit = method(service, "setPrimaryClipInternalLocked", Void.TYPE, clip, int, int, string)
-    private val commit = deviceCommit
-        ?: required(service, "setPrimaryClipInternalLocked", Void.TYPE, clip, int, string)
+    // Some services keep the caller UID and target user separate. Resolve the complete
+    // layout up front so an incomplete contract can never retry a committed edit.
+    private val userCommit = method(service, "setPrimaryClipInternalLocked", Void.TYPE, clip, int, int, int, string)
+    private val deviceCommit = userCommit ?: method(service, "setPrimaryClipInternalLocked", Void.TYPE, clip, int, int, string)
+    private val commit = deviceCommit ?: required(service, "setPrimaryClipInternalLocked", Void.TYPE, clip, int, string)
+    private val uid = required(service, if (userCommit != null) "getCallingUidFlagged" else "getIntendingUid", int, string, int)
+    private val targetUser = if (userCommit != null) required(service, "getIntendingUserId", int, string, int) else null
     private val device = if (deviceCommit != null) required(service, "getIntendingDeviceId", int, int, int) else null
     private val attributedAccess = if (device != null) null
         else method(service, "clipboardAccessAllowed", boolean, int, string, string, int, int)
@@ -44,33 +47,36 @@ internal class ClipboardLocalWrite(private val service: Any, private val binder:
     }.getInt(null)
     private val schedule = if (device != null) required(binder, "scheduleAutoClear", Void.TYPE, int, int, int)
         else method(binder, "scheduleAutoClear", Void.TYPE, int, int)
-    private val clearHandler: Handler?
-    private val removeClear: MethodHandle?
-    private val clearMessage: Int
+    private val clearHandlerField = try { binder.javaClass.getDeclaredField("mClipboardClearHandler") }
+        catch (_: NoSuchFieldException) { null }
 
     init {
-        val field = try { binder.javaClass.getDeclaredField("mClipboardClearHandler") }
-            catch (_: NoSuchFieldException) { null }
-        if (schedule == null) {
-            check(field == null) { "剪贴板自动清理接口不完整" }
-            clearHandler = null
-            removeClear = null
-            clearMessage = 0
-        } else {
-            clearHandler = requireNotNull(field).apply { isAccessible = true }.get(binder) as Handler
-            removeClear = required(clearHandler, "removeEqualMessages", Void.TYPE, int, Any::class.java)
-            clearMessage = clearHandler.javaClass.getDeclaredField("MSG_CLEAR").apply {
-                check(type == int && Modifier.isStatic(modifiers))
-                isAccessible = true
-            }.getInt(null)
-        }
+        check(schedule != null || clearHandlerField == null) { "剪贴板自动清理接口不完整" }
+    }
+
+    // A release build can inline MSG_CLEAR. An edit only needs scheduleAutoClear,
+    // which already replaces the old message. Never guess a handler message ID.
+    private val clearOperation by lazy {
+        val handler = requireNotNull(clearHandlerField).apply { isAccessible = true }.get(binder) as Handler
+        val remove = required(handler, "removeEqualMessages", Void.TYPE, int, Any::class.java)
+        val message = try { handler.javaClass.getDeclaredField("MSG_CLEAR") }
+            catch (_: NoSuchFieldException) { throw CapabilityUnavailable("系统未提供剪贴板自动清理消息标识") }
+        check(message.type == int && Modifier.isStatic(message.modifiers))
+        message.isAccessible = true
+        val key: Any = if (device != null) Pair(user, 0) else user
+        SystemControlAccess.fixed(remove, 0, message.getInt(null), key)
     }
 
     /** Returns only the platform's existing locked body; no service lookup or permission work. */
     fun prepare(replacement: ClipData?): () -> Unit {
         if (replacement != null) require(replacement.itemCount > 0)
         val intendedUid = uid.invokeWithArguments(packageName, user) as Int
-        check(UserHandle.getUserHandleForUid(intendedUid) == UserHandle.getUserHandleForUid(user * 100000))
+        check(intendedUid >= 0 && user >= 0) { "剪贴板用户身份无效" }
+        if (targetUser != null) {
+            check(targetUser.invokeWithArguments(packageName, user) == user) { "剪贴板目标用户不匹配" }
+        } else {
+            check(UserHandle.getUserHandleForUid(intendedUid) == UserHandle.getUserHandleForUid(user * 100000))
+        }
         val intendedDevice = device?.invokeWithArguments(0, intendedUid) as? Int ?: 0
         val allowed = when {
             device != null -> access.invokeWithArguments(writeOp, packageName, null, intendedUid, user, intendedDevice)
@@ -80,13 +86,16 @@ internal class ClipboardLocalWrite(private val service: Any, private val binder:
         if (allowed != true) throw CapabilityUnavailable("系统未授予剪贴板写入权限")
         check(intendedDevice == 0) { "剪贴板目标不是默认设备" }
         if (replacement != null) owner.invokeWithArguments(replacement, intendedUid)
-        val clearKey: Any = if (device != null) Pair(user, intendedDevice) else user
+        val cancelClear = if (replacement == null && schedule != null) clearOperation else null
         return {
-            if (replacement == null) removeClear?.invokeWithArguments(clearMessage, clearKey)
+            if (replacement == null) cancelClear?.invokeWithArguments()
             else if (device != null) schedule!!.invokeWithArguments(user, intendedUid, intendedDevice)
             else schedule?.invokeWithArguments(user, intendedUid)
-            if (device != null) commit.invokeWithArguments(replacement, intendedUid, intendedDevice, packageName)
-            else commit.invokeWithArguments(replacement, intendedUid, packageName)
+            when {
+                userCommit != null -> commit.invokeWithArguments(replacement, intendedUid, user, intendedDevice, packageName)
+                device != null -> commit.invokeWithArguments(replacement, intendedUid, intendedDevice, packageName)
+                else -> commit.invokeWithArguments(replacement, intendedUid, packageName)
+            }
         }
     }
 }

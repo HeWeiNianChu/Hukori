@@ -43,7 +43,7 @@ data class GlobalClipboardEntry(
 
 ) {
     init {
-        require(id.matches(Regex("[A-Za-z0-9-]{1,64}")))
+        require(VALID_ID.matches(id))
         require(seq >= 0 && revision >= 0)
         require(text.length <= GlobalClipboardLimits.TEXT_CHARS && preview.length <= 240)
         require(htmlText == null || htmlText.length <= 32768)
@@ -56,7 +56,7 @@ data class GlobalClipboardEntry(
         require(createdAt >= 0 && updatedAt >= 0)
         require(copyCount >= 1)
         require(imageWidth >= 0 && imageHeight >= 0 && imageBytes >= 0)
-        require(contentHash.matches(Regex("[0-9a-f]{64}")))
+        require(VALID_HASH.matches(contentHash))
         require(mimeTypes.size <= 64 && mimeTypes.all { it.length <= 256 })
     }
 
@@ -86,6 +86,9 @@ data class GlobalClipboardEntry(
         "items" to items.map { mapOf("text" to it.text, "htmlText" to it.html, "uri" to it.uri, "intent" to it.intent) })
 
     companion object {
+        private val VALID_ID = Regex("[A-Za-z0-9-]{1,64}")
+        private val VALID_HASH = Regex("[0-9a-f]{64}")
+
         fun previewOf(value: String, maxLength: Int = 240): String {
             require(maxLength > 0)
             val normalized = value.replace("\r\n", "\n").replace('\r', '\n')

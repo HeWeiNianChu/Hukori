@@ -20,6 +20,11 @@ beforeProject { project -> useMirror(project.buildscript.repositories) }
 // Gradle's repositories. Use the same Central mirror and its checksum files.
 beforeProject { project ->
     project.tasks.withType(org.gradle.api.tasks.testing.Test).configureEach { test ->
+        test.timeout.set(java.time.Duration.ofMinutes(15))
+        test.reports.junitXml.required.set(true)
+        test.testLogging.exceptionFormat = 'full'
+        test.systemProperty('sun.net.client.defaultConnectTimeout', '30000')
+        test.systemProperty('sun.net.client.defaultReadTimeout', '120000')
         test.systemProperty('robolectric.dependency.repo.url', 'https://maven-central.storage-download.googleapis.com/maven2/')
     }
 }

@@ -10,7 +10,11 @@ class GlobalClipboardHistoryTest {
         var revision = 0L
         var seq = 0L
         var fail = false
-        override fun load(id: String) = entries[id]
+        var loads = 0
+        override fun load(id: String): GlobalClipboardEntry? {
+            loads++
+            return entries[id]
+        }
         override fun visit(consumer: (GlobalClipboardEntry) -> Unit) = entries.values.forEach(consumer)
         override fun settings() = config
         override fun generation() = revision
@@ -229,6 +233,23 @@ class GlobalClipboardHistoryTest {
         history.add(entry(5001, "a".repeat(65536)))
         assertTrue(history.retainedCacheBytes <= GlobalClipboardLimits.HOT_BYTES)
         history.close()
+    }
+
+    @Test fun fullTextSearchUsesCompleteHotBodiesAndPendingEditsWithoutReloadingThem() {
+        val store = MemoryStore()
+        GlobalClipboardHistory(store).use { history ->
+            history.add(entry(1, "first"))
+            history.add(entry(2, "second"))
+            history.flush()
+            val query = GlobalClipboardMatcher(GlobalClipboardQuery(text = "first"))
+            store.loads = 0
+            assertEquals("entry-1", history.search(query, GlobalClipboardScope.DEFAULT).single().id)
+            assertEquals(0, store.loads)
+            history.edit("entry-1", "edited", 3)
+            store.loads = 0
+            assertTrue(history.search(query, GlobalClipboardScope.DEFAULT).none())
+            assertEquals(0, store.loads)
+        }
     }
 
     @Test fun fullTextQueryFindsTextBeyondHotPrefix() {

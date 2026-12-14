@@ -33,7 +33,8 @@ jobs:
       matrix:
         part: ${{ fromJSON(needs.plan.outputs.parts) }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    # Leave time after the runner's deadline for report upload and cache saves.
+    timeout-minutes: 55
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,10 +47,13 @@ jobs:
             ~/.gradle/wrapper/dists
             ~/.gradle/caches/modules-2/files-2.1
             ~/.gradle/caches/modules-2/metadata-*
+            ~/.m2/repository/org/robolectric
+            !~/.m2/repository/org/robolectric/**/*.lock
+            !~/.m2/repository/org/robolectric/**/*.lastUpdated
             ~/.cargo/registry/cache
             ~/.cargo/registry/index
-          key: hukori-deps-linux-jdk21-arm64-v2-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'native/lmdb/Cargo.lock', '**/gradle.lockfile') }}
-          restore-keys: hukori-deps-linux-jdk21-arm64-v2-
+          key: hukori-deps-linux-jdk21-arm64-v3-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/verification-metadata.xml', 'native/lmdb/Cargo.lock', '**/gradle.lockfile') }}
+          restore-keys: hukori-deps-linux-jdk21-arm64-v3-
       - name: Restore Gradle build cache and transforms
         id: outputs
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
@@ -83,7 +87,8 @@ jobs:
           if-no-files-found: error
       # One writer per layer. Gradle caches successful tasks even when a different task fails.
       - name: Save shared dependencies
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && matrix.part == 'unit-tests' && steps.dependencies.outputs.cache-hit != 'true' && hashFiles('build/reports/profile/*.html') != '' }}
+        # Never freeze a partial Robolectric download into an immutable key.
+        if: ${{ success() && github.ref == 'refs/heads/main' && matrix.part == 'unit-tests' && steps.dependencies.outputs.cache-hit != 'true' && hashFiles('build/reports/profile/*.html') != '' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: *dependencies

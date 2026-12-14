@@ -189,7 +189,15 @@ class ClipboardHistoryUiState(
                     selected = selected.intersect(entries.mapTo(HashSet()) { it.id })
                 }
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (failure: Throwable) { if (alive && ticket == revision) error = failure.message ?: "无法读取剪贴板历史" }
+            catch (failure: Throwable) {
+                if (alive && ticket == revision) {
+                    error = when (val message = failure.message) {
+                        "clipboard_unavailable" -> "系统剪贴板服务尚未连接，请检查应弦模块是否已加载。"
+                        null -> "无法读取剪贴板历史"
+                        else -> message
+                    }
+                }
+            }
             finally { if (alive && ticket == revision) loading = false }
         }
     }

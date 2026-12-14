@@ -131,10 +131,19 @@ class InputPipelineTest {
             queue.cancel("queued")
             assertTrue(requireNotNull(reply.poll(2,TimeUnit.SECONDS)).isFailure)
             assertTrue(main.isEmpty());assertEquals(0,edits.get())
+            // A second FIFO reply runs only after the cancelled request's callback has returned
+            // and its ID has moved from in-flight (silently coalesced) to retired (rejected).
+            val barrier = CompletableFuture<Result<String>>()
+            queue.submit("expired", System.nanoTime(), { error("expired request ran") }, barrier::complete)
+            assertTrue(barrier.get(2, TimeUnit.SECONDS).exceptionOrNull() is TimeoutException)
             queue.submit("queued",until(),{ edits.incrementAndGet();"wrong" },reply::add)
-            assertTrue(requireNotNull(reply.poll(2,TimeUnit.SECONDS)).isFailure)
+            assertTrue(requireNotNull(reply.poll(2,TimeUnit.SECONDS)).exceptionOrNull() is IllegalStateException)
+            assertTrue(main.isEmpty())
             assertEquals(0,edits.get())
-        } finally { queue.close() }
+        } finally {
+            queue.close()
+            assertTrue(queue.awaitClosed(2000))
+        }
     }
     @Test fun suspendedConnectionStepsKeepInputOrderAndQueuedCancellationDoesNotWrite() {
         val main=LinkedBlockingQueue<Runnable>();val connection=LinkedBlockingQueue<Runnable>()

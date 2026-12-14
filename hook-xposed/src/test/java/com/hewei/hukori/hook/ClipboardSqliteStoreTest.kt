@@ -29,6 +29,58 @@ class ClipboardSqliteStoreTest {
         }
     }
 
+    @Test fun mixedBatchRebindsListingsAfterLongBodiesAndShortEdits() {
+        val long = row("long", "a".repeat(5000))
+        val short = row("short", "short")
+        val edited = long.withText("edited", 3)
+        val directory = temporary.newFolder()
+        ClipboardSqliteStore(directory).use { store ->
+            store.commit(listOf(long, short), emptySet(), GlobalClipboardSettings(), 1, 1)
+            assertEquals(long.listing(), store.listing(long.id))
+            assertEquals(short.listing(), store.listing(short.id))
+            store.commit(listOf(edited), emptySet(), GlobalClipboardSettings(), 2, 2)
+        }
+        ClipboardSqliteStore(directory).use { store ->
+            assertEquals(edited.listing(), store.listing(edited.id))
+            assertEquals(edited, store.load(edited.id))
+        }
+    }
+
+    @Test fun batchPreservesEditsAndRollsBackEarlierGroupsOnFailure() {
+        val directory = temporary.newFolder()
+        val settings = GlobalClipboardSettings()
+        val original = row("saved", "old text")
+        val keep = row("keep", "protected by rollback")
+        val rows = (1..54).map { row("id-$it", "new text $it") }
+        val mixed = rows.take(27) + original.withText("replacement", 2) + rows.drop(27)
+        ClipboardSqliteStore(directory).use { store ->
+            store.commit(listOf(original, keep), emptySet(), settings, 1, 1)
+            store.commit(mixed, emptySet(), settings, 2, 2)
+            assertEquals(setOf("saved"), store.textCandidates(listOf("replacement"), false, false))
+            assertEquals(emptySet<String>(), store.textCandidates(listOf("old text"), false, false))
+            rows.forEach { assertEquals(it, store.load(it.id)) }
+        }
+        val path = java.io.File(directory, "clipboard.db").path
+        android.database.sqlite.SQLiteDatabase.openOrCreateDatabase(path, null).use { db ->
+            db.execSQL("""CREATE TRIGGER reject_last BEFORE INSERT ON clip_entries WHEN new.id='reject'
+                BEGIN SELECT RAISE(ABORT, 'reject last group'); END""")
+        }
+        ClipboardSqliteStore(directory).use { store ->
+            val edits = rows.map { it.withText("must roll back", 3) } + row("reject", "failure")
+            assertThrows(android.database.sqlite.SQLiteException::class.java) {
+                store.commit(edits, setOf(keep.id), settings, 3, 3)
+            }
+        }
+        ClipboardSqliteStore(directory).use { store ->
+            assertEquals(2L, store.generation())
+            assertEquals(2L, store.sequence())
+            assertEquals(keep, store.load(keep.id))
+            assertNull(store.load("reject"))
+            assertEquals(emptySet<String>(), store.textCandidates(listOf("roll back"), false, false))
+            rows.forEach { assertEquals(it, store.load(it.id)) }
+        }
+    }
+
     @Test fun updatesDeletesAndReopenKeepTheSearchIndexConsistent() {
         val directory = temporary.newFolder()
         val original = row("one", "before needle")

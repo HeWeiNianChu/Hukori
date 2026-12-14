@@ -16,8 +16,7 @@ class ClipboardLocalWriteTest {
     private class ClearHandler : Handler(Looper.getMainLooper()) {
         companion object { const val MSG_CLEAR = 101 }
     }
-    private class Binder(val lock: Any) {
-        private val mClipboardClearHandler: Handler = ClearHandler()
+    private class Binder(val lock: Any, private val mClipboardClearHandler: Handler = ClearHandler()) {
         var scheduled: List<Int>? = null
         @Suppress("unused") private fun scheduleAutoClear(user: Int, uid: Int, device: Int) {
             assertTrue(Thread.holdsLock(lock))
@@ -76,6 +75,75 @@ class ClipboardLocalWriteTest {
         synchronized(service.lock) { clear() }
         assertNull(service.committed)
         assertEquals(2, service.writes)
+    }
+
+    @Test fun editingDoesNotRequireAnAutoClearConstantThatThePlatformInlined() {
+        val service = Service()
+        val binder = Binder(service.lock, Handler(Looper.getMainLooper()))
+        val calls = ClipboardLocalWrite(service, binder, "android", 10)
+        val clip = ClipData.newPlainText("", "edited")
+        val write = calls.prepare(clip)
+        synchronized(service.lock) { write() }
+        assertSame(clip, service.committed)
+        assertEquals(listOf(10, 1001000, 0), binder.scheduled)
+        assertThrows(CapabilityUnavailable::class.java) { calls.prepare(null) }
+        assertEquals(1, service.writes)
+    }
+
+    @Suppress("unused")
+    private class SeparateUserService {
+        val lock = Any()
+        var selectedUser = 10
+        var authorized = false
+        var ownerChecked = false
+        var committed: ClipData? = null
+        private fun getCallingUidFlagged(pkg: String, user: Int): Int {
+            assertFalse(Thread.holdsLock(lock))
+            assertEquals("android", pkg)
+            assertEquals(10, user)
+            return 1000
+        }
+        private fun getIntendingUserId(pkg: String, user: Int) = selectedUser
+        private fun getIntendingDeviceId(device: Int, uid: Int): Int {
+            assertEquals(1000, uid)
+            return device
+        }
+        private fun clipboardAccessAllowed(op: Int, pkg: String, attribution: String?, uid: Int, user: Int, device: Int): Boolean {
+            assertFalse(Thread.holdsLock(lock))
+            assertEquals(listOf("android", null, 1000, 10, 0), listOf(pkg, attribution, uid, user, device))
+            authorized = true
+            return true
+        }
+        private fun checkDataOwner(clip: ClipData, uid: Int) {
+            assertTrue(authorized)
+            assertFalse(Thread.holdsLock(lock))
+            assertEquals(1000, uid)
+            ownerChecked = true
+        }
+        private fun setPrimaryClipInternalLocked(clip: ClipData, uid: Int, user: Int, device: Int, pkg: String) {
+            assertTrue(Thread.holdsLock(lock))
+            assertTrue(ownerChecked)
+            assertEquals(listOf(1000, 10, 0, "android"), listOf(uid, user, device, pkg))
+            committed = clip
+        }
+    }
+
+    @Test fun separateCallerAndUserFollowTheValidatedTargetThroughPermissionScheduleAndCommit() {
+        val service = SeparateUserService()
+        val binder = Binder(service.lock)
+        val calls = ClipboardLocalWrite(service, binder, "android", 10)
+        val clip = ClipData.newPlainText("", "sample")
+        service.selectedUser = 11
+        assertThrows(IllegalStateException::class.java) { calls.prepare(clip) }
+        assertFalse(service.authorized)
+        assertNull(binder.scheduled)
+        service.selectedUser = 10
+        val write = calls.prepare(clip)
+        assertTrue(service.ownerChecked)
+        assertNull(service.committed)
+        synchronized(service.lock) { write() }
+        assertSame(clip, service.committed)
+        assertEquals(listOf(10, 1000, 0), binder.scheduled)
     }
 
     private class UserScopedService {

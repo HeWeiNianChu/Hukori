@@ -4,12 +4,14 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
+import android.database.sqlite.SQLiteStatement
 import com.hewei.hukori.model.*
 import java.io.File
 
 /** Owned by one history writer. Corruption never deletes data or marks the rule store read-only. */
 internal class ClipboardSqliteStore(directory: File) : GlobalClipboardPersistence {
     private val database: SQLiteDatabase
+    private val supportsUpsert: Boolean
     val trigramAvailable: Boolean
 
     init {
@@ -53,6 +55,14 @@ internal class ClipboardSqliteStore(directory: File) : GlobalClipboardPersistenc
                 if ("no such module" !in message && "tokenizer" !in message) throw failure
                 false
             }
+            // Probe once, before any write. Never retry a partially executed batch as a legacy write.
+            supportsUpsert = try {
+                database.compileStatement(upsertSql(BATCH_ROWS)).close()
+                true
+            } catch (failure: SQLiteException) {
+                if ("syntax error" !in failure.message.orEmpty()) throw failure
+                false
+            }
             database.version = 3
             database.setTransactionSuccessful()
             database.endTransaction()
@@ -69,9 +79,9 @@ internal class ClipboardSqliteStore(directory: File) : GlobalClipboardPersistenc
     }
 
     override fun listing(id: String): GlobalClipboardEntry? = database.rawQuery(
-        "SELECT listing FROM clip_entries WHERE id=?", arrayOf(id)).use { cursor ->
+        "SELECT coalesce(listing, body), listing IS NULL FROM clip_entries WHERE id=?", arrayOf(id)).use { cursor ->
         if (!cursor.moveToFirst()) null
-        else if (cursor.isNull(0)) load(id)?.listing()
+        else if (cursor.getInt(1) != 0) decode(cursor.getString(0)).listing()
         else decode(cursor.getString(0))
     }
 
@@ -110,7 +120,7 @@ internal class ClipboardSqliteStore(directory: File) : GlobalClipboardPersistenc
     private fun decode(body: String): GlobalClipboardEntry {
         require(body.length <= 1024 * 1024) { "clipboard_row_too_large" }
         DictionaryValues.checkJsonDepth(body)
-        return Wire.json.decodeFromString<GlobalClipboardEntry>(body)
+        return Wire.json.decodeFromString(GlobalClipboardEntry.serializer(), body)
     }
 
     private fun meta(key: String): String? = database.rawQuery("SELECT value FROM clip_meta WHERE key=?", arrayOf(key)).use {
@@ -120,6 +130,83 @@ internal class ClipboardSqliteStore(directory: File) : GlobalClipboardPersistenc
     override fun generation() = meta("generation")?.toLong() ?: 0L
     override fun sequence() = meta("sequence")?.toLong() ?: 0L
 
+    private companion object {
+        const val BATCH_ROWS = 25
+        const val BATCH_CHARS = 64 * 1024
+        const val INSERT = """INSERT INTO clip_entries(seq,pinned,sort_key,content_hash,source_package,
+            updated_at,text,body,listing,id) VALUES """
+        const val VALUES = "(?,?,?,?,?,?,?,?,?,?)"
+        const val UPDATE = """UPDATE clip_entries SET seq=?, pinned=?, sort_key=?, content_hash=?,
+            source_package=?, updated_at=?, text=?, body=?, listing=? WHERE id=?"""
+        const val CONFLICT = """ ON CONFLICT(id) DO UPDATE SET seq=excluded.seq, pinned=excluded.pinned,
+            sort_key=excluded.sort_key, content_hash=excluded.content_hash, source_package=excluded.source_package,
+            updated_at=excluded.updated_at, text=excluded.text, body=excluded.body, listing=excluded.listing"""
+
+        fun upsertSql(size: Int) = INSERT + List(size) { VALUES }.joinToString(",") + CONFLICT
+    }
+
+    private class EncodedEntry(val row: GlobalClipboardEntry) {
+        val body = Wire.json.encodeToString(GlobalClipboardEntry.serializer(), row)
+        // NULL already means derive the listing from the body for migrated rows.
+        val listing = if (row.text == row.preview && row.htmlText == null && row.items.isEmpty() &&
+            row.images.isEmpty() && row.uri == null && row.mimeTypes.size <= 4) null
+        else Wire.json.encodeToString(GlobalClipboardEntry.serializer(), row.copy(text = row.preview, htmlText = null,
+            items = emptyList(), bodyComplete = false))
+
+        fun bind(statement: SQLiteStatement, offset: Int = 0) = with(statement) {
+            bindLong(offset + 1, row.seq)
+            bindLong(offset + 2, if (row.pinned) 1L else 0L)
+            bindLong(offset + 3, if (row.pinned) row.pinnedAt else row.updatedAt)
+            bindString(offset + 4, row.contentHash)
+            bindString(offset + 5, row.sourcePackage)
+            bindLong(offset + 6, row.updatedAt)
+            bindString(offset + 7, row.text)
+            bindString(offset + 8, body)
+            if (listing == null) bindNull(offset + 9) else bindString(offset + 9, listing)
+            bindString(offset + 10, row.id)
+        }
+    }
+
+    private fun writeEntries(rows: Collection<GlobalClipboardEntry>) {
+        if (rows.isEmpty()) return
+        if (!supportsUpsert) {
+            // Preserve the rowid used by the external-content FTS triggers on older SQLite too.
+            database.compileStatement(UPDATE).use { change ->
+                database.compileStatement(INSERT + VALUES).use { add ->
+                    for (row in rows) {
+                        val entry = EncodedEntry(row)
+                        entry.bind(change)
+                        if (change.executeUpdateDelete() == 0) {
+                            entry.bind(add)
+                            check(add.executeInsert() != -1L)
+                        }
+                    }
+                }
+            }
+            return
+        }
+        // Deduplication can supply lazy, full bodies. Never materialize the whole collection.
+        val batch = ArrayList<EncodedEntry>(BATCH_ROWS)
+        var chars = 0
+        fun submit() {
+            database.compileStatement(upsertSql(batch.size)).use { statement ->
+                batch.forEachIndexed { index, entry -> entry.bind(statement, index * 10) }
+                check(statement.executeUpdateDelete() == batch.size)
+            }
+            batch.clear()
+            chars = 0
+        }
+        for (row in rows) {
+            val entry = EncodedEntry(row)
+            val size = entry.body.length + entry.listing.orEmpty().length + row.text.length
+            if (batch.isNotEmpty() && chars + size > BATCH_CHARS) submit()
+            batch.add(entry)
+            chars += size
+            if (batch.size == BATCH_ROWS || chars >= BATCH_CHARS) submit()
+        }
+        if (batch.isNotEmpty()) submit()
+    }
+
     override fun commit(upserts: Collection<GlobalClipboardEntry>, deleted: Set<String>, settings: GlobalClipboardSettings,
         generation: Long, sequence: Long) {
         database.beginTransactionNonExclusive()
@@ -127,18 +214,7 @@ internal class ClipboardSqliteStore(directory: File) : GlobalClipboardPersistenc
             deleted.forEach { id ->
                 database.delete("clip_entries", "id=?", arrayOf(id))
             }
-            upserts.forEach { row ->
-                val values = ContentValues().apply {
-                    put("id", row.id); put("seq", row.seq); put("pinned", if (row.pinned) 1 else 0)
-                    put("sort_key", if (row.pinned) row.pinnedAt else row.updatedAt)
-                    put("content_hash", row.contentHash); put("source_package", row.sourcePackage)
-                    put("updated_at", row.updatedAt); put("text", row.text)
-                    put("body", Wire.json.encodeToString(row))
-                    put("listing", Wire.json.encodeToString(row.copy(text = row.preview, htmlText = null, items = emptyList(), bodyComplete = false)))
-                }
-                if (database.update("clip_entries", values, "id=?", arrayOf(row.id)) == 0)
-                    check(database.insertOrThrow("clip_entries", null, values) != -1L)
-            }
+            writeEntries(upserts)
             mapOf("settings" to Wire.json.encodeToString(settings), "generation" to generation.toString(), "sequence" to sequence.toString()).forEach { (key, value) ->
                 check(database.insertWithOnConflict("clip_meta", null, ContentValues().apply { put("key", key); put("value", value) },
                     SQLiteDatabase.CONFLICT_REPLACE) != -1L)

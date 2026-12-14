@@ -5,6 +5,8 @@ import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.rememberOverscrollEffect
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -17,6 +19,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -42,12 +45,13 @@ fun ClipboardSheetContent(
     modifier: Modifier = Modifier,
     select: (GlobalClipboardEntry, Boolean?) -> Unit = { entry, _ -> state.copy(entry.id) },
     openSettings: (() -> Unit)? = null,
-    tabs: (@Composable () -> Unit)? = null,
+    listState: LazyListState = state.listState,
+    listModifier: Modifier = Modifier,
+    listTopInset: Dp = 0.dp,
     inlineSearch: Boolean = true,
     expand: () -> Unit = {},
     collapse: () -> Unit = {},
 ) {
-    val list = state.listState
     val alive = remember { java.util.concurrent.atomic.AtomicBoolean(true) }
     val active by rememberUpdatedState(LocalHukoriContentActive.current)
     DisposableEffect(Unit) { onDispose { alive.set(false) } }
@@ -95,7 +99,6 @@ fun ClipboardSheetContent(
                             { state.filter(state.query.copy(text = it)) }, { state.searchVisible = false; state.filter(state.query.copy(text = "")) },
                             modifier = Modifier.padding(horizontal = 12.dp), compact = compact)
                     }
-                    tabs?.invoke()
                     if (state.selected.isNotEmpty()) Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("已选 ${state.selected.size}", Modifier.weight(1f), fontSize = 13.sp)
                         HukoriIconAction(AppSymbols.Pin, "批量置顶", enabled = !state.busy) { state.pin(state.selected, true) }
@@ -106,11 +109,12 @@ fun ClipboardSheetContent(
                         Text(state.error, Modifier.weight(1f), color = MiuixTheme.colorScheme.error, fontSize = 13.sp)
                         HukoriIconAction(AppSymbols.Refresh, "重试") { state.refresh() }
                     }
-                    LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list,
-                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 64.dp),
+                    LazyColumn(Modifier.weight(1f).fillMaxWidth().then(listModifier), state = listState,
+                        overscrollEffect = if (compact || state.searchVisible) rememberOverscrollEffect() else null,
+                        contentPadding = PaddingValues(start = 12.dp, end = 12.dp, top = listTopInset + 6.dp, bottom = 64.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         val visible = state.entries.filterNot { it.id in state.hidden }
-                        if (visible.isEmpty()) item(key = "empty") {
+                        if (visible.isEmpty() && state.error.isEmpty()) item(key = "empty") {
                             Box(Modifier.fillMaxWidth().heightIn(min = 100.dp), contentAlignment = Alignment.Center) {
                                 if (delayedLoading && state.loading) InfiniteProgressIndicator()
                                 else if (!state.loading) Text(if (state.query.text.isEmpty()) "暂无剪贴板历史" else "没有匹配的内容",

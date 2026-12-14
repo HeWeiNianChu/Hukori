@@ -138,12 +138,19 @@ class NotificationRuntimeTest {
             assertEquals(RunStatus.SUCCESS,f.run(f.rule(spec)).status);val p=f.port.next()
             val latest=child.copy(actions=listOf(ScriptNode(source="Number(argOf\$count)+2",outputKey="answer")))
             f.host.update { it.copy(rules=it.rules.filterNot { r->r.id==child.id }+latest) }
-            f.notices.callback(0,NotificationPublisher.APP,p.handle.key,p.token,"body","").get(3,TimeUnit.SECONDS)
-            val record=f.records.poll(5,TimeUnit.SECONDS)!!;assertEquals(record.error,RunStatus.SUCCESS,record.status)
+            val first = f.notices.callback(0,NotificationPublisher.APP,p.handle.key,p.token,"body","").get(3,TimeUnit.SECONDS)
+            val record = requireNotNull(f.records.poll(5,TimeUnit.SECONDS))
+            assertEquals(first, record.id)
+            assertEquals(record.error,RunStatus.SUCCESS,record.status)
             assertTrue(record.steps.last().output.values.any { it=="43" || it=="43.0" })
+            // The first click still owns the notification lease when the terminal record arrives.
+            assertTrue(f.engine.awaitRetired(first, 3000))
             f.host.update { it.copy(rules=it.rules.filterNot { r->r.id==child.id }+latest.copy(commandParameters=emptyMap())) }
-            f.notices.callback(0,NotificationPublisher.APP,p.handle.key,p.token,"body","").get(3,TimeUnit.SECONDS)
-            val rejected=f.records.poll(5,TimeUnit.SECONDS)!!;assertEquals(RunStatus.FAILED,rejected.status)
+            val second = f.notices.callback(0,NotificationPublisher.APP,p.handle.key,p.token,"body","").get(3,TimeUnit.SECONDS)
+            assertNotEquals("IN_FLIGHT", second)
+            val rejected = requireNotNull(f.records.poll(5,TimeUnit.SECONDS))
+            assertEquals(second, rejected.id)
+            assertEquals(RunStatus.FAILED,rejected.status)
         }
     }
     @Test fun restoreReconcilesPublisherTokensWithoutRepostingMissingRecords() {

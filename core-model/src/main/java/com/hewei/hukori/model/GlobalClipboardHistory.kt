@@ -139,9 +139,14 @@ class GlobalClipboardHistory(private val persistence: GlobalClipboardPersistence
         val indexed = matcher.indexedPatterns?.takeIf { size > 500 }?.let { patterns ->
             persistence.textCandidates(patterns, matcher.matchAll, matcher.matchExactly)?.plus(pending.keys)
         }
-        return candidates.asSequence().filter { indexed == null || it.id in indexed }
-            .map { listing(it.id) }.filter(matcher::metadataMatches).map { row ->
-            if (matcher.needsText) requireNotNull(get(row.id)) else row
+        return candidates.asSequence().filter { indexed == null || it.id in indexed }.mapNotNull { row ->
+            if (!matcher.needsText) return@mapNotNull listing(row.id)
+            // The writer may hold an unflushed revision. Never match a prefix as the full body.
+            pending[row.id]?.let { return@mapNotNull it }
+            val cached = index.snapshot().byId[row.id]
+            if (cached != null && cached.bodyComplete && cached.revision == row.revision) return@mapNotNull cached
+            if (!matcher.metadataMatches(listing(row.id))) return@mapNotNull null
+            requireNotNull(get(row.id))
         }.filter(matcher::matches)
     }
 
